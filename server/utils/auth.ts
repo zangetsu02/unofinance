@@ -50,7 +50,7 @@ export async function createUser(db: Database, rawEmail: string, password: strin
   // The secret only signs sessions; hashing and the adapter do not use it.
   const ctx = await createAuth(db, 'user-create-only-not-used-for-sessions-xxxxxxxx', 'http://localhost').$context
   const hash = await ctx.password.hash(password)
-  const user = await ctx.internalAdapter.createUser({ email, name: name.trim(), emailVerified: false })
+  const user = await ctx.internalAdapter.createUser({ email, name: name.trim(), emailVerified: false }, { method: 'email-password' })
   await ctx.internalAdapter.linkAccount({ userId: user.id, providerId: 'credential', accountId: user.id, password: hash })
   return user
 }

@@ -9,7 +9,7 @@ registerEndpoint('/api/projects', () => [])
 const html = document.documentElement
 afterEach(() => ['uf-theme', 'uf-accent'].forEach(n => (document.cookie = `${n}=; max-age=0; path=/`)))
 const mockScheme = (scheme: 'light' | 'dark') => vi.spyOn(window, 'matchMedia').mockImplementation(q => ({ matches: q.includes(scheme), media: q, addEventListener() {}, removeEventListener() {} }) as unknown as MediaQueryList)
-const click = (el: Element | undefined) => (el as HTMLElement).click()
+const click = (el: Element | null | undefined) => (el as HTMLElement).click()
 const segment = (label: string) => [...document.querySelectorAll('[data-slot="segmented-control-item"]')].find(b => b.textContent?.trim() === label)
 const radio = (label: string) => [...document.querySelectorAll('label')].find(l => l.textContent?.trim() === label)?.querySelector('[role="radio"]')
 const nameOf = (el: Element) => el.getAttribute('aria-labelledby')!.split(' ').map(id => document.getElementById(id)?.textContent?.trim()).join(' ')
