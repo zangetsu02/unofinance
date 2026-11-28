@@ -1,0 +1,61 @@
+export type ShortcutScope = 'Globale' | 'Navigazione'
+export type ShortcutId = 'palette' | 'dashboard' | 'help'
+
+// Single source for the help dialog and the palette hints. Keys: 'mod+k', 'g d', '?'.
+export const SHORTCUTS: { id: ShortcutId, key: string, label: string, scope: ShortcutScope }[] = [
+  { id: 'palette', key: 'mod+k', label: 'Apri la palette comandi', scope: 'Globale' },
+  { id: 'help', key: '?', label: 'Mostra le scorciatoie', scope: 'Globale' },
+  { id: 'dashboard', key: 'g d', label: 'Vai alla dashboard del contesto', scope: 'Navigazione' }
+]
+
+export const shortcutKey = (id: ShortcutId) => SHORTCUTS.find(s => s.id === id)!.key
+
+// Display parts for one binding: 'mod+k' -> ['Ctrl', 'K'], 'g d' -> ['G', 'D'].
+export function keyParts(key: string, isMac = false): string[] {
+  return key.split(/[\s+]/).filter(Boolean).map(k => k === 'mod' ? (isMac ? '⌘' : 'Ctrl') : k.length === 1 ? k.toUpperCase() : k)
+}
+
+type KeyEvent = { key: string, ctrlKey: boolean, metaKey: boolean, target: EventTarget | null }
+
+function isTyping(target: EventTarget | null) {
+  const el = target as HTMLElement | null
+  if (!el?.tagName) return false
+  return ['INPUT', 'TEXTAREA', 'SELECT'].includes(el.tagName) || el.isContentEditable === true || el.getAttribute?.('contenteditable') === 'true'
+}
+
+export function createSequenceMatcher(bindings: Record<string, () => void>, timeoutMs = 800) {
+  const prefixes = new Set(Object.keys(bindings).filter(b => b.includes(' ')).map(b => b.split(' ')[0]))
+  let pending: { first: string, at: number } | null = null
+
+  return (e: KeyEvent): boolean => {
+    const mod = e.ctrlKey || e.metaKey
+    // Modifier combos still work inside text fields; plain keys never do.
+    if (!mod && isTyping(e.target)) return false
+    if (e.key === 'Control' || e.key === 'Meta' || e.key === 'Shift' || e.key === 'Alt') return false
+    const k = e.key.length === 1 ? e.key.toLowerCase() : e.key
+
+    if (mod) {
+      pending = null
+      const fn = bindings[`mod+${k}`]
+      if (!fn) return false
+      fn()
+      return true
+    }
+
+    const first = pending && Date.now() - pending.at <= timeoutMs ? pending.first : null
+    pending = null
+    const seq = first && bindings[`${first} ${k}`]
+    if (seq) {
+      seq()
+      return true
+    }
+    if (prefixes.has(k)) {
+      pending = { first: k, at: Date.now() }
+      return true
+    }
+    const fn = bindings[k]
+    if (!fn) return false
+    fn()
+    return true
+  }
+}

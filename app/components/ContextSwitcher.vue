@@ -5,15 +5,20 @@ const { contexts, current, createProject } = useContexts()
 const currentLabel = computed(() => contexts.value.find(c => c.id === current.value)?.label ?? 'Finanze personali')
 const initials = computed(() => currentLabel.value.split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase())
 
-const dialogOpen = ref(false)
+const { isOpen: dialogOpen } = useNewProjectDialog()
 const name = ref('')
 const error = ref('')
 const pending = ref(false)
 
-function onAction(value: string) {
-  if (value !== 'new') return navigateTo(value)
+// Opened from here or from the palette: start clean either way.
+watch(dialogOpen, (open) => {
+  if (!open) return
   name.value = ''
   error.value = ''
+})
+
+function onAction(value: string) {
+  if (value !== 'new') return navigateTo(value)
   dialogOpen.value = true
 }
 
