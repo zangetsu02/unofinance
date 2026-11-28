@@ -30,10 +30,10 @@ export const ACCENT_TOKENS: Record<Accent, Record<Theme, { acc: string, onAcc: s
   },
   smeraldo: {
     dark: { acc: '#2bb38a', onAcc: '#0e0f11' },
-    light: { acc: '#2bb38a', onAcc: '#0e0f11' }
+    light: { acc: '#1f8f6a', onAcc: '#0e0f11' }
   },
   ambra: {
     dark: { acc: '#e09a2c', onAcc: '#1a1205' },
-    light: { acc: '#e09a2c', onAcc: '#1a1205' }
+    light: { acc: '#b87410', onAcc: '#1a1205' }
   }
 }

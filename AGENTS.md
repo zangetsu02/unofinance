@@ -15,6 +15,7 @@ Guidance for contributors and AI agents working in this repo.
 
 - Build all UI with [ui-sdk](https://ui-sdk.dev) (`@ui-sdk/vue`, registered as a Nuxt module). Do not add another component library.
 - Before using ui-sdk, read `node_modules/@ui-sdk/vue/docs/llms.txt`. To build a new component, also search `node_modules/@ui-sdk/vue/docs/core.md` by heading and read `rendering.md` next to it.
+- The accent color is for fills, indicators and focus rings, never for text color.
 - ui-sdk is in beta and its version is pinned: check the installed docs, not memory.
 
 ## Stack

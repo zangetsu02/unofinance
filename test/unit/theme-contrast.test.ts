@@ -16,6 +16,11 @@ function contrast(a: string, b: string): number {
 }
 
 describe('theme contrast', () => {
+  it('contrast() matches known WCAG values', () => {
+    expect(contrast('#000000', '#ffffff')).toBeCloseTo(21, 1)
+    expect(contrast('#777777', '#ffffff')).toBeCloseTo(4.48, 2)
+  })
+
   for (const theme of THEMES) {
     const t = TOKENS[theme]
     it(`${theme}: text roles are readable`, () => {
@@ -32,6 +37,8 @@ describe('theme contrast', () => {
       it(`${theme}/${accent}: on-acc on acc`, () => {
         const { acc, onAcc } = ACCENT_TOKENS[accent][theme]
         expect(contrast(onAcc, acc)).toBeGreaterThanOrEqual(4.5)
+        expect(contrast(acc, t.bg!), 'acc on bg').toBeGreaterThanOrEqual(3)
+        expect(contrast(acc, t.panel!), 'acc on panel').toBeGreaterThanOrEqual(3)
       })
     }
   }

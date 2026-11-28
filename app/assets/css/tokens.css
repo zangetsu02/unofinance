@@ -16,6 +16,6 @@
 [data-theme=dark][data-accent=indaco]{--acc:#6e72f0;--on-acc:#0e0f11;--acc-soft:color-mix(in oklab,var(--acc) 16%,transparent)}
 [data-theme=light][data-accent=indaco]{--acc:#6e72f0;--on-acc:#0e0f11;--acc-soft:color-mix(in oklab,var(--acc) 16%,transparent)}
 [data-theme=dark][data-accent=smeraldo]{--acc:#2bb38a;--on-acc:#0e0f11;--acc-soft:color-mix(in oklab,var(--acc) 16%,transparent)}
-[data-theme=light][data-accent=smeraldo]{--acc:#2bb38a;--on-acc:#0e0f11;--acc-soft:color-mix(in oklab,var(--acc) 16%,transparent)}
+[data-theme=light][data-accent=smeraldo]{--acc:#1f8f6a;--on-acc:#0e0f11;--acc-soft:color-mix(in oklab,var(--acc) 16%,transparent)}
 [data-theme=dark][data-accent=ambra]{--acc:#e09a2c;--on-acc:#1a1205;--acc-soft:color-mix(in oklab,var(--acc) 16%,transparent)}
-[data-theme=light][data-accent=ambra]{--acc:#e09a2c;--on-acc:#1a1205;--acc-soft:color-mix(in oklab,var(--acc) 16%,transparent)}
+[data-theme=light][data-accent=ambra]{--acc:#b87410;--on-acc:#1a1205;--acc-soft:color-mix(in oklab,var(--acc) 16%,transparent)}
