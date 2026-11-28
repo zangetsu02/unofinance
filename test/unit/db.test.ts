@@ -2,7 +2,7 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { sql } from 'drizzle-orm'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { closeDB, createDB, migrateDB } from '../../server/utils/db'
 
 describe('db', () => {
@@ -29,5 +29,18 @@ describe('db', () => {
     } finally {
       rmSync(dir, { recursive: true, force: true })
     }
+  })
+})
+
+describe('db edge cases', () => {
+  it('closeDB ends a pg pool exactly once', async () => {
+    const db = createDB('postgres://u:p@localhost:1/x')
+    const end = vi.spyOn(db.$client as { end: () => Promise<void> }, 'end')
+    await closeDB(db)
+    expect(end).toHaveBeenCalledTimes(1)
+  })
+
+  it('rejects an unsupported scheme', () => {
+    expect(() => createDB('mysql://x')).toThrow(/Unsupported/)
   })
 })

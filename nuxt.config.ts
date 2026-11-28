@@ -1,3 +1,5 @@
+import { cpSync } from 'node:fs'
+import { join } from 'node:path'
 import tailwindcss from '@tailwindcss/vite'
 
 // https://nuxt.com/docs/api/configuration/nuxt-config
@@ -7,6 +9,12 @@ export default defineNuxtConfig({
   css: ['~/assets/css/main.css'],
   vite: { plugins: [tailwindcss()] },
   runtimeConfig: { databaseUrl: '' }, // NUXT_DATABASE_URL
+  hooks: {
+    // The migrator needs a real folder: ship it next to .output/server/index.mjs.
+    'nitro:build:public-assets': (nitro) => {
+      cpSync('server/database/migrations', join(nitro.options.output.serverDir, 'migrations'), { recursive: true })
+    }
+  },
   compatibilityDate: '2025-07-15',
   devtools: { enabled: true }
 })
