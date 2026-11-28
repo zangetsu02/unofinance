@@ -26,8 +26,8 @@ beforeEach(() => Object.assign(state, { puts: [], outcomes: [], gates: [] }))
 const btn = (label: string, row: number) => document.querySelectorAll<HTMLElement>(`button[aria-label="${label}"]`)[row]!
 const titles = () => [...document.querySelectorAll('section h2')].map(h => h.textContent)
 const release = async () => {
+  await vi.waitFor(() => expect(state.gates).toHaveLength(1)) // the endpoint has received the PUT
   state.gates.shift()!()
-  await vi.waitFor(() => expect(true).toBe(true))
   await flushPromises()
 }
 
@@ -51,11 +51,11 @@ describe('DashboardGrid saving', () => {
     await flushPromises()
     btn('Sposta su', 2).click() // second edit while PUT 1 is pending
     await flushPromises()
-    expect(state.puts).toHaveLength(1)
+    await vi.waitFor(() => expect(state.puts).toHaveLength(1))
     await release() // PUT 1 fails, but a newer edit is queued: no revert
     await vi.waitFor(() => expect(state.puts).toHaveLength(2))
     await release()
-    await flushPromises()
+    await vi.waitFor(() => expect(titles()).toEqual(['Salvadanai', 'Entrate/uscite del mese', 'Saldo per conto']))
     const latest = [{ id: 'savings-jars', visible: true }, { id: 'month-in-out', visible: true }, { id: 'account-balances', visible: true }]
     expect(state.puts[1]).toEqual(latest)
     expect(titles()).toEqual(['Salvadanai', 'Entrate/uscite del mese', 'Saldo per conto'])
