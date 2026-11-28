@@ -6,19 +6,41 @@ const props = defineProps<{ context: string, kind: WidgetKind, editing: boolean 
 const url = computed(() => `/api/dashboards/${encodeURIComponent(props.context)}`)
 const { data } = await useFetch<WidgetLayout>(url)
 const layout = ref<WidgetLayout>(data.value ?? [])
-watch(data, v => v && (layout.value = v))
+let confirmed = layout.value // last layout the server accepted
+watch(data, (v) => {
+  if (v) layout.value = confirmed = v
+})
 
 const error = ref('')
-let saving: Promise<unknown> = Promise.resolve()
+let inFlight = false
+let dirty = false
+// One PUT at a time, always sending the latest layout; edits made meanwhile are coalesced into the next PUT.
+async function flush() {
+  if (inFlight) {
+    dirty = true
+    return
+  }
+  inFlight = true
+  do {
+    dirty = false
+    const body = layout.value
+    try {
+      await $fetch(url.value, { method: 'PUT', body })
+      confirmed = body
+    } catch {
+      // A newer edit is already queued and will be sent next; otherwise show what the server really has.
+      if (!dirty) {
+        layout.value = confirmed
+        error.value = 'Impossibile salvare la dashboard. Riprova.'
+      }
+    }
+  } while (dirty)
+  inFlight = false
+}
 function save(next: WidgetLayout) {
-  const previous = layout.value
   layout.value = next
   error.value = ''
-  // Serialised so the last write wins on the server too.
-  saving = saving.then(() => $fetch(url.value, { method: 'PUT', body: next })).catch(() => {
-    layout.value = previous
-    error.value = 'Impossibile salvare la dashboard. Riprova.'
-  })
+  return flush()
 }
 
 const label = (id: string) => WIDGETS[props.kind].find(w => w.id === id)?.label ?? id

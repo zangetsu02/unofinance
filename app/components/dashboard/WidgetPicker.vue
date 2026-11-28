@@ -14,7 +14,7 @@ function toggle(i: number, visible: boolean) {
   emit('change', props.layout.map((w, j) => (j === i ? { ...w, visible } : w)))
 }
 
-async function move(i: number, by: -1 | 1) {
+async function move(i: number, by: -1 | 1, button = false) {
   const j = i + by
   if (j < 0 || j >= props.layout.length) return
   const next = [...props.layout]
@@ -23,7 +23,10 @@ async function move(i: number, by: -1 | 1) {
   // Rows are keyed by id so focus normally follows the moved row; restore it if a button lost focus by becoming disabled.
   await nextTick()
   const row = list.value?.querySelector<HTMLElement>(`[data-id="${next[j]!.id}"]`)
-  if (row && !row.contains(document.activeElement)) row.focus()
+  if (!row || row.contains(document.activeElement)) return
+  // Button users keep their button; Alt+arrow users (and buttons now disabled at the edge) get the row.
+  const btn = button ? row.querySelector<HTMLButtonElement>(`button[aria-label="${by < 0 ? 'Sposta su' : 'Sposta giù'}"]`) : null
+  ;(btn && !btn.disabled ? btn : row).focus()
 }
 </script>
 
@@ -48,10 +51,10 @@ async function move(i: number, by: -1 | 1) {
         </Switch>
         {{ label(w.id) }}
       </label>
-      <button type="button" aria-label="Sposta su" :disabled="i === 0" :class="[ring, 'rounded p-1 text-muted hover:text-text disabled:opacity-30']" @click="move(i, -1)">
+      <button type="button" aria-label="Sposta su" :disabled="i === 0" :class="[ring, 'rounded p-1 text-muted hover:text-text disabled:opacity-30']" @click="move(i, -1, true)">
         <ArrowUp class="size-4" aria-hidden="true" />
       </button>
-      <button type="button" aria-label="Sposta giù" :disabled="i === layout.length - 1" :class="[ring, 'rounded p-1 text-muted hover:text-text disabled:opacity-30']" @click="move(i, 1)">
+      <button type="button" aria-label="Sposta giù" :disabled="i === layout.length - 1" :class="[ring, 'rounded p-1 text-muted hover:text-text disabled:opacity-30']" @click="move(i, 1, true)">
         <ArrowDown class="size-4" aria-hidden="true" />
       </button>
     </li>

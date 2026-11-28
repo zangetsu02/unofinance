@@ -29,7 +29,7 @@ const accents: { value: Accent, label: string }[] = [
       <SegmentedControl
         class="relative inline-flex w-fit isolate rounded-md border border-line bg-panel p-0.5"
         :value="themeState.value"
-        @value-change="(v: string | null) => v && theme.set(v as ThemeChoice)"
+        @value-change="(v: string | null) => themes.some(t => t.value === v) && theme.set(v as ThemeChoice)"
       >
         <SegmentedControlIndicator class="absolute -z-10 rounded bg-hover top-(--segmented-control-indicator-top) left-(--segmented-control-indicator-left) w-(--segmented-control-indicator-width) h-(--segmented-control-indicator-height)" />
         <SegmentedControlItem
@@ -48,7 +48,7 @@ const accents: { value: Accent, label: string }[] = [
       <RadioGroup
         class="flex flex-wrap gap-4"
         :value="accentState.value"
-        @value-change="(v: string | null) => v && accent.set(v as Accent)"
+        @value-change="(v: string | null) => accents.some(a => a.value === v) && accent.set(v as Accent)"
       >
         <label v-for="a in accents" :key="a.value" class="flex items-center gap-2">
           <Radio :value="a.value" class="grid size-4 place-items-center rounded-full border border-line-strong outline-none focus-visible:ring-2 focus-visible:ring-acc">
