@@ -21,6 +21,8 @@ Guidance for contributors and AI agents working in this repo.
 
 - Nuxt (latest) with Vue (latest), app code in `app/`.
 - ESLint through `@nuxt/eslint`, configured in `eslint.config.mjs`.
+- Tailwind CSS v4 (`@tailwindcss/vite`). Design tokens live in `shared/theme.ts` and are mirrored by hand in `app/assets/css/tokens.css`; a unit test checks contrast and that the two match.
+- Vitest with two projects: `unit` (`test/unit/**`, node) and `nuxt` (`test/nuxt/**`, Nuxt environment via `@nuxt/test-utils`).
 
 ## Everyday commands
 
@@ -31,6 +33,8 @@ Guidance for contributors and AI agents working in this repo.
 | `pnpm lint`      | ESLint over the whole repo       |
 | `pnpm lint:fix`  | ESLint with autofix              |
 | `pnpm typecheck` | `nuxt typecheck`                 |
+| `pnpm test`      | Lint, then all Vitest projects   |
+| `pnpm test:unit` | Vitest unit project only         |
 
 ## Package manager
 
