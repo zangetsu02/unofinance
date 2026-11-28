@@ -8,6 +8,9 @@ export default defineConfig({
       {
         test: { name: 'unit', include: ['test/unit/**/*.test.ts'], environment: 'node' }
       },
+      {
+        test: { name: 'e2e', include: ['test/e2e/**/*.test.ts'], environment: 'node', testTimeout: 60_000, hookTimeout: 300_000 }
+      },
       await defineVitestProject({
         test: { name: 'nuxt', include: ['test/nuxt/**/*.test.ts'], environment: 'nuxt' }
       })

@@ -54,6 +54,6 @@ export function useDB(): Database {
 export async function releaseDB(): Promise<void> {
   const g = globalThis as G
   const db = g[KEY]
-  delete g[KEY]
+  g[KEY] = undefined
   if (db) await closeDB(db)
 }

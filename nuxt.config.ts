@@ -8,7 +8,11 @@ export default defineNuxtConfig({
   app: { head: { htmlAttrs: { 'data-theme': 'dark', 'data-accent': 'grafite' } } },
   css: ['~/assets/css/main.css'],
   vite: { plugins: [tailwindcss()] },
-  runtimeConfig: { databaseUrl: '' }, // NUXT_DATABASE_URL
+  runtimeConfig: {
+    databaseUrl: '', // NUXT_DATABASE_URL
+    betterAuthSecret: '', // NUXT_BETTER_AUTH_SECRET
+    public: { baseURL: '' } // NUXT_PUBLIC_BASE_URL
+  },
   hooks: {
     // The migrator needs a real folder: ship it next to .output/server/index.mjs.
     'nitro:build:public-assets': (nitro) => {

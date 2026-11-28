@@ -14,7 +14,9 @@
     "db:generate": "drizzle-kit generate --config server/database/drizzle.config.ts",
     "db:migrate": "drizzle-kit migrate --config server/database/drizzle.config.ts",
     "test": "pnpm lint && vitest run",
-    "test:unit": "vitest run --project unit"
+    "test:unit": "vitest run --project unit",
+    "auth:schema": "pnpm dlx auth@1.7.28 generate --config server/database/auth-cli.ts --output server/database/schema/auth.ts -y && eslint --fix server/database/schema/auth.ts",
+    "user:create": "tsx scripts/user-create.ts"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.6.1",
@@ -22,10 +24,12 @@
     "@tailwindcss/vite": "^4.3.5",
     "@ui-sdk/core": "0.1.0-beta.17",
     "@ui-sdk/vue": "0.1.0-beta.17",
+    "better-auth": "^1.7.28",
     "drizzle-orm": "^0.45.4",
     "nuxt": "^4.7.0",
     "pg": "^8.23.1",
     "tailwindcss": "^4.3.5",
+    "uuid": "^14.0.3",
     "vue": "^3.5.45",
     "vue-router": "^5.4.0"
   },
@@ -38,6 +42,8 @@
     "eslint": "^10.16.0",
     "happy-dom": "^21.0.4",
     "playwright-core": "^1.65.1",
+    "tsx": "^4.23.15",
+    "typescript": "^6.0.3",
     "vitest": "^5.1.2"
   },
   "packageManager": "pnpm@10.34.9"
