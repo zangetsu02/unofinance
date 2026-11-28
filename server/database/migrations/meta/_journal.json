@@ -8,6 +8,13 @@
       "when": 1795870124406,
       "tag": "0000_spicy_justin_hammer",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1795870486094,
+      "tag": "0001_gray_steel_serpent",
+      "breakpoints": true
     }
   ]
 }
