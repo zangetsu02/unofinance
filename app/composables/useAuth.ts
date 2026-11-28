@@ -12,7 +12,13 @@ export function useAuth() {
   const requestFetch = useRequestFetch()
 
   async function fetchUser() {
-    user.value = await requestFetch<Me>('/api/me').catch(() => null)
+    try {
+      user.value = await requestFetch<Me>('/api/me')
+    } catch (e) {
+      // Only 401 means signed out; anything else is a real failure for the error page.
+      if ((e as { statusCode?: number }).statusCode !== 401) throw e
+      user.value = null
+    }
   }
 
   async function signIn(email: string, password: string) {

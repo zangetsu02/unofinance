@@ -1,24 +1,23 @@
-import { mountSuspended, registerEndpoint } from '@nuxt/test-utils/runtime'
+import { mockNuxtImport, mountSuspended, registerEndpoint } from '@nuxt/test-utils/runtime'
 import { flushPromises } from '@vue/test-utils'
-import { describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import ContextSwitcher from '~/components/ContextSwitcher.vue'
 
-const projects = [
-  { id: 'a1', name: 'Con Marco', createdAt: '2026-11-01' },
-  { id: 'b2', name: 'Personale', createdAt: '2026-11-02' }
-]
+// createProject only records calls; `impl` answers. A vi.fn returning a rejected promise
+// would be reported as unhandled by vitest even though the component catches it.
+const { createProject, state } = vi.hoisted(() => ({ createProject: vi.fn(), state: { impl: async (_: string): Promise<unknown> => ({}) } }))
+mockNuxtImport('useContexts', () => () => ({
+  contexts: ref([
+    { id: 'personal', label: 'Finanze personali', to: '/personal' },
+    { id: 'project:a1', label: 'Con Marco', to: '/p/a1' },
+    { id: 'project:b2', label: 'Personale', to: '/p/b2' }
+  ]),
+  current: computed(() => 'personal'),
+  createProject: (name: string) => (createProject(name), state.impl(name))
+}))
 registerEndpoint('/api/me', () => ({ id: 'u', email: 'me@uno.it', name: 'Me' }))
-registerEndpoint('/api/projects', { method: 'GET', handler: () => projects })
-const created = vi.fn()
-registerEndpoint('/api/projects', {
-  method: 'POST',
-  handler: async (event) => {
-    // The test endpoint's h3 event exposes the raw body only as a web stream.
-    const { name } = await new Response((event as unknown as { _requestBody: ReadableStream })._requestBody).json()
-    created(name)
-    return { id: 'c3', name, createdAt: '2026-11-28' }
-  }
-})
+
+beforeEach(() => createProject.mockReset())
 
 async function openMenu() {
   const wrapper = await mountSuspended(ContextSwitcher, { attachTo: document.body })
@@ -27,6 +26,19 @@ async function openMenu() {
   return wrapper
 }
 const items = () => [...document.querySelectorAll('[role="menuitem"]')] as HTMLElement[]
+
+async function openDialogAndSubmit(value: string) {
+  const wrapper = await openMenu()
+  items().find(i => i.textContent?.includes('Nuovo progetto'))!.click()
+  await flushPromises()
+  const input = document.querySelector('input[name="name"]') as HTMLInputElement
+  input.value = value
+  input.dispatchEvent(new Event('input', { bubbles: true }))
+  ;(input.form!.querySelector('button[type=submit]') as HTMLButtonElement).click()
+  await flushPromises()
+  return wrapper
+}
+const fieldError = () => document.querySelector('[data-slot="field-error"]')?.textContent?.trim()
 
 describe('ContextSwitcher', () => {
   it('lists personal finance first, then projects in order', async () => {
@@ -38,22 +50,36 @@ describe('ContextSwitcher', () => {
   it('navigates to the chosen project', async () => {
     const wrapper = await openMenu()
     items().find(i => i.textContent?.includes('Con Marco'))!.click()
-    await flushPromises()
     await vi.waitFor(() => expect(useRouter().currentRoute.value.path).toBe('/p/a1'))
     wrapper.unmount()
   })
 
-  it('creates a project from the dialog', async () => {
-    const wrapper = await openMenu()
-    items().find(i => i.textContent?.includes('Nuovo progetto'))!.click()
-    await flushPromises()
-    const input = document.querySelector('input[name="name"]') as HTMLInputElement
-    input.value = 'Nuovo cliente'
-    input.dispatchEvent(new Event('input', { bubbles: true }))
-    ;(input.form!.querySelector('button[type=submit]') as HTMLButtonElement).click()
-    await flushPromises()
-    await vi.waitFor(() => expect(created).toHaveBeenCalledWith('Nuovo cliente'))
+  it('creates a project with the trimmed name', async () => {
+    state.impl = async () => ({ id: 'c3', name: 'Nuovo cliente', createdAt: '2026-11-28' })
+    const wrapper = await openDialogAndSubmit('  Nuovo cliente  ')
+    expect(createProject).toHaveBeenCalledOnce()
+    expect(createProject).toHaveBeenCalledWith('Nuovo cliente')
     await vi.waitFor(() => expect(useRouter().currentRoute.value.path).toBe('/p/c3'))
+    wrapper.unmount()
+  })
+
+  it.each([
+    ['   ', 'Inserisci un nome'],
+    ['x'.repeat(61), 'Massimo 60 caratteri']
+  ])('rejects %j without calling the api', async (value, message) => {
+    const wrapper = await openDialogAndSubmit(value)
+    expect(createProject).not.toHaveBeenCalled()
+    expect(fieldError()).toBe(message)
+    wrapper.unmount()
+  })
+
+  it.each([
+    [{ statusCode: 400 }, 'Nome non valido: da 1 a 60 caratteri'],
+    [{ statusCode: 500 }, 'Impossibile creare il progetto, riprova']
+  ])('maps a server failure %j', async (err, message) => {
+    state.impl = async () => { throw err }
+    const wrapper = await openDialogAndSubmit('Ok')
+    expect(fieldError()).toBe(message)
     wrapper.unmount()
   })
 })

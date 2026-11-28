@@ -7,14 +7,15 @@ const { open } = useCommandPalette()
 const currentContext = computed(() => contexts.value.find(c => c.id === current.value) ?? contexts.value[0]!)
 const route = useRoute()
 
-const nav = 'flex items-center gap-2 rounded-md px-2 py-[5px] text-muted hover:bg-hover hover:text-text'
+const ring = 'outline-none focus-visible:ring-2 focus-visible:ring-acc'
+const nav = 'outline-none focus-visible:ring-2 focus-visible:ring-acc flex items-center gap-2 rounded-md px-2 py-[5px] text-muted hover:bg-hover hover:text-text'
 const on = 'bg-hover !text-text'
 </script>
 
 <template>
   <aside class="flex min-h-0 flex-col gap-0.5 overflow-y-auto border-r border-line bg-panel px-2 py-2.5">
     <ContextSwitcher />
-    <button type="button" class="mt-1.5 mb-2.5 flex items-center gap-2 rounded-md border border-line px-2 py-1.5 text-faint hover:bg-hover" @click="open">
+    <button type="button" :class="[ring, 'mt-1.5 mb-2.5 flex items-center gap-2 rounded-md border border-line px-2 py-1.5 text-faint hover:bg-hover']" @click="open">
       <SearchIcon aria-hidden="true" class="size-3.5" />Cerca o esegui
       <kbd class="ml-auto rounded border border-b-2 border-line-strong bg-panel px-1.5 py-0.5 text-[11px] leading-none text-muted">Ctrl K</kbd>
     </button>
@@ -22,7 +23,7 @@ const on = 'bg-hover !text-text'
     <div class="px-2 pt-3 pb-1 text-[11px] font-semibold text-faint">
       Contesti
     </div>
-    <NuxtLink v-for="c in contexts" :key="c.id" :to="c.to" :class="[nav, c.id === current && on]">
+    <NuxtLink v-for="c in contexts" :key="c.id" :to="c.to" :class="[nav, c.id === current && on]" :aria-current="c.id === current ? 'true' : undefined">
       <WalletIcon v-if="c.id === 'personal'" aria-hidden="true" class="size-[15px] stroke-[1.6]" />
       <BriefcaseIcon v-else aria-hidden="true" class="size-[15px] stroke-[1.6]" />
       <span class="truncate">{{ c.label }}</span>
@@ -37,7 +38,7 @@ const on = 'bg-hover !text-text'
 
     <div class="mt-auto flex items-center gap-2 p-2 text-xs text-muted">
       <span class="truncate">{{ user?.name }}</span>
-      <button type="button" class="ml-auto flex items-center gap-1 rounded-md px-1.5 py-1 hover:bg-hover hover:text-text" @click="signOut">
+      <button type="button" :class="[ring, 'ml-auto flex items-center gap-1 rounded-md px-1.5 py-1 hover:bg-hover hover:text-text']" @click="signOut">
         <LogOutIcon aria-hidden="true" class="size-3.5" />Esci
       </button>
     </div>

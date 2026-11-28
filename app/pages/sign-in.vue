@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import { CircleAlertIcon } from '@lucide/vue'
+import { safeRedirect } from '#shared/safe-redirect'
+
 definePageMeta({ layout: 'bare' })
 useHead({ title: 'Accedi · UnoFinance' })
 
@@ -14,17 +17,16 @@ async function submit() {
   pending.value = true
   try {
     await signIn(email.value, password.value)
-    const redirect = String(route.query.redirect ?? '')
-    // Only same-site paths: "//host" or "/\host" would leave the app.
-    await navigateTo(/^\/(?![/\\])/.test(redirect) ? redirect : '/')
-  } catch {
-    error.value = 'Email o password non corretti.'
+    await navigateTo(safeRedirect(route.query.redirect))
+  } catch (e) {
+    const status = (e as { status?: number }).status
+    error.value = status === 401 ? 'Email o password non corretti.' : status === 429 ? 'Troppi tentativi, riprova tra poco.' : 'Accesso non riuscito, riprova.'
   } finally {
     pending.value = false
   }
 }
 
-const input = 'rounded-md border border-line-strong bg-bg px-2 py-1.5 outline-none focus:ring-2 focus:ring-acc'
+const input = 'rounded-md border border-line-strong bg-bg px-2 py-1.5 outline-none focus-visible:ring-2 focus-visible:ring-acc'
 </script>
 
 <template>
@@ -45,10 +47,10 @@ const input = 'rounded-md border border-line-strong bg-bg px-2 py-1.5 outline-no
         </FieldLabel>
         <Input v-model="password" type="password" name="password" autocomplete="current-password" required :class="input" />
       </Field>
-      <p v-if="error" role="alert" class="text-neg">
-        {{ error }}
+      <p v-if="error" role="alert" class="flex items-center gap-1.5 text-warn">
+        <CircleAlertIcon aria-hidden="true" class="size-3.5 shrink-0" />{{ error }}
       </p>
-      <Button type="submit" :disabled="pending" class="rounded-md bg-acc px-2.5 py-1.5 font-semibold text-on-acc disabled:opacity-60">
+      <Button type="submit" :disabled="pending" class="rounded-md bg-acc px-2.5 py-1.5 font-semibold text-on-acc outline-none focus-visible:ring-2 focus-visible:ring-acc focus-visible:ring-offset-2 focus-visible:ring-offset-panel disabled:opacity-60">
         Accedi
       </Button>
     </form>

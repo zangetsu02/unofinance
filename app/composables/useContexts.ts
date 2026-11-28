@@ -1,5 +1,8 @@
 import type { ContextId, Project } from '#shared/types'
 
+// Path of the last opened context, so "/" can reopen it.
+export const useLastContext = () => useCookie<string | null>('uf-last-context', { maxAge: 60 * 60 * 24 * 365, sameSite: 'lax' })
+
 export function useContexts() {
   const route = useRoute()
   const { data: projects } = useFetch<Project[]>('/api/projects', { key: 'projects', default: () => [] })

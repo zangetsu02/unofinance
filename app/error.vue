@@ -18,7 +18,7 @@ useHead({ title: () => (notFound.value ? 'Pagina non trovata' : 'Errore') + ' ·
       <p class="text-muted">
         {{ notFound ? 'Il contesto che cerchi non esiste o è stato rimosso.' : 'Riprova tra poco.' }}
       </p>
-      <button type="button" class="mt-2 rounded-md border border-line-strong bg-panel px-2.5 py-1 font-semibold hover:bg-hover" @click="clearError({ redirect: '/' })">
+      <button type="button" class="mt-2 outline-none focus-visible:ring-2 focus-visible:ring-acc rounded-md border border-line-strong bg-panel px-2.5 py-1 font-semibold hover:bg-hover" @click="clearError({ redirect: '/' })">
         Torna alla home
       </button>
     </div>

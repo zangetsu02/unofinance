@@ -6,7 +6,7 @@ const { data: project, error } = await useFetch<Project>(() => `/api/projects/${
 if (error.value || !project.value) {
   throw createError({ statusCode: error.value?.statusCode ?? 404, statusMessage: 'Progetto non trovato', fatal: true })
 }
-useCookie('uf-last-context').value = route.path
+useLastContext().value = route.path
 useHead({ title: () => `${project.value?.name} · UnoFinance` })
 </script>
 

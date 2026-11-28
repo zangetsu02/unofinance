@@ -1,5 +1,5 @@
 <script setup lang="ts">
-useCookie('uf-last-context').value = '/personal'
+useLastContext().value = '/personal'
 useHead({ title: 'Finanze personali · UnoFinance' })
 </script>
 
