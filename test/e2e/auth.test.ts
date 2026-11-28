@@ -1,13 +1,14 @@
-import { mkdtempSync } from 'node:fs'
+import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { $fetch, fetch, setup } from '@nuxt/test-utils/e2e'
-import { describe, expect, it } from 'vitest'
+import { afterAll, describe, expect, it } from 'vitest'
 import { closeDB, createDB, migrateDB } from '../../server/utils/db'
 import { createUser } from '../../server/utils/auth'
 
 // PGlite is single-process: seed the dir before the server opens it.
-const url = `pglite:${mkdtempSync(join(tmpdir(), 'unofinance-e2e-'))}`
+const dir = mkdtempSync(join(tmpdir(), 'unofinance-e2e-'))
+const url = `pglite:${dir}`
 const seed = createDB(url)
 await migrateDB(seed)
 await createUser(seed, 'me@uno.it', 'pw-long-enough', 'Me')
@@ -20,6 +21,13 @@ describe('auth', async () => {
     const res = await fetch('/api/me')
     expect(res.status).toBe(401)
     expect(res.headers.get('content-type')).toContain('json')
+  })
+
+  afterAll(() => rmSync(dir, { recursive: true, force: true }))
+
+  it.each(['/API/me', '/api%2Fme', '/api/me/', '/api/me?x=1'])('does not serve user data at %s without a session', async (path) => {
+    const res = await fetch(path)
+    expect(res.status).toBe(401)
   })
 
   it('refuses sign-up', async () => {

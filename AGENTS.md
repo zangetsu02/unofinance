@@ -27,6 +27,8 @@ Guidance for contributors and AI agents working in this repo.
 
 ## Everyday commands
 
+Setup: copy `.env.example` to `.env`. `NUXT_BETTER_AUTH_SECRET` (32+ chars, `openssl rand -base64 32`) is required: the server refuses to start auth without it. Create the only user with `pnpm user:create`.
+
 | Command          | Purpose                          |
 | ---------------- | -------------------------------- |
 | `pnpm dev`       | Dev server                       |
@@ -36,6 +38,7 @@ Guidance for contributors and AI agents working in this repo.
 | `pnpm typecheck` | `nuxt typecheck`                 |
 | `pnpm test`      | Lint, then all Vitest projects   |
 | `pnpm test:unit` | Vitest unit project only         |
+| `pnpm user:create` | Create the single user (once)  |
 
 ## Package manager
 

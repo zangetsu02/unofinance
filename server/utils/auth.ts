@@ -7,14 +7,18 @@ import { useDB, type Database } from './db'
 
 export type { User }
 
-export const createAuth = (db: Database, secret?: string, baseURL?: string) => betterAuth({
+export function createAuth(db: Database, secret: string, baseURL?: string) {
+  // Never let Better Auth fall back to its public default secret.
+  if (!secret || secret.length < 32) throw new Error('NUXT_BETTER_AUTH_SECRET must be set (32+ chars)')
+  return betterAuth({
   baseURL,
   trustedOrigins: baseURL ? [baseURL] : [],
   secret,
   database: drizzleAdapter(db, { provider: 'pg', schema }),
   advanced: { database: { generateId: () => uuidv7() } },
   emailAndPassword: { enabled: true, disableSignUp: true }
-})
+  })
+}
 
 export type ServerAuth = ReturnType<typeof createAuth>
 
@@ -36,12 +40,17 @@ export async function requireUser(event: H3Event): Promise<User> {
 }
 
 /** Creates the one and only user, with a credential account Better Auth can sign in with. */
-export async function createUser(db: Database, email: string, password: string, name: string): Promise<User> {
+export async function createUser(db: Database, rawEmail: string, password: string, name: string): Promise<User> {
+  const email = rawEmail.trim().toLowerCase()
+  if (!email || !name.trim()) throw new Error('email and name are required')
+  // Same bounds Better Auth enforces on sign-up.
+  if (password.length < 8 || password.length > 128) throw new Error('password must be 8-128 chars')
+  // shortcut: check-then-insert is not atomic, fine for a single-operator CLI; lock the table if it becomes web-callable.
   if (await db.query.user.findFirst({ columns: { id: true } })) throw new Error('a user already exists')
   // The secret only signs sessions; hashing and the adapter do not use it.
   const ctx = await createAuth(db, 'user-create-only-not-used-for-sessions-xxxxxxxx', 'http://localhost').$context
   const hash = await ctx.password.hash(password)
-  const user = await ctx.internalAdapter.createUser({ email: email.toLowerCase(), name, emailVerified: false })
+  const user = await ctx.internalAdapter.createUser({ email, name: name.trim(), emailVerified: false })
   await ctx.internalAdapter.linkAccount({ userId: user.id, providerId: 'credential', accountId: user.id, password: hash })
   return user
 }

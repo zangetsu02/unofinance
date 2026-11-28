@@ -28,7 +28,6 @@ try {
   const email = await ask('Email: ', process.env.USER_EMAIL)
   const name = await ask('Name: ', process.env.USER_NAME)
   const password = process.env.USER_PASSWORD || await askHidden('Password: ')
-  if (!email || !name || password.length < 8) throw new Error('email, name and a password of 8+ chars are required')
   const user = await createUser(db, email, password, name)
   console.log(`Created ${user.email}`)
 } catch (e) {
