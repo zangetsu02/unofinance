@@ -28,7 +28,7 @@ export function usePreferencesUi() {
 
 // Call once from app.vue: puts the saved values on <html>, during SSR too.
 export function applyPreferencesToHead() {
-  const { accentState, prefersLight, resolvedTheme } = usePreferencesUi()
+  const { accentState, themeState, prefersLight, resolvedTheme } = usePreferencesUi()
   onMounted(() => {
     const mq = window.matchMedia('(prefers-color-scheme: light)')
     prefersLight.value = mq.matches
@@ -39,7 +39,13 @@ export function applyPreferencesToHead() {
   useHead({
     htmlAttrs: {
       'data-theme': resolvedTheme,
-      'data-accent': computed(() => accentState.value.value)
-    }
+      'data-accent': computed(() => accentState.value.value),
+      'data-theme-choice': computed(() => themeState.value.value)
+    },
+    // Runs before first paint: the server can't know the OS scheme, so 'system' would flash dark on a light OS.
+    script: [{
+      innerHTML: `var h=document.documentElement;if(h.dataset.themeChoice==='system'&&window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches)h.dataset.theme='light'`,
+      tagPosition: 'head'
+    }]
   })
 }

@@ -36,7 +36,7 @@ const accents: { value: Accent, label: string }[] = [
           v-for="t in themes"
           :key="t.value"
           :value="t.value"
-          class="rounded px-3 py-1 text-muted outline-none focus-visible:ring-2 focus-visible:ring-acc data-[checked]:text-text"
+          class="rounded border border-transparent px-3 py-1 text-muted outline-none focus-visible:ring-2 focus-visible:ring-acc data-[checked]:border-line-strong data-[checked]:font-semibold data-[checked]:text-text"
         >
           {{ t.label }}
         </SegmentedControlItem>

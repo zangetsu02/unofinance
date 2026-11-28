@@ -2,38 +2,55 @@ import { mountSuspended, registerEndpoint } from '@nuxt/test-utils/runtime'
 import { flushPromises } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import App from '~/app.vue'
-import { createPreferencesUi } from '~/composables/usePreferencesUi'
 
 registerEndpoint('/api/me', () => ({ id: 'u', email: 'me@uno.it', name: 'Me' }))
 registerEndpoint('/api/projects', () => [])
 
 const html = document.documentElement
-const cookie = (n: string) => document.cookie.split('; ').find(c => c.startsWith(`${n}=`))?.split('=')[1]
 afterEach(() => ['uf-theme', 'uf-accent'].forEach(n => (document.cookie = `${n}=; max-age=0; path=/`)))
-const choose = (label: string) =>
-  ([...document.querySelectorAll('[role="radio"]')] as HTMLElement[]).find(b => b.closest('label, [data-slot="segmented-control"]')?.textContent?.includes(label) && (b.textContent?.includes(label) || b.closest('label')?.textContent?.includes(label)))!.click()
+const click = (el: Element | undefined) => (el as HTMLElement).click()
+const segment = (label: string) => [...document.querySelectorAll('[data-slot="segmented-control-item"]')].find(b => b.textContent?.trim() === label)
+const radio = (label: string) => [...document.querySelectorAll('label')].find(l => l.textContent?.trim() === label)?.querySelector('[role="radio"]')
+const nameOf = (el: Element) => el.getAttribute('aria-labelledby')!.split(' ').map(id => document.getElementById(id)?.textContent?.trim()).join(' ')
 
+// The nuxt app is shared by the tests of this file and the preferences are created once per app,
+// so the cookie-seeded render must come first.
 describe('preferences', () => {
-  it('reads the saved values from the request cookie and ignores unknown ones', () => {
+  it('renders the saved accent from the cookie and ignores an unknown theme', async () => {
     document.cookie = 'uf-accent=ambra; path=/'
     document.cookie = 'uf-theme=neon; path=/'
-    const p = createPreferencesUi(null) // in the browser the storage reads document.cookie
-    expect(p.accent.get().value).toBe('ambra')
-    expect(p.theme.get().value).toBe('system')
+    const w = await mountSuspended(App, { route: '/settings', attachTo: document.body })
+    await vi.waitFor(() => expect(html.dataset.accent).toBe('ambra'))
+    expect(html.dataset.theme).toBe('dark')
+    expect(html.dataset.themeChoice).toBe('system')
+    w.unmount()
   })
 
-  it('choosing Chiaro and Ambra sets the attributes and writes the cookies', async () => {
+  it('names the theme and accent groups', async () => {
     const w = await mountSuspended(App, { route: '/settings', attachTo: document.body })
-    expect(html.dataset.theme).toBe('dark')
-    expect(html.dataset.accent).toBe('grafite')
-    choose('Chiaro')
+    expect(nameOf(document.querySelector('[data-slot="segmented-control"]')!)).toBe('Tema')
+    expect(nameOf(document.querySelector('[data-slot="radio-group"]')!)).toBe('Accento')
+    w.unmount()
+  })
+
+  it('writes year-long lax cookies and updates the attributes from the real controls', async () => {
+    const w = await mountSuspended(App, { route: '/settings', attachTo: document.body })
+    const writes: string[] = []
+    const set = vi.spyOn(document, 'cookie', 'set').mockImplementation((v: string) => {
+      writes.push(v)
+    })
+    click(segment('Chiaro'))
+    click(radio('Indaco'))
     await flushPromises()
     await vi.waitFor(() => expect(html.dataset.theme).toBe('light'))
-    expect(cookie('uf-theme')).toBe('light')
-    choose('Ambra')
-    await flushPromises()
-    await vi.waitFor(() => expect(html.dataset.accent).toBe('ambra'))
-    expect(cookie('uf-accent')).toBe('ambra')
+    await vi.waitFor(() => expect(html.dataset.accent).toBe('indaco'))
+    set.mockRestore()
+    for (const [name, value] of [['uf-theme', 'light'], ['uf-accent', 'indaco']]) {
+      const w = writes.find(c => c.startsWith(`${name}=`))!
+      expect(w).toContain(`${name}=${value}`)
+      expect(w).toMatch(/max-age=31536000/i)
+      expect(w).toMatch(/samesite=lax/i)
+    }
     w.unmount()
   })
 })
