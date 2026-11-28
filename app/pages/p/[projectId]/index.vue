@@ -8,8 +8,14 @@ if (error.value || !project.value) {
 }
 useLastContext().value = route.path
 useHead({ title: () => `${project.value?.name} · UnoFinance` })
+const editing = ref(false)
 </script>
 
 <template>
-  <AppHeader :context="project!.name" page="Dashboard" />
+  <div>
+    <AppHeader :context="project!.name" page="Dashboard">
+      <DashboardEditButton v-model="editing" />
+    </AppHeader>
+    <DashboardGrid :key="route.params.projectId as string" :context="`project:${route.params.projectId}`" kind="project" :editing="editing" />
+  </div>
 </template>
