@@ -9,9 +9,9 @@ const state = { puts: [] as Layout[], outcomes: [] as ('ok' | 'fail')[], gates: 
 
 // One handler for both methods (registering a path twice replaces the first). PUTs wait for the test
 // to release them, so edits can overlap an in-flight save.
-registerEndpoint('/api/dashboards/personal', async (event: { method: string, web?: { request: Request } }) => {
+registerEndpoint('/api/dashboards/personal', async (event: { method: string, web?: { request?: Request } }) => {
   if (event.method !== 'PUT') return initial
-  state.puts.push(await event.web!.request.json())
+  state.puts.push(await event.web!.request!.json())
   await new Promise<void>(r => state.gates.push(r))
   if (state.outcomes.shift() === 'fail') throw Object.assign(new Error('boom'), { statusCode: 500 })
   return null
