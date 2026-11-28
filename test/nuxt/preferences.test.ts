@@ -8,6 +8,7 @@ registerEndpoint('/api/projects', () => [])
 
 const html = document.documentElement
 afterEach(() => ['uf-theme', 'uf-accent'].forEach(n => (document.cookie = `${n}=; max-age=0; path=/`)))
+const mockScheme = (scheme: 'light' | 'dark') => vi.spyOn(window, 'matchMedia').mockImplementation(q => ({ matches: q.includes(scheme), media: q, addEventListener() {}, removeEventListener() {} }) as unknown as MediaQueryList)
 const click = (el: Element | undefined) => (el as HTMLElement).click()
 const segment = (label: string) => [...document.querySelectorAll('[data-slot="segmented-control-item"]')].find(b => b.textContent?.trim() === label)
 const radio = (label: string) => [...document.querySelectorAll('label')].find(l => l.textContent?.trim() === label)?.querySelector('[role="radio"]')
@@ -19,10 +20,12 @@ describe('preferences', () => {
   it('renders the saved accent from the cookie and ignores an unknown theme', async () => {
     document.cookie = 'uf-accent=ambra; path=/'
     document.cookie = 'uf-theme=neon; path=/'
+    const mm = mockScheme('dark')
     const w = await mountSuspended(App, { route: '/settings', attachTo: document.body })
     await vi.waitFor(() => expect(html.dataset.accent).toBe('ambra'))
     expect(html.dataset.theme).toBe('dark')
     expect(html.dataset.themeChoice).toBe('system')
+    mm.mockRestore()
     w.unmount()
   })
 
@@ -30,6 +33,15 @@ describe('preferences', () => {
     const w = await mountSuspended(App, { route: '/settings', attachTo: document.body })
     expect(nameOf(document.querySelector('[data-slot="segmented-control"]')!)).toBe('Tema')
     expect(nameOf(document.querySelector('[data-slot="radio-group"]')!)).toBe('Accento')
+    w.unmount()
+  })
+
+  it('resolves system to light on the first tick when the OS prefers light', async () => {
+    const mm = mockScheme('light')
+    const w = await mountSuspended(App, { route: '/settings', attachTo: document.body })
+    await vi.waitFor(() => expect(html.dataset.theme).toBe('light'))
+    expect(html.dataset.themeChoice).toBe('system')
+    mm.mockRestore()
     w.unmount()
   })
 

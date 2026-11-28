@@ -54,7 +54,7 @@ const accents: { value: Accent, label: string }[] = [
           <Radio :value="a.value" class="grid size-4 place-items-center rounded-full border border-line-strong outline-none focus-visible:ring-2 focus-visible:ring-acc">
             <RadioIndicator class="size-2 rounded-full bg-text" />
           </Radio>
-          <span :data-theme="resolvedTheme" :data-accent="a.value" class="size-4 rounded-full bg-acc" aria-hidden="true" />
+          <span :data-theme="resolvedTheme" :data-accent="a.value" class="size-4 rounded-full bg-acc" data-allow-mismatch="attribute" aria-hidden="true" />
           {{ a.label }}
         </label>
       </RadioGroup>

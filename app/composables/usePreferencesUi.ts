@@ -29,6 +29,8 @@ export function usePreferencesUi() {
 // Call once from app.vue: puts the saved values on <html>, during SSR too.
 export function applyPreferencesToHead() {
   const { accentState, themeState, prefersLight, resolvedTheme } = usePreferencesUi()
+  // Synchronous on the client: the SSR payload says false, and unhead would reapply dark on hydration before onMounted.
+  if (import.meta.client) prefersLight.value = matchMedia('(prefers-color-scheme: light)').matches
   onMounted(() => {
     const mq = window.matchMedia('(prefers-color-scheme: light)')
     prefersLight.value = mq.matches
