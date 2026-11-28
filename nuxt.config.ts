@@ -6,6 +6,7 @@ export default defineNuxtConfig({
   app: { head: { htmlAttrs: { 'data-theme': 'dark', 'data-accent': 'grafite' } } },
   css: ['~/assets/css/main.css'],
   vite: { plugins: [tailwindcss()] },
+  runtimeConfig: { databaseUrl: '' }, // NUXT_DATABASE_URL
   compatibilityDate: '2025-07-15',
   devtools: { enabled: true }
 })
