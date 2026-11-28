@@ -1,9 +1,12 @@
 <script setup lang="ts">
+import { keyParts, shortcutKey } from '#shared/shortcuts'
 import { BriefcaseIcon, LayoutDashboardIcon, LogOutIcon, SearchIcon, SettingsIcon, WalletIcon } from '@lucide/vue'
 
 const { contexts, current } = useContexts()
 const { user, signOut } = useAuth()
 const { open } = useCommandPalette()
+const mac = useIsMac()
+const paletteHint = computed(() => keyParts(shortcutKey('palette'), mac.value).join(mac.value ? '' : ' '))
 const currentContext = computed(() => contexts.value.find(c => c.id === current.value) ?? contexts.value[0]!)
 const route = useRoute()
 
@@ -17,7 +20,7 @@ const on = 'bg-hover !text-text'
     <ContextSwitcher />
     <button type="button" :class="[ring, 'mt-1.5 mb-2.5 flex items-center gap-2 rounded-md border border-line px-2 py-1.5 text-faint hover:bg-hover']" @click="open">
       <SearchIcon aria-hidden="true" class="size-3.5" />Cerca o esegui
-      <kbd class="ml-auto rounded border border-b-2 border-line-strong bg-panel px-1.5 py-0.5 text-[11px] leading-none text-muted">Ctrl K</kbd>
+      <kbd class="ml-auto rounded border border-b-2 border-line-strong bg-panel px-1.5 py-0.5 text-[11px] leading-none text-muted">{{ paletteHint }}</kbd>
     </button>
 
     <div class="px-2 pt-3 pb-1 text-[11px] font-semibold text-faint">

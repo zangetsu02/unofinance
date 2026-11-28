@@ -15,7 +15,9 @@ export function keyParts(key: string, isMac = false): string[] {
   return key.split(/[\s+]/).filter(Boolean).map(k => k === 'mod' ? (isMac ? '⌘' : 'Ctrl') : k.length === 1 ? k.toUpperCase() : k)
 }
 
-type KeyEvent = { key: string, ctrlKey: boolean, metaKey: boolean, target: EventTarget | null }
+export const detectMac = () => typeof navigator !== 'undefined' && /mac|iphone|ipad/i.test((navigator as Navigator & { userAgentData?: { platform?: string } }).userAgentData?.platform ?? navigator.platform ?? '')
+
+type KeyEvent = { key: string, ctrlKey: boolean, metaKey: boolean, target: EventTarget | null, shiftKey?: boolean, altKey?: boolean, repeat?: boolean, isComposing?: boolean }
 
 function isTyping(target: EventTarget | null) {
   const el = target as HTMLElement | null
@@ -23,17 +25,22 @@ function isTyping(target: EventTarget | null) {
   return ['INPUT', 'TEXTAREA', 'SELECT'].includes(el.tagName) || el.isContentEditable === true || el.getAttribute?.('contenteditable') === 'true'
 }
 
-export function createSequenceMatcher(bindings: Record<string, () => void>, timeoutMs = 800) {
+export function createSequenceMatcher(bindings: Record<string, () => void>, timeoutMs = 800, isMac = false) {
   const prefixes = new Set(Object.keys(bindings).filter(b => b.includes(' ')).map(b => b.split(' ')[0]))
   let pending: { first: string, at: number } | null = null
 
   return (e: KeyEvent): boolean => {
-    const mod = e.ctrlKey || e.metaKey
+    if (e.repeat || e.isComposing) return false
+    if (e.key === 'Control' || e.key === 'Meta' || e.key === 'Shift' || e.key === 'Alt') return false
+    // 'mod' is exactly Meta on macOS and Ctrl elsewhere; the other modifier must be off.
+    const mod = isMac ? e.metaKey : e.ctrlKey
+    const other = isMac ? e.ctrlKey : e.metaKey
     // Modifier combos still work inside text fields; plain keys never do.
     if (!mod && isTyping(e.target)) return false
-    if (e.key === 'Control' || e.key === 'Meta' || e.key === 'Shift' || e.key === 'Alt') return false
     const k = e.key.length === 1 ? e.key.toLowerCase() : e.key
+    const isLetter = k.toLowerCase() !== k.toUpperCase()
 
+    if (other || e.altKey || (mod && e.shiftKey)) return false
     if (mod) {
       pending = null
       const fn = bindings[`mod+${k}`]
@@ -42,6 +49,10 @@ export function createSequenceMatcher(bindings: Record<string, () => void>, time
       return true
     }
 
+    if (e.shiftKey && isLetter) {
+      pending = null
+      return false
+    }
     const first = pending && Date.now() - pending.at <= timeoutMs ? pending.first : null
     pending = null
     const seq = first && bindings[`${first} ${k}`]

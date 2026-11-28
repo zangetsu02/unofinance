@@ -2,6 +2,7 @@
 import { keyParts, SHORTCUTS } from '#shared/shortcuts'
 
 const { isOpen } = useShortcutsHelp()
+const mac = useIsMac()
 const scopes = [...new Set(SHORTCUTS.map(s => s.scope))]
 const kbd = 'rounded border border-b-2 border-line-strong bg-panel px-1.5 py-0.5 text-[11px] leading-none text-muted'
 </script>
@@ -22,7 +23,7 @@ const kbd = 'rounded border border-b-2 border-line-strong bg-panel px-1.5 py-0.5
         </h3>
         <div v-for="s in SHORTCUTS.filter(x => x.scope === scope)" :key="s.id" class="flex items-center justify-between py-1">
           <span class="text-muted">{{ s.label }}</span>
-          <span class="flex gap-1"><kbd v-for="k in keyParts(s.key)" :key="k" :class="kbd">{{ k }}</kbd></span>
+          <span class="flex gap-1"><kbd v-for="k in keyParts(s.key, mac)" :key="k" :class="kbd">{{ k }}</kbd></span>
         </div>
       </section>
     </DialogContent>
