@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { BriefcaseIcon, LayoutDashboardIcon, LogOutIcon, SearchIcon, WalletIcon } from '@lucide/vue'
+import { BriefcaseIcon, LayoutDashboardIcon, LogOutIcon, SearchIcon, SettingsIcon, WalletIcon } from '@lucide/vue'
 
 const { contexts, current } = useContexts()
 const { user, signOut } = useAuth()
@@ -36,7 +36,10 @@ const on = 'bg-hover !text-text'
       <LayoutDashboardIcon aria-hidden="true" class="size-[15px] stroke-[1.6]" />Dashboard
     </NuxtLink>
 
-    <div class="mt-auto flex items-center gap-2 p-2 text-xs text-muted">
+    <NuxtLink to="/settings" :class="[nav, 'mt-auto', route.path === '/settings' && on]">
+      <SettingsIcon aria-hidden="true" class="size-[15px] stroke-[1.6]" />Impostazioni
+    </NuxtLink>
+    <div class="flex items-center gap-2 p-2 text-xs text-muted">
       <span class="truncate">{{ user?.name }}</span>
       <button type="button" :class="[ring, 'ml-auto flex items-center gap-1 rounded-md px-1.5 py-1 hover:bg-hover hover:text-text']" @click="signOut">
         <LogOutIcon aria-hidden="true" class="size-3.5" />Esci

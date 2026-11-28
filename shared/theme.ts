@@ -37,3 +37,12 @@ export const ACCENT_TOKENS: Record<Accent, Record<Theme, { acc: string, onAcc: s
     light: { acc: '#b87410', onAcc: '#1a1205' }
   }
 }
+
+export const THEME_CHOICES = ['system', 'dark', 'light'] as const
+export type ThemeChoice = (typeof THEME_CHOICES)[number]
+
+// 'system' follows the browser; the server doesn't know it, so it renders dark.
+export function resolveTheme(choice: unknown, prefersLight: boolean): Theme {
+  if (choice === 'light' || choice === 'dark') return choice
+  return prefersLight ? 'light' : 'dark'
+}
