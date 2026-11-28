@@ -54,6 +54,15 @@ describe('ContextSwitcher', () => {
     wrapper.unmount()
   })
 
+  it('opens the dialog without an error', async () => {
+    const wrapper = await openMenu()
+    items().find(i => i.textContent?.includes('Nuovo progetto'))!.click()
+    await flushPromises()
+    expect(document.querySelector('input[name="name"]')).not.toBeNull()
+    expect(document.querySelector('[data-slot="field-error"]')).toBeNull()
+    wrapper.unmount()
+  })
+
   it('creates a project with the trimmed name', async () => {
     state.impl = async () => ({ id: 'c3', name: 'Nuovo cliente', createdAt: '2026-11-28' })
     const wrapper = await openDialogAndSubmit('  Nuovo cliente  ')

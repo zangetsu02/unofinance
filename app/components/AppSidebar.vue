@@ -23,7 +23,7 @@ const on = 'bg-hover !text-text'
     <div class="px-2 pt-3 pb-1 text-[11px] font-semibold text-faint">
       Contesti
     </div>
-    <NuxtLink v-for="c in contexts" :key="c.id" :to="c.to" :class="[nav, c.id === current && on]" :aria-current="c.id === current ? 'true' : undefined">
+    <NuxtLink v-for="c in contexts" :key="c.id" :to="c.to" :class="[nav, c.id === current && on]" :aria-current="c.id === current ? 'page' : undefined">
       <WalletIcon v-if="c.id === 'personal'" aria-hidden="true" class="size-[15px] stroke-[1.6]" />
       <BriefcaseIcon v-else aria-hidden="true" class="size-[15px] stroke-[1.6]" />
       <span class="truncate">{{ c.label }}</span>

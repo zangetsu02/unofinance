@@ -77,7 +77,7 @@ const item = 'flex cursor-default items-center gap-2 rounded-md px-2 py-1.5 text
             Nome
           </FieldLabel>
           <Input v-model="name" name="name" autocomplete="off" :class="[ring, 'rounded-md border border-line-strong bg-bg px-2 py-1.5']" @value-change="error = ''" />
-          <FieldError :match="true" class="flex items-center gap-1.5 text-warn">
+          <FieldError v-if="error" :match="true" class="flex items-center gap-1.5 text-warn">
             <CircleAlertIcon aria-hidden="true" class="size-3.5 shrink-0" />{{ error }}
           </FieldError>
         </Field>
