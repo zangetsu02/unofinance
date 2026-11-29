@@ -51,6 +51,12 @@ describe('project math', () => {
       .toEqual({ month: '2026-11', revenueCents: 5000, costCents: 1000, marginCents: 4000 })
   })
 
+  it('keeps one-offs out of month revenue but in the year report', () => {
+    const c = [client({ oneOffCents: 50000, oneOffOn: '2026-02-10' })]
+    expect(monthFigures(c, [], '2026-02').revenueCents).toBe(0)
+    expect(yearReport(c, [], 2026).revenueCents).toBe(50000)
+  })
+
   it('computes the year report', () => {
     const clients = [
       client({ oneOffCents: 50000, oneOffOn: '2026-02-10', feeCents: 3000, feeStartOn: '2026-04-20' }),

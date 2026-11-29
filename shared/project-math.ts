@@ -37,8 +37,8 @@ export function resourceCostIn(r: Resource, month: string): number {
 const sum = <T>(items: T[], f: (x: T) => number) => items.reduce((s, x) => s + f(x), 0)
 
 export function monthFigures(clients: Client[], resources: Resource[], month: string): MonthFigures {
-  const revenueCents = sum(clients, c =>
-    (feeActiveIn(c, month) ? c.feeCents! : 0) + (c.oneOffCents !== null && c.oneOffOn !== null && monthOf(c.oneOffOn) === month ? c.oneOffCents : 0))
+  // One-offs are not monthly revenue; they only count in the year report.
+  const revenueCents = sum(clients, c => (feeActiveIn(c, month) ? c.feeCents! : 0))
   const costCents = sum(resources, r => resourceCostIn(r, month))
   return { month, revenueCents, costCents, marginCents: revenueCents - costCents }
 }
