@@ -1,75 +1,17 @@
-# Nuxt Minimal Starter
+# UnoFinance
 
-Look at the [Nuxt documentation](https://nuxt.com/docs/getting-started/introduction) to learn more.
+A single-user finance web app (Nuxt 4) with two independent areas: personal finance, and projects (clients and infrastructure costs). Each context has its own configurable dashboard.
 
 ## Setup
 
-Make sure to install dependencies:
-
-```bash
-# npm
-npm install
-
-# pnpm
+```sh
+cp .env.example .env
+# set NUXT_BETTER_AUTH_SECRET (32+ chars): openssl rand -base64 32
 pnpm install
-
-# yarn
-yarn install
-
-# bun
-bun install
-```
-
-## Development Server
-
-Start the development server on `http://localhost:3000`:
-
-```bash
-# npm
-npm run dev
-
-# pnpm
+pnpm user:create   # creates the only user; stop the dev server first
 pnpm dev
-
-# yarn
-yarn dev
-
-# bun
-bun run dev
 ```
 
-## Production
+Tests: `pnpm test` (lint + unit, Nuxt and e2e projects). Without `NUXT_DATABASE_URL` the app uses a local PGlite database in `.data/db`.
 
-Build the application for production:
-
-```bash
-# npm
-npm run build
-
-# pnpm
-pnpm build
-
-# yarn
-yarn build
-
-# bun
-bun run build
-```
-
-Locally preview production build:
-
-```bash
-# npm
-npm run preview
-
-# pnpm
-pnpm preview
-
-# yarn
-yarn preview
-
-# bun
-bun run preview
-```
-
-Check out the [deployment documentation](https://nuxt.com/docs/getting-started/deployment) for more information.
+See [AGENTS.md](AGENTS.md) for conventions, commands and architecture notes.

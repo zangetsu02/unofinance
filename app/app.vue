@@ -1,6 +1,12 @@
+<script setup lang="ts">
+applyPreferencesToHead()
+const { locale } = useI18n()
+useHead({ htmlAttrs: { lang: locale } })
+</script>
+
 <template>
-  <div>
-    <NuxtRouteAnnouncer />
-    <NuxtWelcome />
-  </div>
+  <NuxtRouteAnnouncer />
+  <NuxtLayout>
+    <NuxtPage />
+  </NuxtLayout>
 </template>

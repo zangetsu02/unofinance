@@ -1,0 +1,93 @@
+{
+  "common": {
+    "dashboard": "Dashboard",
+    "settings": "Impostazioni",
+    "newProject": "Nuovo progetto",
+    "personalFinance": "Finanze personali",
+    "cancel": "Annulla",
+    "create": "Crea",
+    "name": "Nome"
+  },
+  "error": {
+    "notFoundTitle": "Pagina non trovata",
+    "genericTitle": "Qualcosa è andato storto",
+    "notFoundText": "Il contesto che cerchi non esiste o è stato rimosso.",
+    "genericText": "Riprova tra poco.",
+    "home": "Torna alla home",
+    "pageTitle": "Errore",
+    "projectNotFound": "Progetto non trovato"
+  },
+  "signIn": {
+    "title": "Accedi a UnoFinance",
+    "pageTitle": "Accedi",
+    "email": "Email",
+    "password": "Password",
+    "submit": "Accedi",
+    "badCredentials": "Email o password non corretti.",
+    "tooMany": "Troppi tentativi, riprova tra poco.",
+    "failed": "Accesso non riuscito, riprova."
+  },
+  "settings": {
+    "theme": "Tema",
+    "accent": "Accento",
+    "language": "Lingua / Language",
+    "themes": { "system": "Sistema", "dark": "Scuro", "light": "Chiaro" },
+    "accents": { "grafite": "Grafite", "indaco": "Indaco", "smeraldo": "Smeraldo", "ambra": "Ambra" }
+  },
+  "nav": {
+    "breadcrumb": "Percorso",
+    "search": "Cerca o esegui",
+    "contexts": "Contesti",
+    "signOut": "Esci",
+    "switchContext": "Cambia contesto"
+  },
+  "palette": {
+    "title": "Palette comandi",
+    "inputLabel": "Cerca progetti e comandi",
+    "placeholder": "Cerca progetti e comandi…",
+    "empty": "Nessun risultato",
+    "goTo": "Vai a",
+    "commands": "Comandi",
+    "themeLight": "Tema: chiaro",
+    "themeDark": "Tema: scuro",
+    "themeSystem": "Tema: sistema",
+    "choose": "scegli",
+    "run": "esegui",
+    "close": "chiudi"
+  },
+  "project": {
+    "description": "Un contesto separato con i suoi clienti e le sue risorse.",
+    "nameRequired": "Inserisci un nome",
+    "nameTooLong": "Massimo 60 caratteri",
+    "nameInvalid": "Nome non valido: da 1 a 60 caratteri",
+    "createFailed": "Impossibile creare il progetto, riprova"
+  },
+  "shortcuts": {
+    "title": "Scorciatoie da tastiera",
+    "description": "Elenco delle scorciatoie disponibili",
+    "scope": { "global": "Globale", "navigation": "Navigazione" },
+    "palette": "Apri la palette comandi",
+    "help": "Mostra le scorciatoie",
+    "dashboard": "Vai alla dashboard del contesto"
+  },
+  "widgets": {
+    "edit": "Widget",
+    "listLabel": "Widget della dashboard",
+    "moveUp": "Sposta su",
+    "moveDown": "Sposta giù",
+    "saveFailed": "Impossibile salvare la dashboard. Riprova.",
+    "planNote": "Disponibile con il piano {plan}",
+    "planPersonal": "Finanze",
+    "planProject": "Progetti",
+    "account-balances": "Saldo per conto",
+    "savings-jars": "Salvadanai",
+    "month-in-out": "Entrate/uscite del mese",
+    "spending-by-category": "Uscite per categoria",
+    "upcoming-bills": "Bollette in arrivo",
+    "trend-6m": "Trend 6 mesi",
+    "project-kpis": "Canoni, costi, margine",
+    "clients-table": "Clienti",
+    "resources": "Risorse",
+    "renewals": "Scadenze"
+  }
+}

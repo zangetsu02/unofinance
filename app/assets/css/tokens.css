@@ -1,0 +1,21 @@
+/* Mirror of shared/theme.ts: edit both together (test/unit/theme-contrast.test.ts checks they match). */
+[data-theme=dark]{
+  --bg:#0e0f11; --panel:#141518; --raise:#1a1b1f; --hover:#1f2125;
+  --line:#25272c; --line-strong:#33363c;
+  --text:#e6e7ea; --muted:#8b8f98; --faint:#7d818b;
+  --pos:#4cc38a; --neg:#e5735f; --warn:#e2b35a;
+}
+[data-theme=light]{
+  --bg:#fbfbfc; --panel:#ffffff; --raise:#f4f5f7; --hover:#eef0f3;
+  --line:#e6e8ec; --line-strong:#d6d9df;
+  --text:#18191c; --muted:#646a75; --faint:#6f7581;
+  --pos:#1f8f5a; --neg:#c6452e; --warn:#a8740f;
+}
+[data-theme=dark][data-accent=grafite]{--acc:#e6e7ea;--on-acc:#0e0f11;--acc-soft:color-mix(in oklab,var(--acc) 16%,transparent)}
+[data-theme=light][data-accent=grafite]{--acc:#18191c;--on-acc:#fbfbfc;--acc-soft:color-mix(in oklab,var(--acc) 16%,transparent)}
+[data-theme=dark][data-accent=indaco]{--acc:#6e72f0;--on-acc:#0e0f11;--acc-soft:color-mix(in oklab,var(--acc) 16%,transparent)}
+[data-theme=light][data-accent=indaco]{--acc:#6e72f0;--on-acc:#0e0f11;--acc-soft:color-mix(in oklab,var(--acc) 16%,transparent)}
+[data-theme=dark][data-accent=smeraldo]{--acc:#2bb38a;--on-acc:#0e0f11;--acc-soft:color-mix(in oklab,var(--acc) 16%,transparent)}
+[data-theme=light][data-accent=smeraldo]{--acc:#1f8f6a;--on-acc:#0e0f11;--acc-soft:color-mix(in oklab,var(--acc) 16%,transparent)}
+[data-theme=dark][data-accent=ambra]{--acc:#e09a2c;--on-acc:#1a1205;--acc-soft:color-mix(in oklab,var(--acc) 16%,transparent)}
+[data-theme=light][data-accent=ambra]{--acc:#b87410;--on-acc:#1a1205;--acc-soft:color-mix(in oklab,var(--acc) 16%,transparent)}

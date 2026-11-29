@@ -15,14 +15,26 @@ Guidance for contributors and AI agents working in this repo.
 
 - Build all UI with [ui-sdk](https://ui-sdk.dev) (`@ui-sdk/vue`, registered as a Nuxt module). Do not add another component library.
 - Before using ui-sdk, read `node_modules/@ui-sdk/vue/docs/llms.txt`. To build a new component, also search `node_modules/@ui-sdk/vue/docs/core.md` by heading and read `rendering.md` next to it.
+- The accent color is for fills, indicators and focus rings, never for text color.
 - ui-sdk is in beta and its version is pinned: check the installed docs, not memory.
+
+## Internationalization
+
+- UI is Italian (default) and English via `@nuxtjs/i18n` (`strategy: 'no_prefix'`, cookie `uf-locale`). Messages live in `i18n/locales/it.json` and `en.json`.
+- All UI copy goes through i18n keys (`t('...')`) with the key present in both files; a unit test checks they match. `@intlify/vue-i18n/no-raw-text` fails the lint on raw text in `app/**/*.vue` templates.
+- Shared data holds keys, not text (`labelKey` in `shared/shortcuts.ts` and `shared/widgets.ts`). Server error messages stay English.
+- Format money and dates with `formatMoney` / `formatDate` from `shared/format.ts`, passing the current locale.
 
 ## Stack
 
 - Nuxt (latest) with Vue (latest), app code in `app/`.
 - ESLint through `@nuxt/eslint`, configured in `eslint.config.mjs`.
+- Tailwind CSS v4 (`@tailwindcss/vite`). Design tokens live in `shared/theme.ts` and are mirrored by hand in `app/assets/css/tokens.css`; a unit test checks contrast and that the two match.
+- Vitest with two projects: `unit` (`test/unit/**`, node) and `nuxt` (`test/nuxt/**`, Nuxt environment via `@nuxt/test-utils`).
 
 ## Everyday commands
+
+Setup: copy `.env.example` to `.env`. `NUXT_BETTER_AUTH_SECRET` (32+ chars, `openssl rand -base64 32`) is required: the server refuses to start auth without it. Create the only user with `pnpm user:create`, with the dev server stopped (PGlite is single-process). The database is configured only through `NUXT_DATABASE_URL` (app, `user:create` and drizzle-kit); `DATABASE_URL` is not read.
 
 | Command          | Purpose                          |
 | ---------------- | -------------------------------- |
@@ -31,10 +43,13 @@ Guidance for contributors and AI agents working in this repo.
 | `pnpm lint`      | ESLint over the whole repo       |
 | `pnpm lint:fix`  | ESLint with autofix              |
 | `pnpm typecheck` | `nuxt typecheck`                 |
+| `pnpm test`      | Lint, then all Vitest projects   |
+| `pnpm test:unit` | Vitest unit project only         |
+| `pnpm user:create` | Create the single user (once)  |
 
 ## Package manager
 
-This repo uses pnpm. Use `pnpm`, not `npm` or `yarn`.
+This repo uses pnpm 12 (see `packageManager`). Use `pnpm`, not `npm` or `yarn`. Build scripts are allowed per package in `pnpm-workspace.yaml` (`allowBuilds`).
 
 ## Git conventions
 
