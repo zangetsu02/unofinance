@@ -43,7 +43,7 @@
   },
   "palette": {
     "title": "Palette comandi",
-    "inputLabel": "Cerca conti, progetti, comandi",
+    "inputLabel": "Cerca progetti e comandi",
     "placeholder": "Cerca progetti e comandi…",
     "empty": "Nessun risultato",
     "goTo": "Vai a",

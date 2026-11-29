@@ -36,14 +36,14 @@
   },
   "nav": {
     "breadcrumb": "Breadcrumb",
-    "search": "Search or run",
+    "search": "Search or run a command",
     "contexts": "Contexts",
     "signOut": "Sign out",
     "switchContext": "Switch context"
   },
   "palette": {
     "title": "Command palette",
-    "inputLabel": "Search accounts, projects, commands",
+    "inputLabel": "Search projects and commands",
     "placeholder": "Search projects and commands…",
     "empty": "No results",
     "goTo": "Go to",

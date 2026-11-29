@@ -13,10 +13,27 @@ describe('formatMoney', () => {
     expect(plain(formatMoney(0, 'en'))).toBe('€0.00')
     expect(plain(formatMoney(-5050, 'it'))).toBe('-50,50 €')
     expect(plain(formatMoney(-5050, 'en'))).toBe('-€50.50')
+    expect(plain(formatMoney(-0, 'en'))).toBe('€0.00')
+  })
+  it('rejects fractional cents', () => {
+    expect(() => formatMoney(10.5, 'it')).toThrow(/integer cents/)
   })
 })
 
 describe('formatDate', () => {
+  it('keeps date-only strings on their calendar day in any time zone', () => {
+    const tz = process.env.TZ
+    process.env.TZ = 'America/Los_Angeles'
+    try {
+      expect(formatDate('2026-03-01', 'en', 'long')).toBe('1 March 2026')
+      expect(formatDate('2026-03-01', 'it')).toBe('01/03/26')
+    } finally {
+      process.env.TZ = tz
+    }
+  })
+  it('throws on invalid input', () => {
+    expect(() => formatDate('nope', 'it')).toThrow(/invalid date/)
+  })
   it('formats short and long per locale', () => {
     expect(formatDate('2026-03-05', 'it')).toBe('05/03/26')
     expect(formatDate('2026-03-05', 'en')).toBe('05/03/2026')

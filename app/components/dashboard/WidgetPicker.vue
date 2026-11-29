@@ -26,7 +26,7 @@ async function move(i: number, by: -1 | 1, button = false) {
   const row = list.value?.querySelector<HTMLElement>(`[data-id="${next[j]!.id}"]`)
   if (!row || row.contains(document.activeElement)) return
   // Button users keep their button; Alt+arrow users (and buttons now disabled at the edge) get the row.
-  const btn = button ? row.querySelector<HTMLButtonElement>(`button[aria-label="${by < 0 ? t('widgets.moveUp') : t('widgets.moveDown')}"]`) : null
+  const btn = button ? row.querySelector<HTMLButtonElement>(`button[data-move="${by < 0 ? 'up' : 'down'}"]`) : null
   ;(btn && !btn.disabled ? btn : row).focus()
 }
 </script>
@@ -52,10 +52,10 @@ async function move(i: number, by: -1 | 1, button = false) {
         </Switch>
         {{ label(w.id) }}
       </label>
-      <button type="button" :aria-label="t('widgets.moveUp')" :disabled="i === 0" :class="[ring, 'rounded p-1 text-muted hover:text-text disabled:opacity-30']" @click="move(i, -1, true)">
+      <button type="button" data-move="up" :aria-label="t('widgets.moveUp')" :disabled="i === 0" :class="[ring, 'rounded p-1 text-muted hover:text-text disabled:opacity-30']" @click="move(i, -1, true)">
         <ArrowUp class="size-4" aria-hidden="true" />
       </button>
-      <button type="button" :aria-label="t('widgets.moveDown')" :disabled="i === layout.length - 1" :class="[ring, 'rounded p-1 text-muted hover:text-text disabled:opacity-30']" @click="move(i, 1, true)">
+      <button type="button" data-move="down" :aria-label="t('widgets.moveDown')" :disabled="i === layout.length - 1" :class="[ring, 'rounded p-1 text-muted hover:text-text disabled:opacity-30']" @click="move(i, 1, true)">
         <ArrowDown class="size-4" aria-hidden="true" />
       </button>
     </li>

@@ -2,6 +2,8 @@
 import type { NuxtError } from '#app'
 
 const { t } = useI18n()
+const { locale } = useI18n()
+useHead({ htmlAttrs: { lang: locale } })
 const props = defineProps<{ error: NuxtError }>()
 const notFound = computed(() => props.error.statusCode === 404)
 useHead({ title: () => (notFound.value ? t('error.notFoundTitle') : t('error.pageTitle')) + ' · UnoFinance' })

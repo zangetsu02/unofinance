@@ -24,4 +24,9 @@ describe('locale SSR', async () => {
       expect(html).toContain('Accedi a UnoFinance')
     }
   })
+
+  it('sets lang on the error page too', async () => {
+    const res = await $fetch<string>('/no-such-page', { headers: { cookie: 'uf-locale=en' }, ignoreResponseError: true })
+    expect(res).toMatch(/<html[^>]*lang="en"/)
+  })
 })
