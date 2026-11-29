@@ -1,8 +1,9 @@
 import { $fetch, setup } from '@nuxt/test-utils/e2e'
 import { describe, expect, it } from 'vitest'
+import { env } from './helpers'
 
 describe('locale SSR', async () => {
-  await setup({ env: { NUXT_DATABASE_URL: 'memory://', NUXT_BETTER_AUTH_SECRET: 'e2e-secret-that-is-at-least-32-chars-long' } })
+  await setup({ env: env('memory://') })
   const page = (headers: Record<string, string>) => $fetch<string>('/sign-in', { headers })
 
   it('uses the cookie', async () => {

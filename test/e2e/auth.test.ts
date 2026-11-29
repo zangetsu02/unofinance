@@ -1,21 +1,13 @@
-import { mkdtempSync, rmSync } from 'node:fs'
-import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { rmSync } from 'node:fs'
 import { $fetch, fetch, setup } from '@nuxt/test-utils/e2e'
 import { afterAll, describe, expect, it } from 'vitest'
-import { closeDB, createDB, migrateDB } from '../../server/utils/db'
-import { createUser } from '../../server/utils/auth'
+import { env, seedDir } from './helpers'
 
 // PGlite is single-process: seed the dir before the server opens it.
-const dir = mkdtempSync(join(tmpdir(), 'unofinance-e2e-'))
-const url = `pglite:${dir}`
-const seed = createDB(url)
-await migrateDB(seed)
-await createUser(seed, 'me@uno.it', 'pw-long-enough', 'Me')
-await closeDB(seed)
+const { dir, url } = await seedDir()
 
 describe('auth', async () => {
-  await setup({ env: { NUXT_DATABASE_URL: url, NUXT_BETTER_AUTH_SECRET: 'e2e-secret-that-is-at-least-32-chars-long' } })
+  await setup({ env: env(url) })
 
   it('401s /api/me without a session', async () => {
     const res = await fetch('/api/me')

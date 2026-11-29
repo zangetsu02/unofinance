@@ -1,35 +1,15 @@
-import { mkdtempSync, rmSync } from 'node:fs'
-import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { rmSync } from 'node:fs'
 import { $fetch, fetch, setup } from '@nuxt/test-utils/e2e'
 import { afterAll, describe, expect, it } from 'vitest'
+import { env, login, seedDir } from './helpers'
 import { v7 as uuidv7 } from 'uuid'
-import { closeDB, createDB, migrateDB } from '../../server/utils/db'
-import { createUser } from '../../server/utils/auth'
-import { projects, user } from '../../server/database/schema'
 
-const dir = mkdtempSync(join(tmpdir(), 'unofinance-e2e-'))
-const url = `pglite:${dir}`
-const seed = createDB(url)
-await migrateDB(seed)
-await createUser(seed, 'me@uno.it', 'pw-long-enough', 'Me')
-await seed.insert(user).values({ id: 'other', name: 'Other', email: 'other@uno.it' })
-const foreignId = uuidv7()
-await seed.insert(projects).values({ id: foreignId, userId: 'other', name: 'Altrui' })
-await closeDB(seed)
+const { dir, url, foreignId } = await seedDir({ foreignProject: true })
 
 describe('dashboards', async () => {
-  await setup({ env: { NUXT_DATABASE_URL: url, NUXT_BETTER_AUTH_SECRET: 'e2e-secret-that-is-at-least-32-chars-long' } })
+  await setup({ env: env(url) })
   afterAll(() => rmSync(dir, { recursive: true, force: true }))
 
-  const login = async () => {
-    const res = await fetch('/api/auth/sign-in/email', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ email: 'me@uno.it', password: 'pw-long-enough' })
-    })
-    return res.headers.getSetCookie().map(c => c.split(';')[0]).join('; ')
-  }
   const put = (headers: Record<string, string>, context: string, body: unknown) =>
     fetch(`/api/dashboards/${encodeURIComponent(context)}`, { method: 'PUT', headers: { ...headers, 'content-type': 'application/json' }, body: JSON.stringify(body) })
 
