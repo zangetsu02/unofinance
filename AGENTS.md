@@ -42,7 +42,7 @@ Setup: copy `.env.example` to `.env`. `NUXT_BETTER_AUTH_SECRET` (32+ chars, `ope
 
 ## Package manager
 
-This repo uses pnpm. Use `pnpm`, not `npm` or `yarn`.
+This repo uses pnpm 12 (see `packageManager`). Use `pnpm`, not `npm` or `yarn`. Build scripts are allowed per package in `pnpm-workspace.yaml` (`allowBuilds`).
 
 ## Git conventions
 
