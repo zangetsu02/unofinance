@@ -1,0 +1,93 @@
+{
+  "common": {
+    "dashboard": "Dashboard",
+    "settings": "Settings",
+    "newProject": "New project",
+    "personalFinance": "Personal finance",
+    "cancel": "Cancel",
+    "create": "Create",
+    "name": "Name"
+  },
+  "error": {
+    "notFoundTitle": "Page not found",
+    "genericTitle": "Something went wrong",
+    "notFoundText": "The context you are looking for does not exist or has been removed.",
+    "genericText": "Please try again shortly.",
+    "home": "Back to home",
+    "pageTitle": "Error",
+    "projectNotFound": "Project not found"
+  },
+  "signIn": {
+    "title": "Sign in to UnoFinance",
+    "pageTitle": "Sign in",
+    "email": "Email",
+    "password": "Password",
+    "submit": "Sign in",
+    "badCredentials": "Wrong email or password.",
+    "tooMany": "Too many attempts, try again shortly.",
+    "failed": "Sign-in failed, please try again."
+  },
+  "settings": {
+    "theme": "Theme",
+    "accent": "Accent",
+    "language": "Lingua / Language",
+    "themes": { "system": "System", "dark": "Dark", "light": "Light" },
+    "accents": { "grafite": "Graphite", "indaco": "Indigo", "smeraldo": "Emerald", "ambra": "Amber" }
+  },
+  "nav": {
+    "breadcrumb": "Breadcrumb",
+    "search": "Search or run",
+    "contexts": "Contexts",
+    "signOut": "Sign out",
+    "switchContext": "Switch context"
+  },
+  "palette": {
+    "title": "Command palette",
+    "inputLabel": "Search accounts, projects, commands",
+    "placeholder": "Search projects and commands…",
+    "empty": "No results",
+    "goTo": "Go to",
+    "commands": "Commands",
+    "themeLight": "Theme: light",
+    "themeDark": "Theme: dark",
+    "themeSystem": "Theme: system",
+    "choose": "select",
+    "run": "run",
+    "close": "close"
+  },
+  "project": {
+    "description": "A separate context with its own clients and resources.",
+    "nameRequired": "Enter a name",
+    "nameTooLong": "At most 60 characters",
+    "nameInvalid": "Invalid name: 1 to 60 characters",
+    "createFailed": "Could not create the project, please try again"
+  },
+  "shortcuts": {
+    "title": "Keyboard shortcuts",
+    "description": "List of available shortcuts",
+    "scope": { "global": "Global", "navigation": "Navigation" },
+    "palette": "Open the command palette",
+    "help": "Show shortcuts",
+    "dashboard": "Go to the context dashboard"
+  },
+  "widgets": {
+    "edit": "Widgets",
+    "listLabel": "Dashboard widgets",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
+    "saveFailed": "Could not save the dashboard. Please try again.",
+    "planNote": "Available with the {plan} plan",
+    "planPersonal": "Finance",
+    "planProject": "Projects",
+    "account-balances": "Balance by account",
+    "savings-jars": "Savings jars",
+    "month-in-out": "Income/expenses this month",
+    "spending-by-category": "Spending by category",
+    "upcoming-bills": "Upcoming bills",
+    "trend-6m": "6-month trend",
+    "project-kpis": "Fees, costs, margin",
+    "clients-table": "Clients",
+    "resources": "Resources",
+    "renewals": "Renewals"
+  }
+}

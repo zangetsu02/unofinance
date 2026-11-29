@@ -3,7 +3,8 @@ import { CircleAlertIcon } from '@lucide/vue'
 import { safeRedirect } from '#shared/safe-redirect'
 
 definePageMeta({ layout: 'bare' })
-useHead({ title: 'Accedi · UnoFinance' })
+const { t } = useI18n()
+useHead({ title: () => `${t('signIn.pageTitle')} · UnoFinance` })
 
 const { signIn } = useAuth()
 const route = useRoute()
@@ -20,7 +21,7 @@ async function submit() {
     await navigateTo(safeRedirect(route.query.redirect))
   } catch (e) {
     const status = (e as { status?: number }).status
-    error.value = status === 401 ? 'Email o password non corretti.' : status === 429 ? 'Troppi tentativi, riprova tra poco.' : 'Accesso non riuscito, riprova.'
+    error.value = status === 401 ? t('signIn.badCredentials') : status === 429 ? t('signIn.tooMany') : t('signIn.failed')
   } finally {
     pending.value = false
   }
@@ -33,17 +34,17 @@ const input = 'rounded-md border border-line-strong bg-bg px-2 py-1.5 outline-no
   <main class="grid min-h-screen place-items-center px-4">
     <form class="flex w-full max-w-80 flex-col gap-3 rounded-lg border border-line bg-panel p-5" @submit.prevent="submit">
       <h1 class="text-base font-semibold">
-        Accedi a UnoFinance
+        {{ t('signIn.title') }}
       </h1>
       <Field class="flex flex-col gap-1">
         <FieldLabel class="text-muted">
-          Email
+          {{ t('signIn.email') }}
         </FieldLabel>
         <Input v-model="email" type="email" name="email" autocomplete="username" required :class="input" />
       </Field>
       <Field class="flex flex-col gap-1">
         <FieldLabel class="text-muted">
-          Password
+          {{ t('signIn.password') }}
         </FieldLabel>
         <Input v-model="password" type="password" name="password" autocomplete="current-password" required :class="input" />
       </Field>
@@ -51,7 +52,7 @@ const input = 'rounded-md border border-line-strong bg-bg px-2 py-1.5 outline-no
         <CircleAlertIcon aria-hidden="true" class="size-3.5 shrink-0" />{{ error }}
       </p>
       <Button type="submit" :disabled="pending" class="rounded-md bg-acc px-2.5 py-1.5 font-semibold text-on-acc outline-none focus-visible:ring-2 focus-visible:ring-acc focus-visible:ring-offset-2 focus-visible:ring-offset-panel disabled:opacity-60">
-        Accedi
+        {{ t('signIn.submit') }}
       </Button>
     </form>
   </main>

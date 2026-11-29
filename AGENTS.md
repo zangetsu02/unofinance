@@ -18,6 +18,13 @@ Guidance for contributors and AI agents working in this repo.
 - The accent color is for fills, indicators and focus rings, never for text color.
 - ui-sdk is in beta and its version is pinned: check the installed docs, not memory.
 
+## Internationalization
+
+- UI is Italian (default) and English via `@nuxtjs/i18n` (`strategy: 'no_prefix'`, cookie `uf-locale`). Messages live in `i18n/locales/it.json` and `en.json`.
+- All UI copy goes through i18n keys (`t('...')`) with the key present in both files; a unit test checks they match. `@intlify/vue-i18n/no-raw-text` fails the lint on raw text in `app/**/*.vue` templates.
+- Shared data holds keys, not text (`labelKey` in `shared/shortcuts.ts` and `shared/widgets.ts`). Server error messages stay English.
+- Format money and dates with `formatMoney` / `formatDate` from `shared/format.ts`, passing the current locale.
+
 ## Stack
 
 - Nuxt (latest) with Vue (latest), app code in `app/`.

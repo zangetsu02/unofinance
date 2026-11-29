@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import type { NuxtError } from '#app'
 
+const { t } = useI18n()
 const props = defineProps<{ error: NuxtError }>()
 const notFound = computed(() => props.error.statusCode === 404)
-useHead({ title: () => (notFound.value ? 'Pagina non trovata' : 'Errore') + ' · UnoFinance' })
+useHead({ title: () => (notFound.value ? t('error.notFoundTitle') : t('error.pageTitle')) + ' · UnoFinance' })
 </script>
 
 <template>
@@ -13,13 +14,13 @@ useHead({ title: () => (notFound.value ? 'Pagina non trovata' : 'Errore') + ' ·
         {{ error.statusCode }}
       </p>
       <h1 class="text-base font-semibold">
-        {{ notFound ? 'Pagina non trovata' : 'Qualcosa è andato storto' }}
+        {{ notFound ? t('error.notFoundTitle') : t('error.genericTitle') }}
       </h1>
       <p class="text-muted">
-        {{ notFound ? 'Il contesto che cerchi non esiste o è stato rimosso.' : 'Riprova tra poco.' }}
+        {{ notFound ? t('error.notFoundText') : t('error.genericText') }}
       </p>
       <button type="button" class="mt-2 outline-none focus-visible:ring-2 focus-visible:ring-acc rounded-md border border-line-strong bg-panel px-2.5 py-1 font-semibold hover:bg-hover" @click="clearError({ redirect: '/' })">
-        Torna alla home
+        {{ t('error.home') }}
       </button>
     </div>
   </main>

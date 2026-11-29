@@ -1,20 +1,20 @@
 export type WidgetKind = 'personal' | 'project'
 export type WidgetLayout = { id: string, visible: boolean }[]
 
-export const WIDGETS: Record<WidgetKind, { id: string, label: string }[]> = {
+export const WIDGETS: Record<WidgetKind, { id: string, labelKey: string }[]> = {
   personal: [
-    { id: 'account-balances', label: 'Saldo per conto' },
-    { id: 'savings-jars', label: 'Salvadanai' },
-    { id: 'month-in-out', label: 'Entrate/uscite del mese' },
-    { id: 'spending-by-category', label: 'Uscite per categoria' },
-    { id: 'upcoming-bills', label: 'Bollette in arrivo' },
-    { id: 'trend-6m', label: 'Trend 6 mesi' }
+    { id: 'account-balances', labelKey: 'widgets.account-balances' },
+    { id: 'savings-jars', labelKey: 'widgets.savings-jars' },
+    { id: 'month-in-out', labelKey: 'widgets.month-in-out' },
+    { id: 'spending-by-category', labelKey: 'widgets.spending-by-category' },
+    { id: 'upcoming-bills', labelKey: 'widgets.upcoming-bills' },
+    { id: 'trend-6m', labelKey: 'widgets.trend-6m' }
   ],
   project: [
-    { id: 'project-kpis', label: 'Canoni, costi, margine' },
-    { id: 'clients-table', label: 'Clienti' },
-    { id: 'resources', label: 'Risorse' },
-    { id: 'renewals', label: 'Scadenze' }
+    { id: 'project-kpis', labelKey: 'widgets.project-kpis' },
+    { id: 'clients-table', labelKey: 'widgets.clients-table' },
+    { id: 'resources', labelKey: 'widgets.resources' },
+    { id: 'renewals', labelKey: 'widgets.renewals' }
   ]
 }
 

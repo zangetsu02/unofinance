@@ -2,6 +2,7 @@
 import { keyParts, shortcutKey } from '#shared/shortcuts'
 import { BriefcaseIcon, LayoutDashboardIcon, LogOutIcon, SearchIcon, SettingsIcon, WalletIcon } from '@lucide/vue'
 
+const { t } = useI18n()
 const { contexts, current } = useContexts()
 const { user, signOut } = useAuth()
 const { open } = useCommandPalette()
@@ -19,12 +20,12 @@ const on = 'bg-hover !text-text'
   <aside class="flex min-h-0 flex-col gap-0.5 overflow-y-auto border-r border-line bg-panel px-2 py-2.5">
     <ContextSwitcher />
     <button type="button" :class="[ring, 'mt-1.5 mb-2.5 flex items-center gap-2 rounded-md border border-line px-2 py-1.5 text-faint hover:bg-hover']" @click="open">
-      <SearchIcon aria-hidden="true" class="size-3.5" />Cerca o esegui
+      <SearchIcon aria-hidden="true" class="size-3.5" />{{ t('nav.search') }}
       <kbd class="ml-auto rounded border border-b-2 border-line-strong bg-panel px-1.5 py-0.5 text-[11px] leading-none text-muted">{{ paletteHint }}</kbd>
     </button>
 
     <div class="px-2 pt-3 pb-1 text-[11px] font-semibold text-faint">
-      Contesti
+      {{ t('nav.contexts') }}
     </div>
     <NuxtLink v-for="c in contexts" :key="c.id" :to="c.to" :class="[nav, c.id === current && on]" :aria-current="c.id === current ? 'page' : undefined">
       <WalletIcon v-if="c.id === 'personal'" aria-hidden="true" class="size-[15px] stroke-[1.6]" />
@@ -36,16 +37,16 @@ const on = 'bg-hover !text-text'
       {{ currentContext.label }}
     </div>
     <NuxtLink :to="currentContext.to" :class="[nav, route.path === currentContext.to && on]">
-      <LayoutDashboardIcon aria-hidden="true" class="size-[15px] stroke-[1.6]" />Dashboard
+      <LayoutDashboardIcon aria-hidden="true" class="size-[15px] stroke-[1.6]" />{{ t('common.dashboard') }}
     </NuxtLink>
 
     <NuxtLink to="/settings" :class="[nav, 'mt-auto', route.path === '/settings' && on]">
-      <SettingsIcon aria-hidden="true" class="size-[15px] stroke-[1.6]" />Impostazioni
+      <SettingsIcon aria-hidden="true" class="size-[15px] stroke-[1.6]" />{{ t('common.settings') }}
     </NuxtLink>
     <div class="flex items-center gap-2 p-2 text-xs text-muted">
       <span class="truncate">{{ user?.name }}</span>
       <button type="button" :class="[ring, 'ml-auto flex items-center gap-1 rounded-md px-1.5 py-1 hover:bg-hover hover:text-text']" @click="signOut">
-        <LogOutIcon aria-hidden="true" class="size-3.5" />Esci
+        <LogOutIcon aria-hidden="true" class="size-3.5" />{{ t('nav.signOut') }}
       </button>
     </div>
   </aside>

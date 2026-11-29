@@ -1,5 +1,6 @@
 <script setup lang="ts">
-defineProps<{ title: string, plan: 'Progetti' | 'Finanze' }>()
+const { t } = useI18n()
+defineProps<{ title: string, plan: string }>()
 </script>
 
 <template>
@@ -8,7 +9,7 @@ defineProps<{ title: string, plan: 'Progetti' | 'Finanze' }>()
       {{ title }}
     </h2>
     <p class="mt-1 text-muted">
-      Disponibile con il piano {{ plan }}
+      {{ t('widgets.planNote', { plan }) }}
     </p>
   </section>
 </template>

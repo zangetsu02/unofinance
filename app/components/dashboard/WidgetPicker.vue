@@ -3,10 +3,11 @@ import { ArrowDown, ArrowUp } from '@lucide/vue'
 import { Switch, SwitchThumb } from '@ui-sdk/vue/switch'
 import { WIDGETS, type WidgetKind, type WidgetLayout } from '#shared/widgets'
 
+const { t } = useI18n()
 const props = defineProps<{ kind: WidgetKind, layout: WidgetLayout }>()
 const emit = defineEmits<{ change: [layout: WidgetLayout] }>()
 
-const label = (id: string) => WIDGETS[props.kind].find(w => w.id === id)?.label ?? id
+const label = (id: string) => { const w = WIDGETS[props.kind].find(w => w.id === id); return w ? t(w.labelKey) : id }
 const list = useTemplateRef<HTMLElement>('list')
 const ring = 'outline-none focus-visible:ring-2 focus-visible:ring-acc'
 
@@ -25,13 +26,13 @@ async function move(i: number, by: -1 | 1, button = false) {
   const row = list.value?.querySelector<HTMLElement>(`[data-id="${next[j]!.id}"]`)
   if (!row || row.contains(document.activeElement)) return
   // Button users keep their button; Alt+arrow users (and buttons now disabled at the edge) get the row.
-  const btn = button ? row.querySelector<HTMLButtonElement>(`button[aria-label="${by < 0 ? 'Sposta su' : 'Sposta giù'}"]`) : null
+  const btn = button ? row.querySelector<HTMLButtonElement>(`button[aria-label="${by < 0 ? t('widgets.moveUp') : t('widgets.moveDown')}"]`) : null
   ;(btn && !btn.disabled ? btn : row).focus()
 }
 </script>
 
 <template>
-  <ul ref="list" aria-label="Widget della dashboard" class="mb-4 flex max-w-md flex-col gap-1 rounded-lg border border-line bg-panel p-2">
+  <ul ref="list" :aria-label="t('widgets.listLabel')" class="mb-4 flex max-w-md flex-col gap-1 rounded-lg border border-line bg-panel p-2">
     <li
       v-for="(w, i) in layout"
       :key="w.id"
@@ -51,10 +52,10 @@ async function move(i: number, by: -1 | 1, button = false) {
         </Switch>
         {{ label(w.id) }}
       </label>
-      <button type="button" aria-label="Sposta su" :disabled="i === 0" :class="[ring, 'rounded p-1 text-muted hover:text-text disabled:opacity-30']" @click="move(i, -1, true)">
+      <button type="button" :aria-label="t('widgets.moveUp')" :disabled="i === 0" :class="[ring, 'rounded p-1 text-muted hover:text-text disabled:opacity-30']" @click="move(i, -1, true)">
         <ArrowUp class="size-4" aria-hidden="true" />
       </button>
-      <button type="button" aria-label="Sposta giù" :disabled="i === layout.length - 1" :class="[ring, 'rounded p-1 text-muted hover:text-text disabled:opacity-30']" @click="move(i, 1, true)">
+      <button type="button" :aria-label="t('widgets.moveDown')" :disabled="i === layout.length - 1" :class="[ring, 'rounded p-1 text-muted hover:text-text disabled:opacity-30']" @click="move(i, 1, true)">
         <ArrowDown class="size-4" aria-hidden="true" />
       </button>
     </li>

@@ -2,6 +2,7 @@
 import { TriangleAlert } from '@lucide/vue'
 import { WIDGETS, type WidgetKind, type WidgetLayout } from '#shared/widgets'
 
+const { t } = useI18n()
 const props = defineProps<{ context: string, kind: WidgetKind, editing: boolean }>()
 const url = computed(() => `/api/dashboards/${encodeURIComponent(props.context)}`)
 const { data } = await useFetch<WidgetLayout>(url)
@@ -31,7 +32,7 @@ async function flush() {
       // A newer edit is already queued and will be sent next; otherwise show what the server really has.
       if (!dirty) {
         layout.value = confirmed
-        error.value = 'Impossibile salvare la dashboard. Riprova.'
+        error.value = t('widgets.saveFailed')
       }
     }
   } while (dirty)
@@ -43,7 +44,7 @@ function save(next: WidgetLayout) {
   return flush()
 }
 
-const label = (id: string) => WIDGETS[props.kind].find(w => w.id === id)?.label ?? id
+const label = (id: string) => { const w = WIDGETS[props.kind].find(w => w.id === id); return w ? t(w.labelKey) : id }
 const visible = computed(() => layout.value.filter(w => w.visible))
 </script>
 
@@ -58,7 +59,7 @@ const visible = computed(() => layout.value.filter(w => w.visible))
         v-for="w in visible"
         :key="w.id"
         :title="label(w.id)"
-        :plan="kind === 'personal' ? 'Finanze' : 'Progetti'"
+        :plan="t(kind === 'personal' ? 'widgets.planPersonal' : 'widgets.planProject')"
       />
     </div>
   </div>

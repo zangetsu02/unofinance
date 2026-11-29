@@ -5,10 +5,11 @@ export const useLastContext = () => useCookie<string | null>('uf-last-context', 
 
 export function useContexts() {
   const route = useRoute()
+  const { t } = useI18n()
   const { data: projects } = useFetch<Project[]>('/api/projects', { key: 'projects', default: () => [] })
 
   const contexts = computed(() => [
-    { id: 'personal' as ContextId, label: 'Finanze personali', to: '/personal' },
+    { id: 'personal' as ContextId, label: t('common.personalFinance'), to: '/personal' },
     ...projects.value.map(p => ({ id: `project:${p.id}` as ContextId, label: p.name, to: `/p/${p.id}` }))
   ])
 

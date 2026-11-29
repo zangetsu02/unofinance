@@ -1,11 +1,11 @@
-export type ShortcutScope = 'Globale' | 'Navigazione'
+export type ShortcutScope = 'global' | 'navigation'
 export type ShortcutId = 'palette' | 'dashboard' | 'help'
 
 // Single source for the help dialog and the palette hints. Keys: 'mod+k', 'g d', '?'.
-export const SHORTCUTS: { id: ShortcutId, key: string, label: string, scope: ShortcutScope }[] = [
-  { id: 'palette', key: 'mod+k', label: 'Apri la palette comandi', scope: 'Globale' },
-  { id: 'help', key: '?', label: 'Mostra le scorciatoie', scope: 'Globale' },
-  { id: 'dashboard', key: 'g d', label: 'Vai alla dashboard del contesto', scope: 'Navigazione' }
+export const SHORTCUTS: { id: ShortcutId, key: string, labelKey: string, scope: ShortcutScope }[] = [
+  { id: 'palette', key: 'mod+k', labelKey: 'shortcuts.palette', scope: 'global' },
+  { id: 'help', key: '?', labelKey: 'shortcuts.help', scope: 'global' },
+  { id: 'dashboard', key: 'g d', labelKey: 'shortcuts.dashboard', scope: 'navigation' }
 ]
 
 export const shortcutKey = (id: ShortcutId) => SHORTCUTS.find(s => s.id === id)!.key
