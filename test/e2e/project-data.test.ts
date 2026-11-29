@@ -1,8 +1,11 @@
 import { rmSync } from 'node:fs'
 import { $fetch, fetch, setup } from '@nuxt/test-utils/e2e'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { eq } from 'drizzle-orm'
 import { v7 as uuidv7 } from 'uuid'
 import { env, login, seedDir } from './helpers'
+import { closeDB, createDB } from '../../server/utils/db'
+import { clients, resourcePayments, resources } from '../../server/database/schema'
 import type { Client, Project, ProjectSummary, Resource, ResourcePayment } from '../../shared/types'
 
 const { dir, url, foreignId, foreignClientId, foreignResourceId, foreignPaymentId } = await seedDir({ foreignProject: true })
@@ -11,8 +14,19 @@ const now = new Date()
 const ym = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`
 
 describe('project data', async () => {
+  // Registered before setup() so it runs after the server has released the single-process PGlite dir.
+  afterAll(async () => {
+    const db = createDB(url)
+    try {
+      expect((await db.select().from(clients).where(eq(clients.id, foreignClientId)))[0]).toMatchObject({ name: 'Loro', feeCents: 1000, projectId: foreignId })
+      expect((await db.select().from(resources).where(eq(resources.id, foreignResourceId)))[0]).toMatchObject({ name: 'Loro VPS', kind: 'vps' })
+      expect((await db.select().from(resourcePayments).where(eq(resourcePayments.id, foreignPaymentId)))[0]).toMatchObject({ amountCents: 1200, months: 12 })
+    } finally {
+      await closeDB(db)
+      rmSync(dir, { recursive: true, force: true })
+    }
+  })
   await setup({ env: env(url) })
-  afterAll(() => rmSync(dir, { recursive: true, force: true }))
   let cookie = ''
   beforeAll(async () => { cookie = await login() }) // sign-in is rate limited
 
@@ -55,6 +69,8 @@ describe('project data', async () => {
     const base = `/api/projects/${p.id}`
 
     expect((await send(`${base}/resources`, 'POST', headers, { kind: 'server', name: 'x' })).status).toBe(400)
+    expect((await send(`${base}/resources`, 'POST', headers, { kind: 'vps', name: 'x', firstPayment: { amountCents: 1, paidOn: `${ym}-01`, months: 0 } })).status).toBe(400)
+    expect(await $fetch<Resource[]>(`${base}/resources`, { headers })).toEqual([])
     const res = await send(`${base}/resources`, 'POST', headers, { kind: 'vps', name: 'VPS', firstPayment: { amountCents: 24000, paidOn: `${ym}-01`, months: 24 } })
     expect(res.status).toBe(201)
     const r = await res.json() as Resource

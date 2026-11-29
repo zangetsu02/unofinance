@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { RESOURCE_KINDS } from '../../shared/types'
 import { validate as isUuid } from 'uuid'
 
 const name = z.string().trim().min(1).max(80)
@@ -27,7 +28,7 @@ export const clientInput = z.object({
 })
 
 export const resourceInput = z.object({
-  kind: z.enum(['vps', 'domain', 'storage', 'other']),
+  kind: z.enum(RESOURCE_KINDS),
   name,
   provider: text,
   deactivatedOn: date.nullable().default(null)

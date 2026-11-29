@@ -1,7 +1,8 @@
 export type Project = { id: string, name: string, createdAt: string }
 export type ContextId = 'personal' | `project:${string}`
 
-export type ResourceKind = 'vps' | 'domain' | 'storage' | 'other'
+export const RESOURCE_KINDS = ['vps', 'domain', 'storage', 'other'] as const
+export type ResourceKind = typeof RESOURCE_KINDS[number]
 export type Client = { id: string, projectId: string, name: string, offer: string, oneOffCents: number | null, oneOffOn: string | null, feeCents: number | null, feeStartOn: string | null, feeEndOn: string | null }
 export type ResourcePayment = { id: string, resourceId: string, amountCents: number, paidOn: string, months: number }
 export type Resource = { id: string, projectId: string, kind: ResourceKind, name: string, provider: string, deactivatedOn: string | null, payments: ResourcePayment[] }
