@@ -21,7 +21,7 @@ export default defineNuxtConfig({
   i18n: {
     locales: [
       { code: 'it', language: 'it-IT', name: 'Italiano', file: 'it.json' },
-      { code: 'en', language: 'en-US', name: 'English', file: 'en.json' }
+      { code: 'en', language: 'en-GB', name: 'English', file: 'en.json' }
     ],
     defaultLocale: 'it',
     strategy: 'no_prefix',

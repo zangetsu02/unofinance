@@ -56,7 +56,7 @@ const group = 'px-4 pt-2.5 pb-1 text-[11px] font-medium text-faint'
             <CommandGroupLabel :class="group">
               {{ t('palette.goTo') }}
             </CommandGroupLabel>
-            <CommandItem v-for="c in contexts" :key="c.id" :value="c.to" :label="`${c.label} › Dashboard`" :class="row">
+            <CommandItem v-for="c in contexts" :key="c.id" :value="c.to" :label="`${c.label} › ${t('common.dashboard')}`" :class="row">
               <span>{{ c.label }} › {{ t('common.dashboard') }}</span>
               <span v-if="c.to === currentTo" class="ml-auto flex gap-1">
                 <kbd v-for="k in dashboardKeys" :key="k" :class="kbd">{{ k }}</kbd>

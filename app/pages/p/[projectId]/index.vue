@@ -5,7 +5,8 @@ const route = useRoute()
 const { t } = useI18n()
 const { data: project, error } = await useFetch<Project>(() => `/api/projects/${route.params.projectId}`)
 if (error.value || !project.value) {
-  throw createError({ statusCode: error.value?.statusCode ?? 404, statusMessage: t('error.projectNotFound'), fatal: true })
+  const statusCode = error.value?.statusCode ?? 404
+  throw createError({ statusCode, ...(statusCode === 404 && { statusMessage: t('error.projectNotFound') }), fatal: true })
 }
 useLastContext().value = route.path
 useHead({ title: () => `${project.value?.name} · UnoFinance` })
