@@ -68,11 +68,11 @@ export function renewals(resources: Resource[], today: string, thresholdDays = 3
     .sort((a, b) => a.dueOn.localeCompare(b.dueOn))
 }
 
-export function projectSummary(clients: Client[], resources: Resource[], today: string): ProjectSummary {
+export function projectSummary(clients: Client[], resources: Resource[], today: string, year = Number(today.slice(0, 4))): ProjectSummary {
   return {
     today,
     month: monthFigures(clients, resources, monthOf(today)),
-    year: yearReport(clients, resources, Number(today.slice(0, 4))),
+    year: yearReport(clients, resources, year),
     renewals: renewals(resources, today)
   }
 }
