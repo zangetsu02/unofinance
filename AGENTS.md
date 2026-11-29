@@ -34,7 +34,7 @@ Guidance for contributors and AI agents working in this repo.
 
 ## Everyday commands
 
-Setup: copy `.env.example` to `.env`. `NUXT_BETTER_AUTH_SECRET` (32+ chars, `openssl rand -base64 32`) is required: the server refuses to start auth without it. Create the only user with `pnpm user:create`.
+Setup: copy `.env.example` to `.env`. `NUXT_BETTER_AUTH_SECRET` (32+ chars, `openssl rand -base64 32`) is required: the server refuses to start auth without it. Create the only user with `pnpm user:create`, with the dev server stopped (PGlite is single-process). The database is configured only through `NUXT_DATABASE_URL` (app, `user:create` and drizzle-kit); `DATABASE_URL` is not read.
 
 | Command          | Purpose                          |
 | ---------------- | -------------------------------- |

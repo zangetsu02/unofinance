@@ -5,7 +5,6 @@
   "scripts": {
     "build": "nuxt build",
     "dev": "nuxt dev",
-    "generate": "nuxt generate",
     "preview": "nuxt preview",
     "postinstall": "nuxt prepare",
     "lint": "eslint .",
@@ -16,7 +15,7 @@
     "test": "pnpm lint && vitest run",
     "test:unit": "vitest run --project unit",
     "auth:schema": "pnpm dlx auth@1.7.28 generate --config server/database/auth-cli.ts --output server/database/schema/auth.ts -y && eslint --fix server/database/schema/auth.ts",
-    "user:create": "tsx scripts/user-create.ts"
+    "user:create": "tsx --env-file-if-exists=.env scripts/user-create.ts"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.6.1",
