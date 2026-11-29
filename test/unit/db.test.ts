@@ -3,6 +3,8 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { sql } from 'drizzle-orm'
 import { describe, expect, it, vi } from 'vitest'
+import { v7 as uuidv7 } from 'uuid'
+import { clients, projects, resourcePayments, resources, user } from '../../server/database/schema'
 import { closeDB, createDB, migrateDB } from '../../server/utils/db'
 
 describe('db', () => {
@@ -55,5 +57,26 @@ describe('db edge cases', () => {
 
   it('rejects an unsupported scheme', () => {
     expect(() => createDB('mysql://x')).toThrow(/Unsupported/)
+  })
+})
+
+describe('projects schema', () => {
+  it('cascades project deletion and round-trips dates', async () => {
+    const db = createDB('memory://')
+    await migrateDB(db)
+    const [u, p, r] = [uuidv7(), uuidv7(), uuidv7()]
+    await db.insert(user).values({ id: u, name: 'U', email: 'u@x.it', emailVerified: true })
+    await db.insert(projects).values({ id: p, userId: u, name: 'P' })
+    await db.insert(clients).values({ id: uuidv7(), userId: u, projectId: p, name: 'C', feeCents: 100, feeStartOn: '2026-01-31' })
+    await db.insert(resources).values({ id: r, userId: u, projectId: p, kind: 'vps', name: 'R' })
+    await db.insert(resourcePayments).values({ id: uuidv7(), userId: u, resourceId: r, amountCents: 5, paidOn: '2026-02-01', months: 12 })
+    const [c] = await db.select().from(clients)
+    expect(c!.feeStartOn).toBe('2026-01-31')
+    expect(c!.offer).toBe('')
+    await db.delete(projects)
+    expect(await db.select().from(clients)).toHaveLength(0)
+    expect(await db.select().from(resources)).toHaveLength(0)
+    expect(await db.select().from(resourcePayments)).toHaveLength(0)
+    await closeDB(db)
   })
 })
