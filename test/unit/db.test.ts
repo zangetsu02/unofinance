@@ -32,6 +32,19 @@ describe('db', () => {
   })
 })
 
+describe('db fresh clone', () => {
+  it('creates missing parent folders for pglite:<dir>', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'unofinance-db-'))
+    try {
+      const db = createDB(`pglite:${dir}/missing/nested/db`)
+      await migrateDB(db)
+      await closeDB(db)
+    } finally {
+      rmSync(dir, { recursive: true, force: true })
+    }
+  })
+})
+
 describe('db edge cases', () => {
   it('closeDB ends a pg pool exactly once', async () => {
     const db = createDB('postgres://u:p@localhost:1/x')

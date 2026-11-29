@@ -1,4 +1,4 @@
-import { existsSync } from 'node:fs'
+import { existsSync, mkdirSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { PGlite } from '@electric-sql/pglite'
 import { drizzle as drizzlePglite, type PgliteDatabase } from 'drizzle-orm/pglite'
@@ -22,7 +22,11 @@ const migrationsCandidates = () => [
 export function createDB(url?: string): Database {
   const u = url || DEFAULT_URL
   if (u === 'memory://') return drizzlePglite({ client: new PGlite(), schema })
-  if (u.startsWith('pglite:')) return drizzlePglite({ client: new PGlite(u.slice('pglite:'.length)), schema })
+  if (u.startsWith('pglite:')) {
+    const dir = u.slice('pglite:'.length)
+    mkdirSync(dir, { recursive: true })
+    return drizzlePglite({ client: new PGlite(dir), schema })
+  }
   if (/^postgres(ql)?:\/\//.test(u)) {
     const pool = new pg.Pool({ connectionString: u })
     pool.on('error', e => console.error('[db] pool error:', e))
