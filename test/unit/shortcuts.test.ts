@@ -79,6 +79,15 @@ describe('exact matching', () => {
     expect(fn).not.toHaveBeenCalled()
   })
 
+  it('clears a pending sequence on a modifier combo', () => {
+    const fn = vi.fn()
+    const m = createSequenceMatcher({ 'g d': fn })
+    m(ev('g'))
+    m(ev('x', { altKey: true }))
+    expect(m(ev('d'))).toBe(false)
+    expect(fn).not.toHaveBeenCalled()
+  })
+
   it('uses Meta on mac and Ctrl elsewhere', () => {
     const mac = vi.fn()
     const linux = vi.fn()

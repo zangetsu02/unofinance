@@ -40,7 +40,10 @@ export function createSequenceMatcher(bindings: Record<string, () => void>, time
     const k = e.key.length === 1 ? e.key.toLowerCase() : e.key
     const isLetter = k.toLowerCase() !== k.toUpperCase()
 
-    if (other || e.altKey || (mod && e.shiftKey)) return false
+    if (other || e.altKey || (mod && e.shiftKey)) {
+      pending = null
+      return false
+    }
     if (mod) {
       pending = null
       const fn = bindings[`mod+${k}`]
