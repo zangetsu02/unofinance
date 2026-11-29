@@ -25,10 +25,12 @@ describe('formatDate', () => {
     const tz = process.env.TZ
     process.env.TZ = 'America/Los_Angeles'
     try {
+      expect(new Date(2026, 2, 1).getTimezoneOffset()).toBe(480)
       expect(formatDate('2026-03-01', 'en', 'long')).toBe('1 March 2026')
       expect(formatDate('2026-03-01', 'it')).toBe('01/03/26')
     } finally {
-      process.env.TZ = tz
+      if (tz === undefined) delete process.env.TZ
+      else process.env.TZ = tz
     }
   })
   it('throws on invalid input', () => {
