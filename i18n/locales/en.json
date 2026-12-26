@@ -39,7 +39,10 @@
     "search": "Search or run a command",
     "contexts": "Contexts",
     "signOut": "Sign out",
-    "switchContext": "Switch context"
+    "switchContext": "Switch context",
+    "projects": "Projects",
+    "clients": "Clients",
+    "resources": "Resources"
   },
   "palette": {
     "title": "Command palette",
@@ -68,7 +71,11 @@
     "scope": { "global": "Global", "navigation": "Navigation" },
     "palette": "Open the command palette",
     "help": "Show shortcuts",
-    "dashboard": "Go to the context dashboard"
+    "dashboard": "Go to the context dashboard",
+    "clients": "Go to the project’s clients",
+    "resources": "Go to the project’s resources",
+    "projects": "Go to the projects list",
+    "create": "Create a new item in the list"
   },
   "widgets": {
     "edit": "Widgets",
@@ -89,5 +96,8 @@
     "clients-table": "Clients",
     "resources": "Resources",
     "renewals": "Renewals"
+  },
+  "money": {
+    "invalid": "Invalid amount: use a number like 1,234.56"
   }
 }

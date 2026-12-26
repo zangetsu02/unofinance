@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { createSequenceMatcher, keyParts } from '../../shared/shortcuts'
+import { createSequenceMatcher, keyParts, SHORTCUTS, shortcutKey } from '../../shared/shortcuts'
 
 const ev = (key: string, extra: object = {}) => ({ key, ctrlKey: false, metaKey: false, target: null, ...extra })
 
@@ -106,5 +106,39 @@ describe('keyParts', () => {
     expect(keyParts('mod+k')).toEqual(['Ctrl', 'K'])
     expect(keyParts('mod+k', true)).toEqual(['⌘', 'K'])
     expect(keyParts('g d')).toEqual(['G', 'D'])
+  })
+})
+
+describe('project shortcuts', () => {
+  it('lists the project and list bindings', () => {
+    expect(['clients', 'resources', 'projects', 'create'].map(id => shortcutKey(id as never))).toEqual(['g c', 'g r', 'g p', 'c'])
+    expect(SHORTCUTS.filter(s => ['clients', 'resources', 'projects', 'create'].includes(s.id)).every(s => s.scope === 'navigation')).toBe(true)
+  })
+
+  it('tells c apart from g c', () => {
+    const create = vi.fn()
+    const clients = vi.fn()
+    const m = createSequenceMatcher({ 'c': create, 'g c': clients })
+    expect(m(ev('c'))).toBe(true)
+    expect([create.mock.calls.length, clients.mock.calls.length]).toEqual([1, 0])
+    m(ev('g'))
+    expect(m(ev('c'))).toBe(true)
+    expect([create.mock.calls.length, clients.mock.calls.length]).toEqual([1, 1])
+    // A late c after g is a plain c.
+    m(ev('g'))
+    vi.advanceTimersByTime(900)
+    m(ev('c'))
+    expect([create.mock.calls.length, clients.mock.calls.length]).toEqual([2, 1])
+  })
+})
+
+describe('Enter', () => {
+  it('runs on the page but leaves focused buttons and links alone', () => {
+    const fn = vi.fn()
+    const m = createSequenceMatcher({ Enter: fn })
+    expect(m(ev('Enter', { target: el('BUTTON') }))).toBe(false)
+    expect(m(ev('Enter', { target: el('A') }))).toBe(false)
+    expect(m(ev('Enter', { target: el('BODY') }))).toBe(true)
+    expect(fn).toHaveBeenCalledTimes(1)
   })
 })

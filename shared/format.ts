@@ -16,3 +16,22 @@ export function formatDate(iso: string, locale: AppLocale, style: 'short' | 'lon
   if (Number.isNaN(d.getTime())) throw new Error(`formatDate got an invalid date: ${iso}`)
   return new Intl.DateTimeFormat(tags[locale], { dateStyle: style === 'long' ? 'long' : 'short', ...(dateOnly && { timeZone: 'UTC' }) }).format(d)
 }
+
+/**
+ * Reads a typed euro amount as integer cents, or null when it isn't one.
+ * Accepts `1234`, `1234,5`, `1.234,56`, `1,234.56`, `€ 12`, `12 €` and what `formatMoney` writes in either locale.
+ * A final `,` or `.` followed by 1–2 digits is the decimal separator; any other `,`/`.` must group thousands.
+ * Rejects empty input, signs, letters and 3+ decimals (`0,001` is null, not 1 €).
+ */
+export function parseMoney(input: string): number | null {
+  // \s covers the no-break spaces Intl puts around the symbol.
+  const s = input.trim().replace(/^€\s*|\s*€$/, '')
+  const m = /^(\d[\d.,]*?)(?:([.,])(\d{1,2}))?$/.exec(s)
+  if (!m) return null
+  const [, int, dec, frac = ''] = m
+  // Grouping is one separator, different from the decimal one, in groups of three after a non-zero lead.
+  const sep = /[.,]/.exec(int!)?.[0]
+  if (sep && (sep === dec || !new RegExp(`^[1-9]\\d{0,2}(\\${sep}\\d{3})+$`).test(int!))) return null
+  const cents = Number(int!.replace(/[.,]/g, '')) * 100 + Number(frac.padEnd(2, '0'))
+  return Number.isSafeInteger(cents) ? cents : null
+}

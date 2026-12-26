@@ -13,6 +13,20 @@ const currentTo = computed(() => contexts.value.find(c => c.id === current.value
 const dashboardKeys = keyParts(shortcutKey('dashboard'))
 const helpKeys = keyParts(shortcutKey('help'))
 
+// Pages besides the dashboards: the current project's lists, and the projects list.
+const pages = computed(() => {
+  const project = contexts.value.find(c => c.id === current.value && c.id !== 'personal')
+  return [
+    ...(project
+      ? [
+          { to: `${project.to}/clients`, label: `${project.label} › ${t('nav.clients')}`, keys: keyParts(shortcutKey('clients')) },
+          { to: `${project.to}/resources`, label: `${project.label} › ${t('nav.resources')}`, keys: keyParts(shortcutKey('resources')) }
+        ]
+      : []),
+    { to: '/projects', label: t('nav.projects'), keys: keyParts(shortcutKey('projects')) }
+  ]
+})
+
 const commands = computed<{ value: string, label: string, keys?: string[], run: () => unknown }[]>(() => [
   { value: 'new-project', label: t('common.newProject'), run: newProject.open },
   { value: 'settings', label: t('common.settings'), run: () => navigateTo('/settings') },
@@ -24,10 +38,10 @@ const commands = computed<{ value: string, label: string, keys?: string[], run: 
 
 async function onAction(value: string) {
   close()
-  const context = contexts.value.find(c => c.to === value)
   // Defer to the next tick so the palette has released focus before a dialog opens.
   await nextTick()
-  if (context) await navigateTo(context.to)
+  // Go-to items use their path as value.
+  if (value.startsWith('/')) await navigateTo(value)
   else commands.value.find(c => c.value === value)?.run()
 }
 
@@ -60,6 +74,12 @@ const group = 'px-4 pt-2.5 pb-1 text-[11px] font-medium text-faint'
               <span>{{ c.label }} › {{ t('common.dashboard') }}</span>
               <span v-if="c.to === currentTo" class="ml-auto flex gap-1">
                 <kbd v-for="k in dashboardKeys" :key="k" :class="kbd">{{ k }}</kbd>
+              </span>
+            </CommandItem>
+            <CommandItem v-for="p in pages" :key="p.to" :value="p.to" :label="p.label" :class="row">
+              <span>{{ p.label }}</span>
+              <span class="ml-auto flex gap-1">
+                <kbd v-for="k in p.keys" :key="k" :class="kbd">{{ k }}</kbd>
               </span>
             </CommandItem>
           </CommandGroup>

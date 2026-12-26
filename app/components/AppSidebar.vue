@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { keyParts, shortcutKey } from '#shared/shortcuts'
-import { BriefcaseIcon, LayoutDashboardIcon, LogOutIcon, SearchIcon, SettingsIcon, WalletIcon } from '@lucide/vue'
+import { BriefcaseIcon, FolderKanbanIcon, LayoutDashboardIcon, LogOutIcon, SearchIcon, ServerIcon, SettingsIcon, UsersIcon, WalletIcon } from '@lucide/vue'
 
 const { t } = useI18n()
 const { contexts, current } = useContexts()
@@ -10,6 +10,7 @@ const mac = useIsMac()
 const paletteHint = computed(() => keyParts(shortcutKey('palette'), mac.value).join(mac.value ? '' : ' '))
 const currentContext = computed(() => contexts.value.find(c => c.id === current.value) ?? contexts.value[0]!)
 const route = useRoute()
+const projectTo = computed(() => current.value.startsWith('project:') ? `/p/${current.value.slice('project:'.length)}` : null)
 
 const ring = 'outline-none focus-visible:ring-2 focus-visible:ring-acc'
 const nav = 'outline-none focus-visible:ring-2 focus-visible:ring-acc flex items-center gap-2 rounded-md px-2 py-[5px] text-muted hover:bg-hover hover:text-text'
@@ -32,6 +33,9 @@ const on = 'bg-hover !text-text'
       <BriefcaseIcon v-else aria-hidden="true" class="size-[15px] stroke-[1.6]" />
       <span class="truncate">{{ c.label }}</span>
     </NuxtLink>
+    <NuxtLink to="/projects" :class="[nav, route.path === '/projects' && on]" :aria-current="route.path === '/projects' ? 'page' : undefined">
+      <FolderKanbanIcon aria-hidden="true" class="size-[15px] stroke-[1.6]" />{{ t('nav.projects') }}
+    </NuxtLink>
 
     <div class="truncate px-2 pt-3 pb-1 text-[11px] font-semibold text-faint">
       {{ currentContext.label }}
@@ -39,6 +43,14 @@ const on = 'bg-hover !text-text'
     <NuxtLink :to="currentContext.to" :class="[nav, route.path === currentContext.to && on]">
       <LayoutDashboardIcon aria-hidden="true" class="size-[15px] stroke-[1.6]" />{{ t('common.dashboard') }}
     </NuxtLink>
+    <template v-if="projectTo">
+      <NuxtLink :to="`${projectTo}/clients`" :class="[nav, route.path === `${projectTo}/clients` && on]">
+        <UsersIcon aria-hidden="true" class="size-[15px] stroke-[1.6]" />{{ t('nav.clients') }}
+      </NuxtLink>
+      <NuxtLink :to="`${projectTo}/resources`" :class="[nav, route.path === `${projectTo}/resources` && on]">
+        <ServerIcon aria-hidden="true" class="size-[15px] stroke-[1.6]" />{{ t('nav.resources') }}
+      </NuxtLink>
+    </template>
 
     <NuxtLink to="/settings" :class="[nav, 'mt-auto', route.path === '/settings' && on]">
       <SettingsIcon aria-hidden="true" class="size-[15px] stroke-[1.6]" />{{ t('common.settings') }}

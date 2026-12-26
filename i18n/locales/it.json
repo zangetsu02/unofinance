@@ -39,7 +39,10 @@
     "search": "Cerca o esegui",
     "contexts": "Contesti",
     "signOut": "Esci",
-    "switchContext": "Cambia contesto"
+    "switchContext": "Cambia contesto",
+    "projects": "Progetti",
+    "clients": "Clienti",
+    "resources": "Risorse"
   },
   "palette": {
     "title": "Palette comandi",
@@ -68,7 +71,11 @@
     "scope": { "global": "Globale", "navigation": "Navigazione" },
     "palette": "Apri la palette comandi",
     "help": "Mostra le scorciatoie",
-    "dashboard": "Vai alla dashboard del contesto"
+    "dashboard": "Vai alla dashboard del contesto",
+    "clients": "Vai ai clienti del progetto",
+    "resources": "Vai alle risorse del progetto",
+    "projects": "Vai all’elenco progetti",
+    "create": "Crea un nuovo elemento nell’elenco"
   },
   "widgets": {
     "edit": "Widget",
@@ -89,5 +96,8 @@
     "clients-table": "Clienti",
     "resources": "Risorse",
     "renewals": "Scadenze"
+  },
+  "money": {
+    "invalid": "Importo non valido: usa un numero come 1.234,56"
   }
 }
