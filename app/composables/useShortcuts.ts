@@ -9,7 +9,7 @@ let paletteOpen: Ref<boolean> | null = null
 function onKeydown(e: KeyboardEvent) {
   if (e.defaultPrevented || !match) return
   // A dialog owns the keyboard, except mod+k toggling the palette that is itself the open dialog.
-  const dialog = document.querySelector('[role="dialog"][data-open]:not([hidden])')
+  const dialog = document.querySelector(':is([role="dialog"], [role="alertdialog"])[data-open]:not([hidden])')
   const closesPalette = paletteOpen?.value && (detectMac() ? e.metaKey : e.ctrlKey) && e.key.toLowerCase() === 'k'
   if (dialog && !closesPalette) return
   if (match(e)) e.preventDefault()
