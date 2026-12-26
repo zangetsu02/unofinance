@@ -48,6 +48,8 @@ describe('useListShortcuts', () => {
     dialog.setAttribute('data-open', '')
     document.body.append(dialog)
     press('c')
+    dialog.setAttribute('role', 'alertdialog')
+    press('c')
     dialog.remove()
     const button = document.body.appendChild(document.createElement('button'))
     press('Enter', button)

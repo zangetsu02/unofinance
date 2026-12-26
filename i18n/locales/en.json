@@ -192,5 +192,41 @@
     "save": "Save",
     "invalid": "Invalid data, check the fields",
     "saveFailed": "Couldn't save, try again"
+  },
+  "projectWidgets": {
+    "revenueMonth": "Revenue this month",
+    "costMonth": "Costs this month",
+    "marginMonth": "Margin this month",
+    "yearLine": "{year}: revenue {revenue} · costs {cost} · margin {margin}",
+    "client": "Client",
+    "oneOff": "One-off",
+    "fees": "Fees",
+    "allClients": "All clients",
+    "noClients": "No clients.",
+    "perMonth": "per month",
+    "allResources": "All resources",
+    "noResources": "No active resources.",
+    "noRenewals": "No renewals in the next 30 days",
+    "status": {
+      "soon": "Due soon",
+      "overdue": "Overdue"
+    }
+  },
+  "projectsPage": {
+    "title": "List",
+    "name": "Project",
+    "margin": "Margin this month",
+    "nextRenewal": "Next renewal",
+    "noRenewal": "None",
+    "empty": "No projects yet. Create one to track its clients and resources.",
+    "rename": "Rename",
+    "renameTitle": "Rename project",
+    "save": "Save",
+    "renameFailed": "Could not rename the project, please try again",
+    "delete": "Delete",
+    "deleteTitle": "Delete “{name}”?",
+    "deleteText": "Its clients, resources, payments and dashboard are deleted. This cannot be undone.",
+    "deleteFailed": "Could not delete the project, please try again",
+    "actions": "Actions"
   }
 }

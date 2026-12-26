@@ -1,6 +1,14 @@
 <script setup lang="ts">
 import { TriangleAlert } from '@lucide/vue'
+import type { Component } from 'vue'
 import { WIDGETS, type WidgetKind, type WidgetLayout } from '#shared/widgets'
+import ProjectKpis from './widgets/ProjectKpis.vue'
+import ClientsTable from './widgets/ClientsTable.vue'
+import Resources from './widgets/Resources.vue'
+import Renewals from './widgets/Renewals.vue'
+
+// Project widgets read the data the project page provides; personal widgets are still placeholders.
+const components: Record<string, Component> = { 'project-kpis': ProjectKpis, 'clients-table': ClientsTable, 'resources': Resources, 'renewals': Renewals }
 
 const { t } = useI18n()
 const props = defineProps<{ context: string, kind: WidgetKind, editing: boolean }>()
@@ -55,12 +63,14 @@ const visible = computed(() => layout.value.filter(w => w.visible))
     </p>
     <DashboardWidgetPicker v-if="editing" :kind="kind" :layout="layout" @change="save" />
     <div class="grid gap-3 md:grid-cols-2">
-      <DashboardWidgetsPlaceholder
-        v-for="w in visible"
-        :key="w.id"
-        :title="label(w.id)"
-        :plan="t(kind === 'personal' ? 'widgets.planPersonal' : 'widgets.planProject')"
-      />
+      <template v-for="w in visible" :key="w.id">
+        <component :is="components[w.id]" v-if="components[w.id]" />
+        <DashboardWidgetsPlaceholder
+          v-else
+          :title="label(w.id)"
+          :plan="t(kind === 'personal' ? 'widgets.planPersonal' : 'widgets.planProject')"
+        />
+      </template>
     </div>
   </div>
 </template>

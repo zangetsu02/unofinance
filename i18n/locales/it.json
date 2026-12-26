@@ -192,5 +192,41 @@
     "save": "Salva",
     "invalid": "Dati non validi, controlla i campi",
     "saveFailed": "Impossibile salvare, riprova"
+  },
+  "projectWidgets": {
+    "revenueMonth": "Canoni del mese",
+    "costMonth": "Costi del mese",
+    "marginMonth": "Margine del mese",
+    "yearLine": "{year}: canoni {revenue} · costi {cost} · margine {margin}",
+    "client": "Cliente",
+    "oneOff": "Una tantum",
+    "fees": "Canoni",
+    "allClients": "Tutti i clienti",
+    "noClients": "Nessun cliente.",
+    "perMonth": "al mese",
+    "allResources": "Tutte le risorse",
+    "noResources": "Nessuna risorsa attiva.",
+    "noRenewals": "Nessun rinnovo nei prossimi 30 giorni",
+    "status": {
+      "soon": "In scadenza",
+      "overdue": "Scaduto"
+    }
+  },
+  "projectsPage": {
+    "title": "Elenco",
+    "name": "Progetto",
+    "margin": "Margine del mese",
+    "nextRenewal": "Prossimo rinnovo",
+    "noRenewal": "Nessuno",
+    "empty": "Nessun progetto. Creane uno per tenere traccia di clienti e risorse.",
+    "rename": "Rinomina",
+    "renameTitle": "Rinomina progetto",
+    "save": "Salva",
+    "renameFailed": "Impossibile rinominare il progetto, riprova",
+    "delete": "Elimina",
+    "deleteTitle": "Eliminare «{name}»?",
+    "deleteText": "Clienti, risorse, pagamenti e dashboard del progetto vengono eliminati. Non si può annullare.",
+    "deleteFailed": "Impossibile eliminare il progetto, riprova",
+    "actions": "Azioni"
   }
 }
