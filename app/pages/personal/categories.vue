@@ -3,6 +3,7 @@ import { CircleAlertIcon, PencilIcon, PlusIcon, Trash2Icon } from '@lucide/vue'
 import { AlertDialog, AlertDialogBackdrop, AlertDialogClose, AlertDialogContent, AlertDialogDescription, AlertDialogTitle, createConfirm } from '@ui-sdk/vue/alert-dialog'
 import { keyParts, shortcutKey } from '#shared/shortcuts'
 import type { Category, Rule } from '#shared/personal-types'
+import { categoryLabels } from '#shared/ledger'
 
 useLastContext().value = '/personal'
 const { t } = useI18n()
@@ -13,11 +14,8 @@ const { data: rules, refresh: refreshRules } = await useFetch<Rule[]>('/api/rule
 // Parents first, each followed by its children: the order rows are shown and walked with j/k.
 const ordered = computed(() => categories.value.filter(c => !c.parentId).flatMap(p => [p, ...categories.value.filter(c => c.parentId === p.id)]))
 const find = (id: string) => categories.value.find(c => c.id === id) ?? null
-const fullName = (id: string) => {
-  const c = find(id)
-  const parent = c?.parentId ? find(c.parentId) : null
-  return parent ? `${parent.name} › ${c!.name}` : c?.name ?? ''
-}
+const labels = computed(() => categoryLabels(categories.value))
+const fullName = (id: string) => labels.value.get(id) ?? ''
 
 const editing = ref<Category | null>(null)
 const dialogOpen = ref(false)

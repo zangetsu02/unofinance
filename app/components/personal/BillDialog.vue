@@ -5,7 +5,7 @@
  */
 import { CheckIcon, ChevronDownIcon, CircleAlertIcon, XIcon } from '@lucide/vue'
 import { Select, SelectClear, SelectContent, SelectItem, SelectItemIndicator, SelectTrigger, SelectValue } from '@ui-sdk/vue/select'
-import { merchantKey, norm } from '#shared/ledger'
+import { categoryLabels, merchantKey, norm } from '#shared/ledger'
 import { BILL_KINDS, type Account, type Bill, type Category } from '#shared/personal-types'
 
 const props = defineProps<{ bill: Bill | null, accounts: Account[], categories: Category[], today: string }>()
@@ -39,8 +39,8 @@ const accountItems = computed(() => props.accounts.map(a => ({ value: a.id, labe
 // Only categories of the bill's direction; a child reads "Parent › Child".
 const categoryItems = computed(() => {
   const kind = form.value.kind === 'income' ? 'income' : 'expense'
-  const name = (id: string | null) => props.categories.find(c => c.id === id)?.name
-  return props.categories.filter(c => c.kind === kind).map(c => ({ value: c.id, label: c.parentId ? `${name(c.parentId)} › ${c.name}` : c.name }))
+  const labels = categoryLabels(props.categories)
+  return props.categories.filter(c => c.kind === kind).map(c => ({ value: c.id, label: labels.get(c.id)! }))
 })
 watch(categoryItems, items => !items.some(i => i.value === form.value.categoryId) && (form.value.categoryId = null))
 

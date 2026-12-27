@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { fingerprint, isReported, markDuplicates, matchRule, merchantKey, monthReport, norm, proposeTransfers, topExpenses, trend } from '../../shared/ledger'
+import { categoryLabels, fingerprint, isReported, markDuplicates, matchRule, merchantKey, monthReport, norm, proposeTransfers, topExpenses, trend } from '../../shared/ledger'
 import type { Category, ParsedRow, Rule, Txn } from '../../shared/personal-types'
 
 let seq = 0
@@ -112,5 +112,15 @@ describe('reports', () => {
 
   it('lists the largest outflows of the period', () => {
     expect(topExpenses(txns, '2026-03-01', '2026-03-31', 3).map(t => t.amountCents)).toEqual([-30000, -8000, -1500])
+  })
+})
+
+describe('categoryLabels', () => {
+  it('names a child after its parent and leaves top-level names alone', () => {
+    const labels = categoryLabels([
+      { id: 'casa', parentId: null, name: 'Casa', kind: 'expense' },
+      { id: 'bollette', parentId: 'casa', name: 'Bollette', kind: 'expense' }
+    ])
+    expect([...labels]).toEqual([['casa', 'Casa'], ['bollette', 'Casa › Bollette']])
   })
 })

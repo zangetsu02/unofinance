@@ -5,6 +5,7 @@ import { Checkbox, CheckboxGroup, CheckboxIndicator } from '@ui-sdk/vue/checkbox
 import { decodeCsv } from '#shared/csv'
 import { formatDate, type AppLocale } from '#shared/format'
 import type { Account, Category, ImportTemplate, ImportTemplateOptions, ParsedRow, RowError } from '#shared/personal-types'
+import { categoryLabels } from '#shared/ledger'
 
 type PreviewRow = ParsedRow & { duplicate: boolean, categoryId: string | null }
 type ImportRecord = { id: string, accountId: string, fileName: string, rowCount: number, createdAt: string }
@@ -55,7 +56,8 @@ const selected = ref<string[]>([])
 const selectedRows = computed(() => preview.value.rows.filter(r => selected.value.includes(String(r.line))))
 const inflowCents = computed(() => selectedRows.value.reduce((s, r) => s + Math.max(r.amountCents, 0), 0))
 const outflowCents = computed(() => selectedRows.value.reduce((s, r) => s + Math.min(r.amountCents, 0), 0))
-const categoryName = (id: string | null) => categories.value.find(c => c.id === id)?.name
+const labels = computed(() => categoryLabels(categories.value))
+const categoryName = (id: string | null) => (id ? labels.value.get(id) : undefined)
 
 async function run(fn: () => Promise<void>, failKey = 'import.failed') {
   if (pending.value) return

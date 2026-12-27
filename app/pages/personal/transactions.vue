@@ -2,7 +2,7 @@
 import { CheckIcon, ChevronLeftIcon, ChevronRightIcon, CircleAlertIcon, PencilIcon, PlusIcon } from '@lucide/vue'
 import { MONTH_PATTERN, addMonths, monthOf } from '#shared/project-math'
 import { formatDate, formatMonth, type AppLocale } from '#shared/format'
-import { merchantKey } from '#shared/ledger'
+import { categoryLabels, merchantKey } from '#shared/ledger'
 import { keyParts, shortcutKey } from '#shared/shortcuts'
 import type { Account, Category, Txn } from '#shared/personal-types'
 import type { RuleDraft } from '~/components/personal/RuleSuggestion.vue'
@@ -29,13 +29,7 @@ const { data: accounts } = await useFetch<Account[]>('/api/accounts', { key: 'ac
 const { data: categories } = await useFetch<Category[]>('/api/categories', { key: 'categories', default: () => [] })
 
 const accountName = computed(() => new Map(accounts.value.map(a => [a.id, a.name])))
-const categoryLabel = computed(() => {
-  const byId = new Map(categories.value.map(c => [c.id, c]))
-  return new Map(categories.value.map((c) => {
-    const parent = c.parentId ? byId.get(c.parentId) : undefined
-    return [c.id, parent ? `${parent.name} › ${c.name}` : c.name]
-  }))
-})
+const categoryLabel = computed(() => categoryLabels(categories.value))
 
 const ALL = 'all'
 const UNCATEGORIZED = 'none'

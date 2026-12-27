@@ -38,6 +38,15 @@ export function matchRule(t: { amountCents: number, description: string }, rules
 const dayGap = (a: string, b: string) => Math.abs(daysBetween(a, b))
 const byDate = (a: Txn, b: Txn) => a.bookedOn.localeCompare(b.bookedOn) || a.createdAt.localeCompare(b.createdAt)
 
+/** Display name per category id: a child reads "Parent › Child". */
+export function categoryLabels(categories: Category[]): Map<string, string> {
+  const byId = new Map(categories.map(c => [c.id, c]))
+  return new Map(categories.map((c) => {
+    const parent = c.parentId ? byId.get(c.parentId) : undefined
+    return [c.id, parent ? `${parent.name} › ${c.name}` : c.name]
+  }))
+}
+
 /** A pair touching a card account is the card's monthly payment; anything else is a plain transfer. */
 export const transferKindFor = (a?: AccountKind, b?: AccountKind): TransferKind => (a === 'card' || b === 'card' ? 'card_payment' : 'transfer')
 
