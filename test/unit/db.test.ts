@@ -1,10 +1,10 @@
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { sql } from 'drizzle-orm'
+import { eq, sql } from 'drizzle-orm'
 import { describe, expect, it, vi } from 'vitest'
 import { v7 as uuidv7 } from 'uuid'
-import { clients, projects, resourcePayments, resources, user } from '../../server/database/schema'
+import { accounts, bills, clients, imports, jarMoves, jars, projects, resourcePayments, resources, transactions, transfers, user } from '../../server/database/schema'
 import { closeDB, createDB, migrateDB } from '../../server/utils/db'
 
 describe('db', () => {
@@ -77,6 +77,39 @@ describe('projects schema', () => {
     expect(await db.select().from(clients)).toHaveLength(0)
     expect(await db.select().from(resources)).toHaveLength(0)
     expect(await db.select().from(resourcePayments)).toHaveLength(0)
+    await closeDB(db)
+  })
+})
+
+describe('personal schema', () => {
+  it('cascades import and account deletion', async () => {
+    const db = createDB('memory://')
+    await migrateDB(db)
+    const [u, a, b, i, j] = [uuidv7(), uuidv7(), uuidv7(), uuidv7(), uuidv7()]
+    await db.insert(user).values({ id: u, name: 'U', email: 'u@x.it', emailVerified: true })
+    await db.insert(accounts).values([{ id: a, userId: u, name: 'A', kind: 'checking' }, { id: b, userId: u, name: 'B', kind: 'deposit' }])
+    await db.insert(imports).values({ id: i, userId: u, accountId: a, fileName: 'f.csv', rowCount: 1 })
+    const txn = (id: string, accountId: string, amountCents: number, importId: string | null) =>
+      ({ id, userId: u, accountId, bookedOn: '2026-03-01', amountCents, description: 'X', origin: importId ? 'csv' : 'manual', importId, fingerprint: `2026-03-01|${amountCents}|X` })
+    const [t1, t2, t3] = [uuidv7(), uuidv7(), uuidv7()]
+    await db.insert(transactions).values([txn(t1, a, -100, i), txn(t2, b, 100, null), txn(t3, b, -5, null)])
+    await db.insert(transfers).values({ id: uuidv7(), userId: u, kind: 'transfer', status: 'pending', outTxnId: t1, inTxnId: t2 })
+    const [t] = await db.select().from(transactions).where(eq(transactions.id, t2))
+    expect(t!.bookedOn).toBe('2026-03-01')
+    expect(t!.note).toBe('')
+
+    await db.delete(imports).where(eq(imports.id, i))
+    expect((await db.select().from(transactions)).map(r => r.id).sort()).toEqual([t2, t3].sort())
+    expect(await db.select().from(transfers)).toHaveLength(0)
+
+    await db.insert(jars).values({ id: j, userId: u, accountId: b, name: 'J' })
+    await db.insert(jarMoves).values({ id: uuidv7(), userId: u, jarId: j, amountCents: 50, movedOn: '2026-03-02' })
+    await db.insert(bills).values({ id: uuidv7(), userId: u, name: 'N', kind: 'subscription', amountCents: 1299, amountMode: 'fixed', dueDay: 3, accountId: b, startOn: '2026-01-03', endMode: 'never', matchKey: 'N', status: 'active' })
+    await db.delete(accounts).where(eq(accounts.id, b))
+    expect(await db.select().from(transactions)).toHaveLength(0)
+    expect(await db.select().from(jars)).toHaveLength(0)
+    expect(await db.select().from(jarMoves)).toHaveLength(0)
+    expect(await db.select().from(bills)).toHaveLength(0)
     await closeDB(db)
   })
 })

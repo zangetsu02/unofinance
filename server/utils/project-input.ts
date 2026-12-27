@@ -5,7 +5,7 @@ import { validate as isUuid } from 'uuid'
 const name = z.string().trim().min(1).max(80)
 const text = z.string().max(500).default('')
 const cents = z.number().int().min(0).max(100_000_000)
-const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine((s) => {
+export const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine((s) => {
   const d = new Date(`${s}T00:00:00Z`)
   return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === s
 })
@@ -16,10 +16,10 @@ export const clientInput = z.object({
   name,
   offer: text,
   oneOffCents: cents.nullable().default(null),
-  oneOffOn: date.nullable().default(null),
+  oneOffOn: isoDate.nullable().default(null),
   feeCents: cents.nullable().default(null),
-  feeStartOn: date.nullable().default(null),
-  feeEndOn: date.nullable().default(null)
+  feeStartOn: isoDate.nullable().default(null),
+  feeEndOn: isoDate.nullable().default(null)
 }).superRefine((c, ctx) => {
   const bad = (m: string) => ctx.addIssue({ code: 'custom', message: m })
   if ((c.oneOffCents === null) !== (c.oneOffOn === null)) bad('one-off amount and date go together')
@@ -31,12 +31,12 @@ export const resourceInput = z.object({
   kind: z.enum(RESOURCE_KINDS),
   name,
   provider: text,
-  deactivatedOn: date.nullable().default(null)
+  deactivatedOn: isoDate.nullable().default(null)
 })
 
 export const paymentInput = z.object({
   amountCents: cents,
-  paidOn: date,
+  paidOn: isoDate,
   months: z.number().int().min(1).max(120)
 })
 
