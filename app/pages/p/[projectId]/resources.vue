@@ -19,12 +19,7 @@ useHead({ title: () => `${t('nav.resources')} · ${project.value?.name} · UnoFi
 const base = computed(() => `/api/projects/${projectId.value}/resources`)
 const { data: resources, refresh } = await useFetch<Resource[]>(base, { default: () => [] })
 
-// Computed once on the server render and carried to the client, so both agree on the day.
-// shortcut: stays fixed for the tab's lifetime, a page left open past midnight shows yesterday's statuses until reload.
-const today = useState('uf-today', () => {
-  const d = new Date()
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
-})
+const today = useToday()
 
 const rows = computed(() => resources.value.map(r => ({
   ...r,

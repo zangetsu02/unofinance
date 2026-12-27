@@ -60,6 +60,8 @@ describe('personal ledger', async () => {
     expect((await send('/api/accounts', 'POST', { name: 'X', kind: 'wallet' })).status).toBe(400)
     const acc = await post<Account>('/api/accounts', { name: 'Conto', kind: 'checking', openingCents: 100000 })
     expect(acc).toMatchObject({ balanceCents: 100000, allocatedCents: 0, availableCents: 100000, overAllocated: false })
+    // A card in debt with no jars has nothing set aside to warn about.
+    expect(await post<Account>('/api/accounts', { name: 'Carta', kind: 'card', openingCents: -32050 })).toMatchObject({ balanceCents: -32050, overAllocated: false })
     const coffee = await post<Txn>('/api/transactions', { accountId: acc.id, bookedOn: `${ym}-01`, amountCents: -2500, description: 'Bar Roma' })
     expect(coffee).toMatchObject({ origin: 'manual', categoryId: null, transfer: null, importId: null })
     expect((await $fetch<Account[]>('/api/accounts', { headers })).find(a => a.id === acc.id)!.balanceCents).toBe(97500)

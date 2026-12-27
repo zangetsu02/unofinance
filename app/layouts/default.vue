@@ -10,7 +10,8 @@ useShortcuts({
   'g d': () => navigateTo(contexts.value.find(c => c.id === current.value)?.to ?? '/personal'),
   'g c': () => projectTo.value && navigateTo(`${projectTo.value}/clients`),
   'g r': () => projectTo.value && navigateTo(`${projectTo.value}/resources`),
-  'g p': () => navigateTo('/projects')
+  'g p': () => navigateTo('/projects'),
+  'g t': () => navigateTo('/personal/transactions')
 })
 </script>
 

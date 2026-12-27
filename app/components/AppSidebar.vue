@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { keyParts, shortcutKey } from '#shared/shortcuts'
-import { BriefcaseIcon, FolderKanbanIcon, LayoutDashboardIcon, LogOutIcon, SearchIcon, ServerIcon, SettingsIcon, UsersIcon, WalletIcon } from '@lucide/vue'
+import { PERSONAL_PAGES } from '#shared/personal-nav'
+import { ArrowLeftRightIcon, BriefcaseIcon, ChartColumnIcon, FolderKanbanIcon, LandmarkIcon, LayoutDashboardIcon, ListIcon, LogOutIcon, ReceiptIcon, SearchIcon, ServerIcon, SettingsIcon, TagsIcon, UploadIcon, UsersIcon, WalletIcon } from '@lucide/vue'
 
 const { t } = useI18n()
 const { contexts, current } = useContexts()
@@ -11,6 +12,17 @@ const paletteHint = computed(() => keyParts(shortcutKey('palette'), mac.value).j
 const currentContext = computed(() => contexts.value.find(c => c.id === current.value) ?? contexts.value[0]!)
 const route = useRoute()
 const projectTo = computed(() => current.value.startsWith('project:') ? `/p/${current.value.slice('project:'.length)}` : null)
+const personalIcons: Record<typeof PERSONAL_PAGES[number]['to'], typeof ListIcon> = {
+  '/personal/transactions': ListIcon,
+  '/personal/accounts': LandmarkIcon,
+  '/personal/import': UploadIcon,
+  '/personal/categories': TagsIcon,
+  '/personal/transfers': ArrowLeftRightIcon,
+  '/personal/bills': ReceiptIcon,
+  '/personal/reports': ChartColumnIcon
+}
+// An account's detail page keeps Accounts highlighted.
+const isOn = (to: string) => route.path === to || route.path.startsWith(`${to}/`)
 
 const ring = 'outline-none focus-visible:ring-2 focus-visible:ring-acc'
 const nav = 'outline-none focus-visible:ring-2 focus-visible:ring-acc flex items-center gap-2 rounded-md px-2 py-[5px] text-muted hover:bg-hover hover:text-text'
@@ -49,6 +61,11 @@ const on = 'bg-hover !text-text'
       </NuxtLink>
       <NuxtLink :to="`${projectTo}/resources`" :class="[nav, route.path === `${projectTo}/resources` && on]">
         <ServerIcon aria-hidden="true" class="size-[15px] stroke-[1.6]" />{{ t('nav.resources') }}
+      </NuxtLink>
+    </template>
+    <template v-else>
+      <NuxtLink v-for="p in PERSONAL_PAGES" :key="p.to" :to="p.to" :class="[nav, isOn(p.to) && on]" :aria-current="isOn(p.to) ? 'page' : undefined">
+        <component :is="personalIcons[p.to]" aria-hidden="true" class="size-[15px] stroke-[1.6]" />{{ t(p.labelKey) }}
       </NuxtLink>
     </template>
 

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { SearchIcon } from '@lucide/vue'
 import { keyParts, shortcutKey } from '#shared/shortcuts'
+import { PERSONAL_PAGES } from '#shared/personal-nav'
 
 const { t } = useI18n()
 const { isOpen, close } = useCommandPalette()
@@ -13,16 +14,17 @@ const currentTo = computed(() => contexts.value.find(c => c.id === current.value
 const dashboardKeys = keyParts(shortcutKey('dashboard'))
 const helpKeys = keyParts(shortcutKey('help'))
 
-// Pages besides the dashboards: the current project's lists, and the projects list.
+// Pages besides the dashboards: the current context's pages, and the projects list.
 const pages = computed(() => {
   const project = contexts.value.find(c => c.id === current.value && c.id !== 'personal')
+  const personal = t('common.personalFinance')
   return [
     ...(project
       ? [
           { to: `${project.to}/clients`, label: `${project.label} › ${t('nav.clients')}`, keys: keyParts(shortcutKey('clients')) },
           { to: `${project.to}/resources`, label: `${project.label} › ${t('nav.resources')}`, keys: keyParts(shortcutKey('resources')) }
         ]
-      : []),
+      : PERSONAL_PAGES.map(p => ({ to: p.to, label: `${personal} › ${t(p.labelKey)}`, keys: p.to === '/personal/transactions' ? keyParts(shortcutKey('transactions')) : [] }))),
     { to: '/projects', label: t('nav.projects'), keys: keyParts(shortcutKey('projects')) }
   ]
 })

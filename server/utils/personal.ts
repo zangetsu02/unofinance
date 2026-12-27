@@ -18,7 +18,7 @@ export const toAccount = (r: typeof accounts.$inferSelect, sumCents: number, all
   const balanceCents = r.openingCents + sumCents
   return {
     id: r.id, name: r.name, kind: r.kind as AccountKind, openingCents: r.openingCents,
-    balanceCents, allocatedCents, availableCents: balanceCents - allocatedCents, overAllocated: allocatedCents > balanceCents
+    balanceCents, allocatedCents, availableCents: balanceCents - allocatedCents, overAllocated: allocatedCents > 0 && allocatedCents > balanceCents
   }
 }
 

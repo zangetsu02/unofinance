@@ -1,5 +1,5 @@
 export type ShortcutScope = 'global' | 'navigation'
-export type ShortcutId = 'palette' | 'dashboard' | 'help' | 'clients' | 'resources' | 'projects' | 'create'
+export type ShortcutId = 'palette' | 'dashboard' | 'help' | 'clients' | 'resources' | 'projects' | 'transactions' | 'create'
 
 // Single source for the help dialog and the palette hints. Keys: 'mod+k', 'g d', '?'.
 export const SHORTCUTS: { id: ShortcutId, key: string, labelKey: string, scope: ShortcutScope }[] = [
@@ -10,6 +10,7 @@ export const SHORTCUTS: { id: ShortcutId, key: string, labelKey: string, scope: 
   { id: 'clients', key: 'g c', labelKey: 'shortcuts.clients', scope: 'navigation' },
   { id: 'resources', key: 'g r', labelKey: 'shortcuts.resources', scope: 'navigation' },
   { id: 'projects', key: 'g p', labelKey: 'shortcuts.projects', scope: 'navigation' },
+  { id: 'transactions', key: 'g t', labelKey: 'personalNav.goTransactions', scope: 'navigation' },
   // Bound only on list pages, by useListShortcuts.
   { id: 'create', key: 'c', labelKey: 'shortcuts.create', scope: 'navigation' }
 ]

@@ -115,6 +115,11 @@ describe('project shortcuts', () => {
     expect(SHORTCUTS.filter(s => ['clients', 'resources', 'projects', 'create'].includes(s.id)).every(s => s.scope === 'navigation')).toBe(true)
   })
 
+  it('binds g t to the movements', () => {
+    expect(shortcutKey('transactions')).toBe('g t')
+    expect(SHORTCUTS.find(s => s.id === 'transactions')?.scope).toBe('navigation')
+  })
+
   it('tells c apart from g c', () => {
     const create = vi.fn()
     const clients = vi.fn()
