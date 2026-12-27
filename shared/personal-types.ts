@@ -28,3 +28,12 @@ export type TransferProposal = { outId: string, inId: string, kind: TransferKind
 export type CategorySpending = { categoryId: string | null, name: string, spendingCents: number, previousCents: number, avg3Cents: number, children: CategorySpending[] }
 export type MonthReport = { month: string, incomeCents: number, spendingCents: number, categories: CategorySpending[] }
 export type TrendPoint = { month: string, incomeCents: number, spendingCents: number }
+export const BILL_KINDS = ['bill', 'subscription', 'installment', 'income'] as const
+export type BillKind = typeof BILL_KINDS[number]
+export type Bill = {
+  id: string, name: string, kind: BillKind, amountCents: number, amountMode: 'fixed' | 'average', dueDay: number,
+  accountId: string, categoryId: string | null, startOn: string, endMode: 'never' | 'date' | 'count',
+  endOn: string | null, endCount: number | null, matchKey: string, status: 'proposed' | 'active' | 'dismissed'
+}
+export type BillProposal = Omit<Bill, 'id' | 'status' | 'categoryId' | 'endOn' | 'endCount'> & { txnIds: string[] }
+export type BillMonthStatus = 'paid' | 'due' | 'overdue'

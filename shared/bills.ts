@@ -1,19 +1,12 @@
-import type { Bill, BillMonthStatus, BillProposal } from './bill-types'
+import type { Bill, BillMonthStatus, BillProposal } from './personal-types'
 import { addMonths, monthOf } from './project-math'
+import { isReported, merchantKey } from './ledger'
 
-// Structural subset of Task 1's Txn; the full Txn satisfies it.
+// Structural subset of Txn, so tests can build rows without every field.
 export type BillTxn = {
   id: string, accountId: string, bookedOn: string, amountCents: number, description: string,
   billId: string | null, transfer: { status: 'pending' | 'confirmed' } | null
 }
-
-// TODO(integration): import from ./ledger once Task 1 lands
-const norm = (s: string) => s.normalize('NFKD').replace(/\p{M}/gu, '').toUpperCase().replace(/\s+/g, ' ').trim()
-// TODO(integration): import from ./ledger once Task 1 lands
-const merchantKey = (s: string) =>
-  norm(s).replace(/\d+|[*/.,:;#\-_()]/g, '').split(' ').filter(w => w.length >= 2).join(' ')
-// TODO(integration): import from ./ledger once Task 1 lands
-const isReported = (t: BillTxn) => t.transfer?.status !== 'confirmed'
 
 const TOLERANCE = 0.075
 const day = (date: string) => Number(date.slice(8, 10))

@@ -61,7 +61,7 @@ export function proposeTransfers(txns: Txn[], accounts: Pick<Account, 'id' | 'ki
   return out
 }
 
-export const isReported = (t: Txn) => t.transfer?.status !== 'confirmed'
+export const isReported = (t: { transfer: { status: string } | null }) => t.transfer?.status !== 'confirmed'
 
 // Where a reported transaction counts: the top-level category kind decides, uncategorized goes by sign.
 type Bucket = { top: string | null, leaf: string | null, income: boolean }

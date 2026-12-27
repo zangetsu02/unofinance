@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { billActiveIn, billDueOn, billStatus, billsView, detectBills, matchBill, type BillTxn } from '../../shared/bills'
-import type { Bill } from '../../shared/bill-types'
+import type { Bill } from '../../shared/personal-types'
 
 const today = '2026-12-26'
 let seq = 0
