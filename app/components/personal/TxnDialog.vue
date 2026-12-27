@@ -13,7 +13,7 @@ const { t } = useI18n()
 
 // MoneyInput takes amounts without a sign: the direction is the segmented control.
 const DIRECTIONS = ['out', 'in'] as const
-const form = ref({ direction: 'out' as typeof DIRECTIONS[number], accountId: '', bookedOn: '', amountCents: null as number | null, description: '', note: '' })
+const form = ref({ direction: 'out' as typeof DIRECTIONS[number], accountId: '' as string | null, bookedOn: '', amountCents: null as number | null, description: '', note: '' })
 const submitted = ref(false)
 const error = ref('')
 const pending = ref(false)
@@ -91,21 +91,7 @@ const seg = {
               {{ t(d === 'out' ? 'transactions.outflow' : 'transactions.inflow') }}
             </SegmentedControlItem>
           </SegmentedControl>
-          <Field v-if="!txn" class="flex grow flex-col gap-1">
-            <FieldLabel class="text-muted">
-              {{ t('transactions.account') }}
-            </FieldLabel>
-            <Select v-model:value="form.accountId" :items="accountItems">
-              <SelectTrigger :class="[input, 'flex items-center justify-between gap-2 text-left']">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent class="min-w-(--anchor-width) rounded-md border border-line-strong bg-panel p-1 text-[13px] text-text shadow-lg">
-                <SelectItem v-for="a in accountItems" :key="a.value" :value="a.value" class="cursor-default rounded px-2 py-1 data-highlighted:bg-hover data-selected:font-semibold">
-                  {{ a.label }}
-                </SelectItem>
-              </SelectContent>
-            </Select>
-          </Field>
+          <SelectField v-if="!txn" v-model="form.accountId" class="grow" :label="t('transactions.account')" :items="accountItems" />
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div class="flex flex-col gap-1">
