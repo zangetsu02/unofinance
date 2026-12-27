@@ -1,5 +1,6 @@
 import { mountSuspended, registerEndpoint } from '@nuxt/test-utils/runtime'
 import { flushPromises } from '@vue/test-utils'
+import { createError } from 'h3'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Account, Category, Txn } from '#shared/personal-types'
 import App from '~/app.vue'
@@ -52,7 +53,12 @@ registerEndpoint('/api/transactions', (e: Ev) => record(e, txns, txns()[0]))
 registerEndpoint('/api/transactions/bulk', (e: Ev) => record(e, () => null, { updated: 2 }))
 registerEndpoint(`/api/transactions/${ESS}`, (e: Ev) => record(e, () => null, txns()[0]))
 registerEndpoint('/api/rules', (e: Ev) => record(e, () => [], {}))
-registerEndpoint('/api/rules/apply', (e: Ev) => record(e, () => null, { updated: 1 }))
+let failApply = 0
+registerEndpoint('/api/rules/apply', async (e: Ev) => {
+  const res = await record(e, () => null, { updated: 1 })
+  if (failApply-- > 0) throw createError({ statusCode: 500 })
+  return res
+})
 
 const plain = (s: string | null | undefined) => s?.replace(/[\u00a0\u202f]/g, ' ').replace(/\s+/g, ' ').trim()
 const press = (key: string) => document.body.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }))
@@ -114,6 +120,20 @@ describe('movements page', () => {
     button('Crea regola').click()
     await vi.waitFor(() => expect(sent.map(s => s.path)).toEqual([`/api/transactions/${ESS}`, '/api/rules', '/api/rules/apply']))
     expect(sent[1]!.body).toEqual({ pattern: 'ESSELUNGA ANCONA', direction: 'out', categoryId: BOLLETTE })
+    w.unmount()
+  })
+
+  it('retries only the apply when it fails after the rule was created', async () => {
+    failApply = 1
+    const w = await mount()
+    await keys('j', 'l')
+    await vi.waitFor(() => expect(option('Casa › Bollette')).toBeTruthy())
+    option('Casa › Bollette').click()
+    await vi.waitFor(() => expect(document.querySelector('[data-slot="toast"]')).toBeTruthy())
+    button('Crea regola').click()
+    await vi.waitFor(() => expect(button('Riprova')).toBeTruthy())
+    button('Riprova').click()
+    await vi.waitFor(() => expect(sent.map(s => s.path)).toEqual([`/api/transactions/${ESS}`, '/api/rules', '/api/rules/apply', '/api/rules/apply']))
     w.unmount()
   })
 

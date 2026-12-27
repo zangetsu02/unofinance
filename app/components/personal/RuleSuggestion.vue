@@ -19,12 +19,17 @@ onUnmounted(() => toast.dismiss())
 watch(() => props.suggestion, (s) => {
   if (!s) return
   const { categoryName, ...rule } = s
+  // A retry after a failed apply must not create the same rule twice.
+  let created = false
   toast(t('transactions.ruleTitle', { pattern: rule.pattern, category: categoryName }), {
     id: 'rule-suggestion',
     action: {
       label: t('transactions.createRule'),
       onAction: async () => {
-        await $fetch('/api/rules', { method: 'POST', body: rule })
+        if (!created) {
+          await $fetch('/api/rules', { method: 'POST', body: rule })
+          created = true
+        }
         await $fetch('/api/rules/apply', { method: 'POST', body: {} })
         emit('applied')
       }
