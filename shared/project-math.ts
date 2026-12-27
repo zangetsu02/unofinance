@@ -16,8 +16,12 @@ export function addMonths(date: string, n: number): string {
   return `${monthAt(index)}-${pad(Math.min(Number(date.slice(8, 10)), daysInMonth))}`
 }
 
+const DAY_MS = 86_400_000
 const addDays = (date: string, n: number) =>
-  new Date(Date.parse(`${date}T00:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10)
+  new Date(Date.parse(`${date}T00:00:00Z`) + n * DAY_MS).toISOString().slice(0, 10)
+
+/** Whole days from `a` to `b` (negative when `b` is earlier), in UTC so a timezone never shifts it. */
+export const daysBetween = (a: string, b: string) => Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / DAY_MS)
 
 export function feeActiveIn(c: Client, month: string): boolean {
   return c.feeCents !== null && c.feeStartOn !== null

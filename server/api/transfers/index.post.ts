@@ -1,7 +1,8 @@
 import { and, eq, inArray } from 'drizzle-orm'
 import { v7 as uuidv7 } from 'uuid'
 import { transactions, transfers } from '../../database/schema'
-import { fingerprint } from '../../../shared/ledger'
+import { fingerprint, transferKindFor } from '../../../shared/ledger'
+import { daysBetween } from '../../../shared/project-math'
 import type { TransferKind, Txn } from '../../../shared/personal-types'
 
 const bad = (statusMessage: string) => createError({ statusCode: 400, statusMessage })
@@ -13,7 +14,7 @@ export default defineEventHandler(async (event) => {
   const user = await requireUser(event)
   const input = await readInput(event, transferInput, 'Invalid transfer')
   const kinds = new Map((await loadAccounts(user.id)).map(a => [a.id, a.kind]))
-  const kindOf = (a: string, b: string) => kinds.get(a) === 'card' || kinds.get(b) === 'card' ? 'card_payment' as const : 'transfer' as const
+  const kindOf = (a: string, b: string) => transferKindFor(kinds.get(a), kinds.get(b))
   const free = (...txns: Txn[]) => {
     if (txns.some(t => t.transfer)) throw createError({ statusCode: 409, statusMessage: 'Transaction is in a transfer' })
   }
@@ -24,7 +25,7 @@ export default defineEventHandler(async (event) => {
     const out = await getOwnedTxn(event, input.outId)
     const inn = await getOwnedTxn(event, input.inId)
     if (out.amountCents >= 0 || inn.amountCents !== -out.amountCents || out.accountId === inn.accountId) throw bad('Amounts must be opposite, on two accounts')
-    if (Math.abs(Date.parse(out.bookedOn) - Date.parse(inn.bookedOn)) > MAX_DAYS * 86_400_000) throw bad(`Dates are more than ${MAX_DAYS} days apart`)
+    if (Math.abs(daysBetween(out.bookedOn, inn.bookedOn)) > MAX_DAYS) throw bad(`Dates are more than ${MAX_DAYS} days apart`)
     free(out, inn)
     pair = { outId: out.id, inId: inn.id, kind: input.kind ?? kindOf(out.accountId, inn.accountId) }
   }

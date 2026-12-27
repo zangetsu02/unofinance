@@ -1,5 +1,5 @@
-import { addMonths, monthOf } from './project-math'
-import type { Account, Category, CategorySpending, MonthReport, ParsedRow, Rule, TransferProposal, TrendPoint, Txn } from './personal-types'
+import { addMonths, daysBetween, monthOf } from './project-math'
+import type { Account, AccountKind, Category, CategorySpending, MonthReport, ParsedRow, Rule, TransferKind, TransferProposal, TrendPoint, Txn } from './personal-types'
 
 /** NFKD, no diacritics, uppercase, single spaces. */
 export const norm = (s: string) => s.normalize('NFKD').replace(/\p{M}/gu, '').toUpperCase().replace(/\s+/g, ' ').trim()
@@ -35,8 +35,11 @@ export function matchRule(t: { amountCents: number, description: string }, rules
   return best
 }
 
-const dayGap = (a: string, b: string) => Math.abs(Date.parse(`${a}T00:00:00Z`) - Date.parse(`${b}T00:00:00Z`)) / 86_400_000
+const dayGap = (a: string, b: string) => Math.abs(daysBetween(a, b))
 const byDate = (a: Txn, b: Txn) => a.bookedOn.localeCompare(b.bookedOn) || a.createdAt.localeCompare(b.createdAt)
+
+/** A pair touching a card account is the card's monthly payment; anything else is a plain transfer. */
+export const transferKindFor = (a?: AccountKind, b?: AccountKind): TransferKind => (a === 'card' || b === 'card' ? 'card_payment' : 'transfer')
 
 /** Greedy: each outflow by date takes the free inflow with the smallest date gap, ties by older createdAt. */
 export function proposeTransfers(txns: Txn[], accounts: Pick<Account, 'id' | 'kind'>[], rejected: [string, string][], maxDays = 4): TransferProposal[] {
@@ -55,8 +58,7 @@ export function proposeTransfers(txns: Txn[], accounts: Pick<Account, 'id' | 'ki
     }
     if (!best) continue
     used.add(best.id)
-    const card = kind.get(o.accountId) === 'card' || kind.get(best.accountId) === 'card'
-    out.push({ outId: o.id, inId: best.id, kind: card ? 'card_payment' : 'transfer' })
+    out.push({ outId: o.id, inId: best.id, kind: transferKindFor(kind.get(o.accountId), kind.get(best.accountId)) })
   }
   return out
 }

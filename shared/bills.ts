@@ -1,5 +1,5 @@
 import type { Bill, BillMonthStatus, BillProposal } from './personal-types'
-import { addMonths, monthOf } from './project-math'
+import { addMonths, daysBetween, monthOf } from './project-math'
 import { isReported, merchantKey } from './ledger'
 
 // Structural subset of Txn, so tests can build rows without every field.
@@ -10,7 +10,6 @@ export type BillTxn = {
 
 const TOLERANCE = 0.075
 const day = (date: string) => Number(date.slice(8, 10))
-const daysBetween = (a: string, b: string) => Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 86_400_000)
 // Circular over 31, so day 30 and day 1 are 2 apart.
 const dayGap = (a: number, b: number) => Math.min(Math.abs(a - b), 31 - Math.abs(a - b))
 const nextMonth = (month: string) => monthOf(addMonths(`${month}-01`, 1))
