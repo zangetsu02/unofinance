@@ -82,7 +82,7 @@ const heading = 'mb-2 text-[11.5px] font-medium text-faint'
       </Button>
     </AppHeader>
 
-    <div class="flex max-w-[1180px] flex-col gap-6 p-5">
+    <div class="flex flex-col gap-6 p-5">
       <section class="grid grid-cols-3 gap-3">
         <div :class="card">
           <span class="text-muted">{{ t('accounts.balance') }} · {{ t(`accounts.kinds.${account!.kind}`) }}</span>

@@ -133,7 +133,7 @@ const box = `${ring} grid size-4 place-items-center rounded border border-line-s
   <div>
     <AppHeader :context="t('common.personalFinance')" :page="t('personalNav.import')" />
 
-    <div class="flex max-w-[1180px] flex-col gap-5 p-5">
+    <div class="flex flex-col gap-5 p-5">
       <ol :aria-label="t('import.stepsLabel')" class="flex gap-2 text-muted">
         <li
           v-for="(s, i) in STEPS"

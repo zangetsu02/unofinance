@@ -144,7 +144,7 @@ const badge = 'inline-flex items-center rounded border px-1.5 text-[11px] whites
       </Button>
     </AppHeader>
 
-    <div class="flex max-w-[1180px] flex-col gap-3 p-5">
+    <div class="flex flex-col gap-3 p-5">
       <div class="flex flex-wrap items-center gap-2">
         <div class="flex items-center gap-1">
           <Button :class="iconBtn" :aria-label="t('transactions.previousMonth')" @click="shiftMonth(-1)">

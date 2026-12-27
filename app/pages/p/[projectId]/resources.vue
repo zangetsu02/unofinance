@@ -84,7 +84,7 @@ const pillWarn = `${pill} border-warn/40 bg-warn/10 text-warn`
         <PlusIcon aria-hidden="true" class="size-3.5" />{{ t('resources.new') }}<kbd class="rounded border border-on-acc/30 px-1 text-[11px] leading-none">C</kbd>
       </Button>
     </AppHeader>
-    <div class="max-w-6xl p-5">
+    <div class="p-5">
       <p v-if="failed" role="alert" class="mb-3 text-warn">
         {{ t('resources.saveFailed') }}
       </p>

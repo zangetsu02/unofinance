@@ -94,7 +94,7 @@ const pillWarn = 'rounded-full border border-warn/40 bg-warn/10 px-1.5 text-[11p
       </Button>
     </AppHeader>
 
-    <div class="flex max-w-[1180px] flex-col gap-6 p-5">
+    <div class="flex flex-col gap-6 p-5">
       <p v-if="failed" role="alert" class="flex items-center gap-1.5 text-warn">
         <CircleAlertIcon aria-hidden="true" class="size-3.5 shrink-0" />{{ t('bills.failed') }}
       </p>

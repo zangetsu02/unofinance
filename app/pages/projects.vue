@@ -86,7 +86,7 @@ const dialog = 'fixed top-1/4 left-1/2 w-96 -translate-x-1/2 rounded-lg border b
       </button>
     </AppHeader>
 
-    <div class="max-w-[1180px] p-5">
+    <div class="p-5">
       <p v-if="!rows.length" class="text-muted">
         {{ t('projectsPage.empty') }}
       </p>

@@ -61,7 +61,7 @@ const th = 'px-3.5 py-1.5 font-medium'
       </button>
     </AppHeader>
 
-    <div class="max-w-[1180px] p-5">
+    <div class="p-5">
       <div v-if="!accounts.length" class="flex flex-col items-start gap-3 rounded-lg border border-line bg-panel p-5 text-muted">
         <p>{{ t('accounts.empty') }}</p>
         <Button :class="[btn, 'text-text']" @click="openDialog(null)">

@@ -88,7 +88,7 @@ const td = 'px-3.5 py-1.5'
       </div>
     </AppHeader>
 
-    <div class="flex max-w-[1180px] flex-col gap-6 p-5">
+    <div class="flex flex-col gap-6 p-5">
       <PersonalInOutFigures v-if="report" :income-cents="report.incomeCents" :spending-cents="report.spendingCents" class="rounded-lg border border-line bg-panel" />
 
       <section>

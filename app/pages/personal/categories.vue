@@ -81,7 +81,7 @@ const heading = 'text-[11.5px] font-medium text-faint'
       </button>
     </AppHeader>
 
-    <div class="flex max-w-[1180px] flex-col gap-5 p-5">
+    <div class="flex flex-col gap-5 p-5">
       <p v-if="error" role="alert" class="flex items-center gap-1.5 text-warn">
         <CircleAlertIcon aria-hidden="true" class="size-3.5 shrink-0" />{{ error }}
       </p>
