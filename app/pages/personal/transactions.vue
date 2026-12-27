@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { CheckIcon, ChevronLeftIcon, ChevronRightIcon, CircleAlertIcon, PencilIcon, PlusIcon } from '@lucide/vue'
-import { addMonths, monthOf } from '#shared/project-math'
-import { formatDate, type AppLocale } from '#shared/format'
+import { MONTH_PATTERN, addMonths, monthOf } from '#shared/project-math'
+import { formatDate, formatMonth, type AppLocale } from '#shared/format'
 import { merchantKey } from '#shared/ledger'
 import { keyParts, shortcutKey } from '#shared/shortcuts'
 import type { Account, Category, Txn } from '#shared/personal-types'
@@ -16,7 +16,7 @@ const today = useToday()
 // Filters live in the query string, with the list endpoint's own names, so a link (from an account) lands filtered.
 const param = (k: string) => (typeof route.query[k] === 'string' && route.query[k]) || undefined
 const query = computed(() => ({
-  month: param('month') ?? monthOf(today.value),
+  month: MONTH_PATTERN.test(param('month') ?? '') ? param('month')! : monthOf(today.value),
   accountId: param('accountId'),
   categoryId: param('categoryId'),
   uncategorized: param('uncategorized'),
@@ -48,7 +48,7 @@ const categoryItems = computed(() => [
 const categoryFilter = computed(() => query.value.uncategorized ? UNCATEGORIZED : query.value.categoryId ?? ALL)
 const filterCategory = (v: string) => setFilter({ categoryId: v === ALL || v === UNCATEGORIZED ? undefined : v, uncategorized: v === UNCATEGORIZED ? '1' : undefined })
 const shiftMonth = (n: number) => setFilter({ month: monthOf(addMonths(`${query.value.month}-01`, n)) })
-const monthLabel = computed(() => new Intl.DateTimeFormat(locale.value, { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${query.value.month}-01`)))
+const monthLabel = computed(() => formatMonth(query.value.month, locale.value as AppLocale))
 
 // The server sorts newest first, so grouping keeps the list order the shortcuts walk.
 const days = computed(() => {

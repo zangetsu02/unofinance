@@ -1,16 +1,13 @@
 <script setup lang="ts">
 import { CircleAlertIcon, PencilIcon, PlusIcon, ScanSearchIcon, Trash2Icon } from '@lucide/vue'
 import { AlertDialog, AlertDialogBackdrop, AlertDialogClose, AlertDialogContent, AlertDialogDescription, AlertDialogTitle, createConfirm } from '@ui-sdk/vue/alert-dialog'
-import { billDueOn } from '#shared/bills'
+import { billDueOn, type billsView } from '#shared/bills'
 import { addMonths, monthOf } from '#shared/project-math'
 import { formatDate, type AppLocale } from '#shared/format'
 import { keyParts, shortcutKey } from '#shared/shortcuts'
 import type { Account, Bill, BillMonthStatus, Category } from '#shared/personal-types'
 
-type BillsView = {
-  overdue: Bill[], thisMonth: { bill: Bill, status: 'paid' | 'due' }[], next: Bill[],
-  subscriptionsMonthlyCents: number, subscriptionsYearlyCents: number, proposed: Bill[]
-}
+type BillsView = ReturnType<typeof billsView> & { proposed: Bill[] }
 type Section = 'overdue' | 'thisMonth' | 'next'
 
 useLastContext().value = '/personal'
@@ -30,7 +27,7 @@ const accountName = (id: string) => accounts.value.find(a => a.id === id)?.name 
 // One row per bill and period: a bill due this month shows again under next month, so the row id carries the section.
 const rows = computed(() => [
   ...view.value.overdue.map(bill => ({ section: 'overdue' as Section, bill, status: 'overdue' as BillMonthStatus, dueOn: billDueOn(bill, month.value) })),
-  ...view.value.thisMonth.map(r => ({ section: 'thisMonth' as Section, bill: r.bill, status: r.status as BillMonthStatus, dueOn: billDueOn(r.bill, month.value) })),
+  ...view.value.thisMonth.map(r => ({ section: 'thisMonth' as Section, bill: r.bill, status: r.status, dueOn: billDueOn(r.bill, month.value) })),
   ...view.value.next.map(bill => ({ section: 'next' as Section, bill, status: 'due' as BillMonthStatus, dueOn: billDueOn(bill, nextMonth.value) }))
 ].map(r => ({ ...r, id: `${r.section}-${r.bill.id}` })))
 const sections = computed(() => (['overdue', 'thisMonth', 'next'] as const)

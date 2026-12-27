@@ -5,6 +5,8 @@ const pad = (n: number) => String(n).padStart(2, '0')
 const monthIndex = (month: string) => Number(month.slice(0, 4)) * 12 + Number(month.slice(5, 7)) - 1
 const monthAt = (index: number) => `${Math.floor(index / 12)}-${pad(index % 12 + 1)}`
 
+/** A `YYYY-MM` month string. */
+export const MONTH_PATTERN = /^\d{4}-(0[1-9]|1[0-2])$/
 export const monthOf = (date: string) => date.slice(0, 7)
 
 // Same day n months later, clamped to the month end (2026-01-31 + 1 -> 2026-02-28).
@@ -56,10 +58,13 @@ export function yearReport(clients: Client[], resources: Resource[], year: numbe
   return { year, clients: rows, revenueCents, costCents, marginCents: revenueCents - costCents }
 }
 
+/** Still running on `today`: not deactivated, or deactivated later. Renewals and the resources widget use the same rule. */
+export const isActive = (r: Pick<Resource, 'deactivatedOn'>, today: string) => r.deactivatedOn === null || r.deactivatedOn > today
+
 export function renewals(resources: Resource[], today: string, thresholdDays = 30): Renewal[] {
   const limit = addDays(today, thresholdDays)
   return resources
-    .filter(r => r.payments.length > 0 && (r.deactivatedOn === null || r.deactivatedOn > today))
+    .filter(r => r.payments.length > 0 && isActive(r, today))
     .map((r) => {
       const dueOn = r.payments.map(p => addMonths(p.paidOn, p.months)).reduce((a, b) => (a > b ? a : b))
       const status = dueOn < today ? 'overdue' : dueOn <= limit ? 'soon' : 'ok'

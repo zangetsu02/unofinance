@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { BoxIcon, ChevronRightIcon, GlobeIcon, HardDriveIcon, PencilIcon, PlusIcon, ServerIcon, Trash2Icon } from '@lucide/vue'
 import { AlertDialog, AlertDialogBackdrop, AlertDialogClose, AlertDialogContent, AlertDialogDescription, AlertDialogTitle, createConfirm } from '@ui-sdk/vue/alert-dialog'
-import { addMonths, monthOf, renewals, resourceCostIn } from '#shared/project-math'
+import { addMonths, isActive, monthOf, renewals, resourceCostIn } from '#shared/project-math'
 import { formatDate, type AppLocale } from '#shared/format'
 import type { Project, Resource, ResourceKind } from '#shared/types'
 
@@ -26,7 +26,7 @@ const rows = computed(() => resources.value.map(r => ({
   cost: resourceCostIn(r, monthOf(today.value)),
   last: r.payments[0],
   renewal: renewals([r], today.value)[0],
-  inactive: r.deactivatedOn !== null && r.deactivatedOn <= today.value
+  inactive: !isActive(r, today.value)
 })))
 
 const icons: Record<ResourceKind, typeof ServerIcon> = { vps: ServerIcon, domain: GlobeIcon, storage: HardDriveIcon, other: BoxIcon }

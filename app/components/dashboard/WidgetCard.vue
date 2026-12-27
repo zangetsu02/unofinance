@@ -1,5 +1,5 @@
 <script setup lang="ts">
-/** A personal widget's frame: titled panel with an optional link to the page that has the details. */
+/** A dashboard widget's frame: titled panel with an optional link to the page that has the details. */
 defineProps<{ title: string, to?: string, linkLabel?: string }>()
 </script>
 

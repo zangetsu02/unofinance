@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { ACCOUNT_KINDS, BILL_KINDS } from '../../shared/personal-types'
 import { isoDate } from './project-input'
+import { MONTH_PATTERN } from '../../shared/project-math'
 
 const name = z.string().trim().min(1).max(60)
 const signedCents = z.number().int().min(-100_000_000).max(100_000_000)
@@ -28,7 +29,7 @@ export const bulkCategoryInput = z.object({ ids: z.array(z.uuid()).min(1).max(50
 
 export const txnQuery = z.object({
   accountId: z.uuid().optional(),
-  month: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/).optional(),
+  month: z.string().regex(MONTH_PATTERN).optional(),
   categoryId: z.uuid().optional(),
   uncategorized: z.literal('1').optional(),
   q: z.string().trim().max(100).optional()
@@ -113,6 +114,6 @@ export const billInput = z.object({
   if (b.endMode === 'count' && b.endCount === null) ctx.addIssue({ code: 'custom', message: 'end count required' })
 })
 
-export const monthQuery = z.object({ month: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/).optional(), categoryId: z.uuid().optional() })
+export const monthQuery = z.object({ month: z.string().regex(MONTH_PATTERN).optional(), categoryId: z.uuid().optional() })
 
 export const rangeQuery = z.object({ from: isoDate.optional(), to: isoDate.optional() }).refine(r => !r.from || !r.to || r.from <= r.to)

@@ -5,13 +5,7 @@ const rows = computed(() => [...data.value.summary.year.clients].sort((a, b) => 
 </script>
 
 <template>
-  <section class="overflow-hidden rounded-lg border border-line bg-panel">
-    <h2 class="flex items-center gap-2 border-b border-line px-3.5 py-2.5 text-xs font-semibold text-muted">
-      {{ t('widgets.clients-table') }}
-      <NuxtLink :to="`/p/${data.projectId}/clients`" class="ml-auto rounded font-normal text-faint outline-none hover:text-text focus-visible:ring-2 focus-visible:ring-acc">
-        {{ t('projectWidgets.allClients') }}
-      </NuxtLink>
-    </h2>
+  <DashboardWidgetCard :title="t('widgets.clients-table')" :to="`/p/${data.projectId}/clients`" :link-label="t('projectWidgets.allClients')">
     <p v-if="!rows.length" class="px-3.5 py-3 text-muted">
       {{ t('projectWidgets.noClients') }}
     </p>
@@ -49,5 +43,5 @@ const rows = computed(() => [...data.value.summary.year.clients].sort((a, b) => 
         </tr>
       </tbody>
     </table>
-  </section>
+  </DashboardWidgetCard>
 </template>

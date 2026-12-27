@@ -3,11 +3,10 @@ import { CheckIcon, ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon } from '@
 import { Select, SelectContent, SelectItem, SelectItemIndicator, SelectLabel, SelectTrigger, SelectValue } from '@ui-sdk/vue/select'
 import { formatDate, formatMonth, type AppLocale } from '#shared/format'
 import { isReported } from '#shared/ledger'
-import { addMonths, monthOf } from '#shared/project-math'
+import { MONTH_PATTERN, addMonths, monthOf } from '#shared/project-math'
 import type { Category, CategorySpending, MonthReport, TrendPoint, Txn } from '#shared/personal-types'
 import { trendSeries } from '~/utils/charts'
 
-const MONTH = /^\d{4}-(0[1-9]|1[0-2])$/
 
 useLastContext().value = '/personal'
 const { t, locale } = useI18n()
@@ -18,7 +17,7 @@ const today = useToday()
 // The month lives in the query string, so a report can be reloaded and shared.
 const month = computed(() => {
   const q = route.query.month
-  return typeof q === 'string' && MONTH.test(q) ? q : monthOf(today.value)
+  return typeof q === 'string' && MONTH_PATTERN.test(q) ? q : monthOf(today.value)
 })
 const shift = (n: number) => navigateTo({ query: { ...route.query, month: monthOf(addMonths(`${month.value}-01`, n)) } }, { replace: true })
 
