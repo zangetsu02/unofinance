@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { ACCOUNT_KINDS } from '../../shared/personal-types'
+import { ACCOUNT_KINDS, BILL_KINDS } from '../../shared/personal-types'
 import { isoDate } from './project-input'
 
 const name = z.string().trim().min(1).max(60)
@@ -84,3 +84,35 @@ export async function readCsvInput<S extends z.ZodType>(event: Parameters<typeof
   if (!parsed.success) throw createError({ statusCode: 400, statusMessage: message })
   return parsed.data
 }
+
+const positiveCents = z.number().int().min(1).max(100_000_000)
+
+export const jarInput = z.object({ accountId: z.uuid(), name, targetCents: positiveCents.nullable().default(null), targetOn: isoDate.nullable().default(null) })
+
+// The account is fixed after creation: its moves were checked against that account's balance.
+export const jarPatchInput = z.object({ name, targetCents: positiveCents.nullable(), targetOn: isoDate.nullable() }).partial()
+
+export const jarMoveInput = z.object({ amountCents: signedCents.refine(n => n !== 0), movedOn: isoDate, note: note.default('') })
+
+export const billInput = z.object({
+  name: description,
+  kind: z.enum(BILL_KINDS),
+  amountCents: positiveCents,
+  amountMode: z.enum(['fixed', 'average']).default('fixed'),
+  dueDay: z.number().int().min(1).max(31),
+  accountId: z.uuid(),
+  categoryId: z.uuid().nullable().default(null),
+  startOn: isoDate,
+  endMode: z.enum(['never', 'date', 'count']).default('never'),
+  endOn: isoDate.nullable().default(null),
+  endCount: z.number().int().min(1).max(1200).nullable().default(null),
+  matchKey: z.string().trim().min(1).max(500),
+  status: z.enum(['proposed', 'active', 'dismissed']).default('active')
+}).superRefine((b, ctx) => {
+  if (b.endMode === 'date' && (b.endOn === null || b.endOn < b.startOn)) ctx.addIssue({ code: 'custom', message: 'end date must not precede the start' })
+  if (b.endMode === 'count' && b.endCount === null) ctx.addIssue({ code: 'custom', message: 'end count required' })
+})
+
+export const monthQuery = z.object({ month: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/).optional(), categoryId: z.uuid().optional() })
+
+export const rangeQuery = z.object({ from: isoDate.optional(), to: isoDate.optional() }).refine(r => !r.from || !r.to || r.from <= r.to)

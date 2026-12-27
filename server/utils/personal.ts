@@ -2,9 +2,9 @@ import type { H3Event } from 'h3'
 import { and, asc, desc, eq, inArray, isNotNull, isNull, sql, type SQL } from 'drizzle-orm'
 import { v7 as uuidv7, validate as isUuid } from 'uuid'
 import { accounts, bills, categories, jarMoves, jars, rules, transactions, transfers } from '../database/schema'
-import type { Account, AccountKind, Bill, Category, Rule, Txn } from '../../shared/personal-types'
+import type { Account, AccountKind, Bill, Category, Jar, Rule, Txn } from '../../shared/personal-types'
 import { isReported, matchRule, proposeTransfers } from '../../shared/ledger'
-import { matchBill } from '../../shared/bills'
+import { billsView, matchBill } from '../../shared/bills'
 import { requireUser } from './auth'
 import { useDB, type Database } from './db'
 
@@ -181,4 +181,54 @@ export async function getOwnedTransfer(event: H3Event, id: string): Promise<Tran
   const row = isUuid(id) ? await useDB().query.transfers.findFirst({ where: and(eq(transfers.id, id), eq(transfers.userId, user.id)) }) : undefined
   if (!row) throw notFound()
   return { ...(await loadTransfers(user.id, eq(transfers.id, id)))[0]!, generatedTxnId: row.generatedTxnId }
+}
+
+/** Jars oldest first, each with the sum of its moves; `where` narrows the jar rows. */
+export async function loadJars(userId: string, where?: SQL, db: Exec = useDB()): Promise<Jar[]> {
+  const [rows, sums] = await Promise.all([
+    db.select().from(jars).where(and(eq(jars.userId, userId), where)).orderBy(asc(jars.createdAt), asc(jars.id)),
+    db.select({ id: jarMoves.jarId, cents: sql<number>`sum(${jarMoves.amountCents})`.mapWith(Number) })
+      .from(jarMoves).where(eq(jarMoves.userId, userId)).groupBy(jarMoves.jarId)
+  ])
+  const sum = new Map(sums.map(s => [s.id, s.cents]))
+  return rows.map(r => ({ id: r.id, accountId: r.accountId, name: r.name, targetCents: r.targetCents, targetOn: r.targetOn, balanceCents: sum.get(r.id) ?? 0 }))
+}
+
+/** 404 when missing, owned by someone else, or id is not a uuid. */
+export async function getOwnedJar(event: H3Event, id: string): Promise<Jar> {
+  const user = await requireUser(event)
+  const [jar] = isUuid(id) ? await loadJars(user.id, eq(jars.id, id)) : []
+  if (!jar) throw notFound()
+  return jar
+}
+
+/**
+ * Throws 400 unless moving `deltaCents` into `jar` keeps the jar at zero or more and, for money going in,
+ * the account's allocated sum within its balance. Runs inside the transaction that writes the move.
+ */
+export async function checkJarMove(userId: string, jar: Jar, deltaCents: number, db: Exec): Promise<void> {
+  const [current] = await loadJars(userId, eq(jars.id, jar.id), db)
+  if (current!.balanceCents + deltaCents < 0) throw createError({ statusCode: 400, statusMessage: 'Jar balance too low' })
+  const account = (await loadAccounts(userId, db)).find(a => a.id === jar.accountId)!
+  if (deltaCents > 0 && account.allocatedCents + deltaCents > account.balanceCents) {
+    throw createError({ statusCode: 400, statusMessage: 'Jar exceeds available balance' })
+  }
+}
+
+/** The user's bills, oldest first. */
+export const loadBills = async (userId: string, db: Exec = useDB()): Promise<Bill[]> =>
+  (await db.select().from(bills).where(eq(bills.userId, userId)).orderBy(asc(bills.createdAt), asc(bills.id))).map(toBill)
+
+/** 404 when missing, owned by someone else, or id is not a uuid. */
+export async function getOwnedBill(event: H3Event, id: string): Promise<Bill> {
+  const user = await requireUser(event)
+  const row = isUuid(id) ? await useDB().query.bills.findFirst({ where: and(eq(bills.id, id), eq(bills.userId, user.id)) }) : undefined
+  if (!row) throw notFound()
+  return toBill(row)
+}
+
+/** `billsView` for `today` plus the proposals waiting for a decision: the shape of `GET /api/bills`. */
+export async function loadBillsView(userId: string, today: string) {
+  const [list, linked] = await Promise.all([loadBills(userId), loadTxns(userId, isNotNull(transactions.billId))])
+  return { ...billsView(list, linked, today), proposed: list.filter(b => b.status === 'proposed') }
 }
