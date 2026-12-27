@@ -1,5 +1,5 @@
 import type { H3Event } from 'h3'
-import { and, asc, desc, eq, inArray, isNotNull, isNull, sql, type SQL } from 'drizzle-orm'
+import { and, asc, desc, eq, inArray, isNotNull, isNull, or, sql, type SQL, type SQLWrapper } from 'drizzle-orm'
 import { v7 as uuidv7, validate as isUuid } from 'uuid'
 import { accounts, bills, categories, jarMoves, jars, rules, transactions, transfers } from '../database/schema'
 import type { Account, AccountKind, Bill, Category, Jar, Rule, Txn } from '../../shared/personal-types'
@@ -231,4 +231,15 @@ export async function getOwnedBill(event: H3Event, id: string): Promise<Bill> {
 export async function loadBillsView(userId: string, today: string) {
   const [list, linked] = await Promise.all([loadBills(userId), loadTxns(userId, isNotNull(transactions.billId))])
   return { ...billsView(list, linked, today), proposed: list.filter(b => b.status === 'proposed') }
+}
+
+/**
+ * Ids of the counterparts the app generated (cash/card pairing) for transfers touching `txnIds`.
+ * Collect them before deleting those transactions: the cascade drops the transfer and would orphan its counterpart.
+ */
+export async function generatedCounterparts(userId: string, txnIds: SQLWrapper | string[], db: Exec): Promise<string[]> {
+  const rows = await db.select({ id: transfers.generatedTxnId }).from(transfers).where(and(
+    eq(transfers.userId, userId), isNotNull(transfers.generatedTxnId),
+    or(inArray(transfers.outTxnId, txnIds), inArray(transfers.inTxnId, txnIds))))
+  return rows.map(r => r.id!)
 }

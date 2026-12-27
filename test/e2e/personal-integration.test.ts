@@ -72,4 +72,17 @@ describe('personal flows across import, transfers, bills and jars', async () => 
     const bills = await $fetch<{ thisMonth: { bill: { id: string }, status: string }[] }>('/api/bills', { headers })
     expect(bills.thisMonth.find(b => b.bill.id === bill.id)?.status).not.toBe('paid')
   })
+
+  it('deleting an account also removes the cash counterpart generated on another account', async () => {
+    const checking = await call<Account>('/api/accounts', 'POST', { name: 'Da chiudere', kind: 'checking', openingCents: 50000 }, 201)
+    const cash = await call<Account>('/api/accounts', 'POST', { name: 'Portafoglio', kind: 'cash', openingCents: 0 }, 201)
+    const withdrawal = await call<Txn>('/api/transactions', 'POST', { accountId: checking.id, bookedOn: '2026-12-20', amountCents: -10000, description: 'Prelievo' }, 201)
+    await call('/api/transfers', 'POST', { txnId: withdrawal.id, accountId: cash.id }, 201)
+    expect((await accountsById()).get(cash.id)!.balanceCents).toBe(10000)
+
+    await call(`/api/accounts/${checking.id}`, 'DELETE', undefined, 204)
+
+    expect((await accountsById()).get(cash.id)!.balanceCents).toBe(0)
+    expect(await $fetch<Txn[]>('/api/transactions', { headers, query: { accountId: cash.id, month: '2026-12' } })).toEqual([])
+  })
 })
