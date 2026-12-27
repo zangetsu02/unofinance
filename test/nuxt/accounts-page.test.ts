@@ -113,8 +113,6 @@ describe('personal navigation', () => {
     w = await mountSuspended(App, { route: `/p/${P}/resources`, attachTo: document.body })
     await vi.waitFor(() => expect(sidebarLinks()).toContain(`/p/${P}/resources`))
     expect(sidebarLinks().filter(p => p?.startsWith('/personal/'))).toEqual([])
-    // The movements page comes with a later task: stand in for it so the navigation can land.
-    useRouter().addRoute({ path: '/personal/transactions', component: { render: () => null } })
     press('g')
     press('t')
     await vi.waitFor(() => expect(useRouter().currentRoute.value.path).toBe('/personal/transactions'))
