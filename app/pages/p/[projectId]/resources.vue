@@ -3,17 +3,10 @@ import { BoxIcon, ChevronRightIcon, GlobeIcon, HardDriveIcon, PencilIcon, PlusIc
 import { AlertDialog, AlertDialogBackdrop, AlertDialogClose, AlertDialogContent, AlertDialogDescription, AlertDialogTitle, createConfirm } from '@ui-sdk/vue/alert-dialog'
 import { addMonths, isActive, monthOf, renewals, resourceCostIn } from '#shared/project-math'
 import { formatDate, type AppLocale } from '#shared/format'
-import type { Project, Resource, ResourceKind } from '#shared/types'
+import type { Resource, ResourceKind } from '#shared/types'
 
-const route = useRoute()
 const { t, locale } = useI18n()
-const projectId = computed(() => route.params.projectId as string)
-const { data: project, error } = await useFetch<Project>(() => `/api/projects/${projectId.value}`)
-if (error.value || !project.value) {
-  const statusCode = error.value?.statusCode ?? 404
-  throw createError({ statusCode, ...(statusCode === 404 && { statusMessage: t('error.projectNotFound') }), fatal: true })
-}
-useLastContext().value = `/p/${projectId.value}`
+const { projectId, project } = await useProjectPage()
 useHead({ title: () => `${t('nav.resources')} · ${project.value?.name} · UnoFinance` })
 
 const base = computed(() => `/api/projects/${projectId.value}/resources`)

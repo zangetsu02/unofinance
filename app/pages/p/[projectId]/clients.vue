@@ -2,16 +2,10 @@
 import { PlusIcon } from '@lucide/vue'
 import { formatDate, type AppLocale } from '#shared/format'
 import { keyParts, shortcutKey } from '#shared/shortcuts'
-import type { Client, Project, ProjectSummary } from '#shared/types'
+import type { Client, ProjectSummary } from '#shared/types'
 
-const route = useRoute()
 const { t, locale } = useI18n()
-const id = computed(() => route.params.projectId as string)
-const { data: project, error } = await useFetch<Project>(() => `/api/projects/${id.value}`)
-if (error.value || !project.value) {
-  const statusCode = error.value?.statusCode ?? 404
-  throw createError({ statusCode, ...(statusCode === 404 && { statusMessage: t('error.projectNotFound') }), fatal: true })
-}
+const { projectId: id, project } = await useProjectPage()
 useHead({ title: () => `${t('nav.clients')} · ${project.value?.name} · UnoFinance` })
 
 // null = the server's current year, which the summary reports as `today`.

@@ -57,6 +57,12 @@ async function openPage() {
 }
 
 describe('clients page', () => {
+  it('remembers the project as the last context', async () => {
+    const w = await openPage()
+    expect(document.cookie).toContain(`uf-last-context=${encodeURIComponent('/p/p1')}`)
+    w.unmount()
+  })
+
   it('lists clients with their year total and the project total', async () => {
     const w = await openPage()
     expect(rows()[0]).toContain('Bar Centrale')
