@@ -161,3 +161,24 @@ export async function linkBills(userId: string, txnIds: string[], db: Exec = use
   }
   return n
 }
+
+type Transfer = import('../../shared/personal-types').Transfer
+
+/** Transfers newest first, each with both its transactions. */
+export async function loadTransfers(userId: string, where?: SQL, db: Exec = useDB()): Promise<Transfer[]> {
+  const rows = await db.select().from(transfers).where(and(eq(transfers.userId, userId), where)).orderBy(desc(transfers.createdAt), desc(transfers.id))
+  if (!rows.length) return []
+  const txns = new Map((await loadTxns(userId, inArray(transactions.id, rows.flatMap(r => [r.outTxnId, r.inTxnId])), db)).map(t => [t.id, t]))
+  return rows.map(r => ({
+    id: r.id, kind: r.kind as Transfer['kind'], status: r.status as Transfer['status'],
+    out: txns.get(r.outTxnId)!, in: txns.get(r.inTxnId)!, generated: r.generatedTxnId !== null
+  }))
+}
+
+/** 404 when missing, owned by someone else, or id is not a uuid. */
+export async function getOwnedTransfer(event: H3Event, id: string): Promise<Transfer & { generatedTxnId: string | null }> {
+  const user = await requireUser(event)
+  const row = isUuid(id) ? await useDB().query.transfers.findFirst({ where: and(eq(transfers.id, id), eq(transfers.userId, user.id)) }) : undefined
+  if (!row) throw notFound()
+  return { ...(await loadTransfers(user.id, eq(transfers.id, id)))[0]!, generatedTxnId: row.generatedTxnId }
+}

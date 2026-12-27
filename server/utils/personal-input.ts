@@ -33,3 +33,15 @@ export const txnQuery = z.object({
   uncategorized: z.literal('1').optional(),
   q: z.string().trim().max(100).optional()
 })
+
+const transferKind = z.enum(['transfer', 'card_payment'])
+
+// Either a manual pair of two existing rows, or one row plus the cash/card account that gets a generated counterpart.
+export const transferInput = z.union([
+  z.object({ outId: z.uuid(), inId: z.uuid(), kind: transferKind.optional() }).strict(),
+  z.object({ txnId: z.uuid(), accountId: z.uuid() }).strict()
+])
+
+export const transferPatchInput = z.object({ status: z.enum(['confirmed', 'rejected']), kind: transferKind.optional() })
+
+export const transferQuery = z.object({ status: z.enum(['pending', 'confirmed']).optional() })

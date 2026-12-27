@@ -10,6 +10,10 @@ export default defineEventHandler(async (event) => {
     await getOwnedCategory(event, categoryId)
     if (txn.transfer?.status === 'confirmed') throw createError({ statusCode: 400, statusMessage: 'Transaction is in a confirmed transfer' })
   }
+  // The pair was matched on amount and date: changing them would leave a transfer whose sides disagree.
+  if (txn.transfer && ((input.amountCents ?? txn.amountCents) !== txn.amountCents || (input.bookedOn ?? txn.bookedOn) !== txn.bookedOn)) {
+    throw createError({ statusCode: 409, statusMessage: 'Transaction is in a transfer' })
+  }
   const next = { ...txn, ...input }
   const set = {
     ...input,

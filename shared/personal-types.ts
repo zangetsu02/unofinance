@@ -37,3 +37,4 @@ export type Bill = {
 }
 export type BillProposal = Omit<Bill, 'id' | 'status' | 'categoryId' | 'endOn' | 'endCount'> & { txnIds: string[] }
 export type BillMonthStatus = 'paid' | 'due' | 'overdue'
+export type Transfer = { id: string, kind: TransferKind, status: 'pending' | 'confirmed' | 'rejected', out: Txn, in: Txn, generated: boolean }
