@@ -101,7 +101,8 @@ export function mapRows(text: string, options: ImportTemplateOptions): { rows: P
       const [inflow, outflow] = [cells[col.inflow]!, cells[col.outflow]!].map(s => (s.trim() === '' ? 0 : parseSignedAmount(s, options.numberFormat)))
       amount = inflow === null || outflow === null ? null : Math.abs(inflow!) - Math.abs(outflow!)
     }
-    if (amount === null) { errors.push({ line, reason: 'amount' }); continue }
+    // Same ±1 M€ bound as the API: beyond it the int4 column would overflow.
+    if (amount === null || Math.abs(amount) > 100_000_000) { errors.push({ line, reason: 'amount' }); continue }
     const amountCents = (options.sign === 'inverted' ? -amount : amount) || 0
     if (amountCents === 0) { errors.push({ line, reason: 'zero' }); continue }
     const description = cells[col.description]!.replace(/\s+/g, ' ').trim()

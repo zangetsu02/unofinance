@@ -79,7 +79,8 @@ describe('mapRows', () => {
       '32/01/2026;Bad date;;10,00',
       '02/01/2026;Nothing;;',
       '03/01/2026;Stipendio;1.500,00;',
-      '04/01/2026;Caffè;;1,20'
+      '04/01/2026;Caffè;;1,20',
+      '05/01/2026;Too big;1.000.000,01;'
     ].join('\n')
     const { rows, errors } = mapRows(text, base)
     expect(rows.map(r => [r.line, r.bookedOn, r.amountCents, r.description])).toEqual([
@@ -87,7 +88,7 @@ describe('mapRows', () => {
       [7, '2026-01-04', -120, 'Caffè']
     ])
     expect(rows[1]!.fingerprint).toBe('2026-01-04|-120|CAFFE')
-    expect(errors).toEqual([{ line: 4, reason: 'date' }, { line: 5, reason: 'zero' }])
+    expect(errors).toEqual([{ line: 4, reason: 'date' }, { line: 5, reason: 'zero' }, { line: 8, reason: 'amount' }])
   })
 
   it('inverts card exports and reports amount and column errors', () => {

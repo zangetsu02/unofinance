@@ -45,3 +45,42 @@ export const transferInput = z.union([
 export const transferPatchInput = z.object({ status: z.enum(['confirmed', 'rejected']), kind: transferKind.optional() })
 
 export const transferQuery = z.object({ status: z.enum(['pending', 'confirmed']).optional() })
+
+/** Decoded CSV text over this many characters → 413. */
+export const MAX_CSV_CHARS = 5 * 1024 * 1024
+
+const column = z.number().int().min(0).max(200)
+const baseColumns = { date: column, description: column, note: column.optional() }
+
+export const importOptionsInput = z.object({
+  delimiter: z.enum([',', ';']),
+  skipRows: z.number().int().min(0).max(50),
+  hasHeader: z.boolean(),
+  numberFormat: z.enum(['comma', 'dot']),
+  dateFormat: z.enum(['DD/MM/YYYY', 'DD-MM-YYYY', 'DD.MM.YYYY', 'YYYY-MM-DD', 'MM/DD/YYYY', 'DD/MM/YY']),
+  sign: z.enum(['signed', 'inverted']),
+  // Strict, so a mapping with both `amount` and `inflow`/`outflow` is rejected instead of silently picking one.
+  columns: z.union([
+    z.strictObject({ ...baseColumns, amount: column }),
+    z.strictObject({ ...baseColumns, inflow: column, outflow: column })
+  ])
+})
+
+export const importTemplateInput = z.object({ name: z.string().trim().min(1).max(60), options: importOptionsInput })
+
+export const importPreviewInput = z.object({ accountId: z.uuid(), options: importOptionsInput, text: z.string() })
+
+export const importInput = importPreviewInput.extend({
+  templateId: z.uuid().nullable().default(null),
+  fileName: z.string().trim().min(1).max(200),
+  lines: z.array(z.number().int().min(1)).min(1).max(100_000)
+})
+
+/** Like `readInput`, but a `text` over `MAX_CSV_CHARS` → 413 before any other check. */
+export async function readCsvInput<S extends z.ZodType>(event: Parameters<typeof readBody>[0], schema: S, message: string): Promise<z.output<S>> {
+  const body = await readBody(event)
+  if (typeof body?.text === 'string' && body.text.length > MAX_CSV_CHARS) throw createError({ statusCode: 413, statusMessage: 'CSV too large' })
+  const parsed = schema.safeParse(body)
+  if (!parsed.success) throw createError({ statusCode: 400, statusMessage: message })
+  return parsed.data
+}
