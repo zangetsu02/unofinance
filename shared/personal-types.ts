@@ -1,0 +1,30 @@
+export const ACCOUNT_KINDS = ['checking', 'card', 'cash', 'deposit'] as const
+export type AccountKind = typeof ACCOUNT_KINDS[number]
+export type Account = { id: string, name: string, kind: AccountKind, openingCents: number, balanceCents: number, allocatedCents: number, availableCents: number, overAllocated: boolean }
+
+export type TransferKind = 'transfer' | 'card_payment'
+export type Txn = {
+  id: string, accountId: string, bookedOn: string, amountCents: number, description: string, note: string,
+  categoryId: string | null, categorySource: 'manual' | 'rule' | null, origin: 'csv' | 'manual' | 'sync',
+  importId: string | null, billId: string | null,
+  transfer: { id: string, kind: TransferKind, status: 'pending' | 'confirmed' } | null, createdAt: string
+}
+export type Category = { id: string, parentId: string | null, name: string, kind: 'expense' | 'income' }
+export type Rule = { id: string, pattern: string, direction: 'out' | 'in', categoryId: string, createdAt: string }
+
+export type DateFormat = 'DD/MM/YYYY' | 'DD-MM-YYYY' | 'DD.MM.YYYY' | 'YYYY-MM-DD' | 'MM/DD/YYYY' | 'DD/MM/YY'
+/** Column indexes are 0-based. */
+export type ImportTemplateOptions = {
+  delimiter: ',' | ';', skipRows: number, hasHeader: boolean, numberFormat: 'comma' | 'dot', dateFormat: DateFormat,
+  sign: 'signed' | 'inverted',
+  columns: { date: number, description: number, note?: number } & ({ amount: number } | { inflow: number, outflow: number })
+}
+export type ImportTemplate = { id: string, name: string, options: ImportTemplateOptions }
+/** `line` is the 1-based line of the file where the row starts. */
+export type ParsedRow = { line: number, bookedOn: string, amountCents: number, description: string, note: string, fingerprint: string }
+export type RowError = { line: number, reason: 'date' | 'amount' | 'columns' | 'zero' }
+export type TransferProposal = { outId: string, inId: string, kind: TransferKind }
+
+export type CategorySpending = { categoryId: string | null, name: string, spendingCents: number, previousCents: number, avg3Cents: number, children: CategorySpending[] }
+export type MonthReport = { month: string, incomeCents: number, spendingCents: number, categories: CategorySpending[] }
+export type TrendPoint = { month: string, incomeCents: number, spendingCents: number }
