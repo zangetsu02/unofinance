@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatDate, formatMoney, parseMoney } from '../../shared/format'
+import { formatDate, formatMoney, formatMonth, parseMoney } from '../../shared/format'
 
 const plain = (s: string) => s.replace(new RegExp('[\\u00a0\\u202f]', 'g'), ' ')
 
@@ -41,6 +41,19 @@ describe('formatDate', () => {
     expect(formatDate('2026-03-05', 'en')).toBe('05/03/2026')
     expect(formatDate('2026-03-05', 'it', 'long')).toBe('5 marzo 2026')
     expect(formatDate('2026-03-05', 'en', 'long')).toBe('5 March 2026')
+  })
+})
+
+describe('formatMonth', () => {
+  it('formats long and short per locale, on the calendar month', () => {
+    expect(formatMonth('2026-12', 'it')).toBe('dicembre 2026')
+    expect(formatMonth('2026-12', 'en')).toBe('December 2026')
+    expect(formatMonth('2027-01', 'it', 'short')).toBe('gen')
+    expect(formatMonth('2027-01', 'en', 'short')).toBe('Jan')
+  })
+  it('throws on invalid input', () => {
+    expect(() => formatMonth('2026-13', 'it')).toThrow()
+    expect(() => formatMonth('2026-12-01', 'it')).toThrow()
   })
 })
 

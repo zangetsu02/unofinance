@@ -2,6 +2,7 @@ import { mountSuspended, registerEndpoint } from '@nuxt/test-utils/runtime'
 import { flushPromises } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import DashboardGrid from '~/components/dashboard/DashboardGrid.vue'
+import { personalDataKey, type PersonalSummary } from '~/composables/usePersonalData'
 
 type Layout = { id: string, visible: boolean }[]
 const initial: Layout = [{ id: 'account-balances', visible: true }, { id: 'savings-jars', visible: true }, { id: 'month-in-out', visible: true }]
@@ -17,8 +18,18 @@ registerEndpoint('/api/dashboards/personal', async (event: { method: string, web
   return null
 })
 
+// The personal widgets read the summary the dashboard page provides; empty data is enough here.
+const summary: PersonalSummary = {
+  today: '2026-12-15', accounts: [], jars: [], trend: [], month: { month: '2026-12', incomeCents: 0, spendingCents: 0, categories: [] },
+  bills: { overdue: [], thisMonth: [], next: [], subscriptionsMonthlyCents: 0, subscriptionsYearlyCents: 0 }
+}
+
 async function mountGrid() {
-  return mountSuspended(DashboardGrid, { props: { context: 'personal', kind: 'personal', editing: true }, attachTo: document.body })
+  return mountSuspended(DashboardGrid, {
+    props: { context: 'personal', kind: 'personal', editing: true },
+    global: { provide: { [personalDataKey as symbol]: ref(summary) } },
+    attachTo: document.body
+  })
 }
 
 beforeEach(() => Object.assign(state, { puts: [], outcomes: [], gates: [] }))
@@ -30,6 +41,19 @@ const release = async () => {
   state.gates.shift()!()
   await flushPromises()
 }
+
+describe('DashboardGrid widgets', () => {
+  it('renders the real personal widgets from the provided summary', async () => {
+    const w = await mountSuspended(DashboardGrid, {
+      props: { context: 'personal', kind: 'personal', editing: false },
+      global: { provide: { [personalDataKey as symbol]: ref(summary) } },
+      attachTo: document.body
+    })
+    expect(document.body.textContent).toContain('Nessun conto')
+    expect(document.body.textContent).not.toContain('Disponibile con il piano')
+    w.unmount()
+  })
+})
 
 describe('DashboardGrid saving', () => {
   it('reverts to the last confirmed layout and warns when the PUT fails', async () => {

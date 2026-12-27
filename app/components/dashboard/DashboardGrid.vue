@@ -1,14 +1,24 @@
 <script setup lang="ts">
 import { TriangleAlert } from '@lucide/vue'
 import type { Component } from 'vue'
-import { WIDGETS, type WidgetKind, type WidgetLayout } from '#shared/widgets'
+import type { WidgetKind, WidgetLayout } from '#shared/widgets'
 import ProjectKpis from './widgets/ProjectKpis.vue'
 import ClientsTable from './widgets/ClientsTable.vue'
 import Resources from './widgets/Resources.vue'
 import Renewals from './widgets/Renewals.vue'
+import AccountBalances from './widgets/AccountBalances.vue'
+import SavingsJars from './widgets/SavingsJars.vue'
+import MonthInOut from './widgets/MonthInOut.vue'
+import SpendingByCategory from './widgets/SpendingByCategory.vue'
+import UpcomingBills from './widgets/UpcomingBills.vue'
+import Trend6m from './widgets/Trend6m.vue'
 
-// Project widgets read the data the project page provides; personal widgets are still placeholders.
-const components: Record<string, Component> = { 'project-kpis': ProjectKpis, 'clients-table': ClientsTable, 'resources': Resources, 'renewals': Renewals }
+// Widgets read the data their dashboard page provides (projectDataKey, personalDataKey).
+const components: Record<string, Component> = {
+  'project-kpis': ProjectKpis, 'clients-table': ClientsTable, 'resources': Resources, 'renewals': Renewals,
+  'account-balances': AccountBalances, 'savings-jars': SavingsJars, 'month-in-out': MonthInOut,
+  'spending-by-category': SpendingByCategory, 'upcoming-bills': UpcomingBills, 'trend-6m': Trend6m
+}
 
 const { t } = useI18n()
 const props = defineProps<{ context: string, kind: WidgetKind, editing: boolean }>()
@@ -52,7 +62,6 @@ function save(next: WidgetLayout) {
   return flush()
 }
 
-const label = (id: string) => { const w = WIDGETS[props.kind].find(w => w.id === id); return w ? t(w.labelKey) : id }
 const visible = computed(() => layout.value.filter(w => w.visible))
 </script>
 
@@ -63,14 +72,8 @@ const visible = computed(() => layout.value.filter(w => w.visible))
     </p>
     <DashboardWidgetPicker v-if="editing" :kind="kind" :layout="layout" @change="save" />
     <div class="grid gap-3 md:grid-cols-2">
-      <template v-for="w in visible" :key="w.id">
-        <component :is="components[w.id]" v-if="components[w.id]" />
-        <DashboardWidgetsPlaceholder
-          v-else
-          :title="label(w.id)"
-          :plan="t(kind === 'personal' ? 'widgets.planPersonal' : 'widgets.planProject')"
-        />
-      </template>
+      <!-- normalizeLayout on the server keeps only catalog ids, and every catalog id is mapped above. -->
+      <component :is="components[w.id]" v-for="w in visible" :key="w.id" />
     </div>
   </div>
 </template>

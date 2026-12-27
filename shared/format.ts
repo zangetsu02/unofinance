@@ -17,6 +17,13 @@ export function formatDate(iso: string, locale: AppLocale, style: 'short' | 'lon
   return new Intl.DateTimeFormat(tags[locale], { dateStyle: style === 'long' ? 'long' : 'short', ...(dateOnly && { timeZone: 'UTC' }) }).format(d)
 }
 
+/** A `YYYY-MM` month: long "dicembre 2026" / "December 2026", short "dic" / "Dec". */
+export function formatMonth(month: string, locale: AppLocale, style: 'short' | 'long' = 'long') {
+  const d = new Date(`${month}-01T00:00:00Z`)
+  if (!/^\d{4}-\d{2}$/.test(month) || Number.isNaN(d.getTime())) throw new Error(`formatMonth got an invalid month: ${month}`)
+  return new Intl.DateTimeFormat(tags[locale], { month: style, ...(style === 'long' && { year: 'numeric' }), timeZone: 'UTC' }).format(d)
+}
+
 /**
  * Reads a typed euro amount as integer cents, or null when it isn't one.
  * Accepts `1234`, `1234,5`, `1.234,56`, `1,234.56`, `€ 12`, `12 €` and what `formatMoney` writes in either locale.
