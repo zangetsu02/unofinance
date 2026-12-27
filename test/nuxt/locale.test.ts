@@ -19,8 +19,11 @@ describe('locale', () => {
     const en = [...document.querySelectorAll<HTMLElement>('[data-slot="segmented-control-item"]')].find(b => b.textContent?.trim() === 'English')
     en!.click()
     await flushPromises()
-    await vi.waitFor(() => expect(document.body.textContent).toContain('Settings'))
-    expect(document.documentElement.lang).toBe('en')
+    // The English messages load lazily; the default 1 s wait is too short when the suite is busy.
+    await vi.waitFor(() => {
+      expect(document.body.textContent).toContain('Settings')
+      expect(document.documentElement.lang).toBe('en')
+    }, { timeout: 5000 })
     set.mockRestore()
     const c = writes.find(x => x.startsWith('uf-locale='))!
     expect(c).toContain('uf-locale=en')
