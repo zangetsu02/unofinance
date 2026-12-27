@@ -12,7 +12,10 @@ export type Txn = {
 export type Category = { id: string, parentId: string | null, name: string, kind: 'expense' | 'income' }
 export type Rule = { id: string, pattern: string, direction: 'out' | 'in', categoryId: string, createdAt: string }
 
-export type DateFormat = 'DD/MM/YYYY' | 'DD-MM-YYYY' | 'DD.MM.YYYY' | 'YYYY-MM-DD' | 'MM/DD/YYYY' | 'DD/MM/YY'
+export const DATE_FORMATS = ['DD/MM/YYYY', 'DD-MM-YYYY', 'DD.MM.YYYY', 'YYYY-MM-DD', 'MM/DD/YYYY', 'DD/MM/YY'] as const
+export type DateFormat = typeof DATE_FORMATS[number]
+/** Server refusals of a jar move; the dialog maps them to translated messages. */
+export const JAR_REFUSALS = { exceedsAvailable: 'Jar exceeds available balance', balanceTooLow: 'Jar balance too low' } as const
 /** Column indexes are 0-based. */
 export type ImportTemplateOptions = {
   delimiter: ',' | ';', skipRows: number, hasHeader: boolean, numberFormat: 'comma' | 'dot', dateFormat: DateFormat,

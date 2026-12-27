@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { ACCOUNT_KINDS, BILL_KINDS } from '../../shared/personal-types'
+import { ACCOUNT_KINDS, BILL_KINDS, DATE_FORMATS } from '../../shared/personal-types'
 import { isoDate } from './project-input'
 import { MONTH_PATTERN } from '../../shared/project-math'
 
@@ -58,7 +58,7 @@ export const importOptionsInput = z.object({
   skipRows: z.number().int().min(0).max(50),
   hasHeader: z.boolean(),
   numberFormat: z.enum(['comma', 'dot']),
-  dateFormat: z.enum(['DD/MM/YYYY', 'DD-MM-YYYY', 'DD.MM.YYYY', 'YYYY-MM-DD', 'MM/DD/YYYY', 'DD/MM/YY']),
+  dateFormat: z.enum(DATE_FORMATS),
   sign: z.enum(['signed', 'inverted']),
   // Strict, so a mapping with both `amount` and `inflow`/`outflow` is rejected instead of silently picking one.
   columns: z.union([

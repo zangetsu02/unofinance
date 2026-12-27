@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /** Sets money aside in `jar` (`direction` deposit) or takes it back (withdraw), dated `today` by default. Emits `saved`. */
 import { CircleAlertIcon } from '@lucide/vue'
-import type { Jar } from '#shared/personal-types'
+import { JAR_REFUSALS, type Jar } from '#shared/personal-types'
 
 const props = defineProps<{ jar: Jar | null, direction: 'deposit' | 'withdraw', today: string }>()
 const open = defineModel<boolean>('open', { required: true })
@@ -9,7 +9,7 @@ const emit = defineEmits<{ saved: [] }>()
 const { t } = useI18n()
 
 // The server's two refusals, shown in the user's language; anything else is a generic message.
-const refusals: Record<string, string> = { 'Jar exceeds available balance': 'jars.exceedsAvailable', 'Jar balance too low': 'jars.balanceTooLow' }
+const refusals: Record<string, string> = { [JAR_REFUSALS.exceedsAvailable]: 'jars.exceedsAvailable', [JAR_REFUSALS.balanceTooLow]: 'jars.balanceTooLow' }
 
 const form = ref({ amountCents: null as number | null, movedOn: '', note: '' })
 const submitted = ref(false)

@@ -2,7 +2,7 @@ import type { H3Event } from 'h3'
 import { and, asc, desc, eq, inArray, isNotNull, isNull, or, sql, type SQL, type SQLWrapper } from 'drizzle-orm'
 import { v7 as uuidv7, validate as isUuid } from 'uuid'
 import { accounts, bills, categories, jarMoves, jars, rules, transactions, transfers } from '../database/schema'
-import type { Account, AccountKind, Bill, Category, Jar, Rule, Txn } from '../../shared/personal-types'
+import { JAR_REFUSALS, type Account, type AccountKind, type Bill, type Category, type Jar, type Rule, type Txn } from '../../shared/personal-types'
 import { isReported, matchRule, proposeTransfers } from '../../shared/ledger'
 import { billsView, matchBill } from '../../shared/bills'
 import { requireUser } from './auth'
@@ -208,10 +208,10 @@ export async function getOwnedJar(event: H3Event, id: string): Promise<Jar> {
  */
 export async function checkJarMove(userId: string, jar: Jar, deltaCents: number, db: Exec): Promise<void> {
   const [current] = await loadJars(userId, eq(jars.id, jar.id), db)
-  if (current!.balanceCents + deltaCents < 0) throw createError({ statusCode: 400, statusMessage: 'Jar balance too low' })
+  if (current!.balanceCents + deltaCents < 0) throw createError({ statusCode: 400, statusMessage: JAR_REFUSALS.balanceTooLow })
   const account = (await loadAccounts(userId, db)).find(a => a.id === jar.accountId)!
   if (deltaCents > 0 && account.allocatedCents + deltaCents > account.balanceCents) {
-    throw createError({ statusCode: 400, statusMessage: 'Jar exceeds available balance' })
+    throw createError({ statusCode: 400, statusMessage: JAR_REFUSALS.exceedsAvailable })
   }
 }
 

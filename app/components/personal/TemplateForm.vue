@@ -8,11 +8,10 @@
 import { MinusIcon, PlusIcon } from '@lucide/vue'
 import { Switch, SwitchThumb } from '@ui-sdk/vue/switch'
 import { parseCsv } from '#shared/csv'
-import type { DateFormat, ImportTemplateOptions } from '#shared/personal-types'
+import { DATE_FORMATS, type DateFormat, type ImportTemplateOptions } from '#shared/personal-types'
 
 const SAMPLE_ROWS = 10
 const MAX_SKIP_ROWS = 50 // as `importOptionsInput` on the server
-const DATE_FORMATS: DateFormat[] = ['DD/MM/YYYY', 'DD-MM-YYYY', 'DD.MM.YYYY', 'YYYY-MM-DD', 'MM/DD/YYYY', 'DD/MM/YY']
 const NO_NOTE = 'none'
 
 const props = defineProps<{ text: string }>()
