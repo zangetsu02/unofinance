@@ -90,11 +90,21 @@ beforeEach(() => (sent.length = 0))
 afterEach(() => (document.body.innerHTML = ''))
 
 describe('movements page', () => {
+  it('sums income and spending without confirmed transfers, and categorizes a row from its badge', async () => {
+    const w = await mount()
+    expect([...document.querySelectorAll('main dl dd')].map(d => plain(d.textContent))).toEqual(['4', '2.500,00 €', '-67,50 €'])
+    document.querySelector<HTMLButtonElement>('[aria-label="Cambia categoria di ESSELUNGA ANCONA 1234"]')!.click()
+    await vi.waitFor(() => expect(option('Spesa')).toBeTruthy())
+    option('Spesa').click()
+    await vi.waitFor(() => expect(sent[0]).toEqual({ method: 'PATCH', path: `/api/transactions/${ESS}`, body: { categoryId: SPESA } }))
+    w.unmount()
+  })
+
   it('groups rows by day with a long date heading and the day total', async () => {
     const w = await mount()
-    // Each heading holds the date, then the day total.
+    // Each heading holds the date and the row count, then the day total.
     const headings = [...document.querySelectorAll('main tbody th')].map(h => [...h.firstElementChild!.children].map(c => plain(c.textContent)))
-    expect(headings).toEqual([['20 dicembre 2026', '-67,50 €'], ['18 dicembre 2026', '2.500,00 €'], ['15 dicembre 2026', '-50,00 €']])
+    expect(headings).toEqual([['20 dicembre 2026 · 2 movimenti', '-67,50 €'], ['18 dicembre 2026 · 1 movimento', '2.500,00 €'], ['15 dicembre 2026 · 1 movimento', '-50,00 €']])
     expect(plain(row('ESSELUNGA').textContent)).toContain('Da categorizzare')
     expect(plain(row('Bar Duomo').textContent)).toContain('Spesa')
     w.unmount()

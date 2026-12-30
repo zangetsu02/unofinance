@@ -666,7 +666,12 @@
     "noCandidates": "Nessun movimento con importo opposto entro 30 giorni.",
     "createOn": "Crea il movimento su {account}",
     "pairFailed": "Impossibile abbinare i movimenti, riprova",
-    "loadFailed": "Impossibile caricare i movimenti, riprova"
+    "loadFailed": "Impossibile caricare i movimenti, riprova",
+    "count": "Movimenti",
+    "countShort": "{n} movimento | {n} movimenti",
+    "allReviewed": "Tutto rivisto",
+    "allReviewedHint": "Ogni movimento del mese ha la sua categoria.",
+    "changeCategory": "Cambia categoria di {description}"
   },
   "reports": {
     "previousMonth": "Mese precedente",

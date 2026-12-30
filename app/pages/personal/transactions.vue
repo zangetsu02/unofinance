@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { CheckIcon, ChevronLeftIcon, ChevronRightIcon, CircleAlertIcon, PencilIcon, PlusIcon } from '@lucide/vue'
+import { CheckIcon, ChevronLeftIcon, ChevronRightIcon, CircleAlertIcon, CircleCheckIcon, PencilIcon, PlusIcon, TagIcon, XIcon } from '@lucide/vue'
 import { MONTH_PATTERN, addMonths, monthOf } from '#shared/project-math'
 import { formatDate, formatMonth, type AppLocale } from '#shared/format'
 import { categoryLabels, merchantKey } from '#shared/ledger'
@@ -9,8 +9,8 @@ import type { RuleDraft } from '~/components/personal/RuleSuggestion.vue'
 
 useLastContext().value = '/personal'
 const { t, locale } = useI18n()
-useHead({ title: () => `${t('personalNav.transactions')} · ${t('common.personalFinance')} · UnoFinance` })
 const route = useRoute()
+useHead({ title: () => `${t(route.query.uncategorized ? 'nav.needsReview' : 'personalNav.transactions')} · ${t('common.personalFinance')} · UnoFinance` })
 const today = useToday()
 
 // Filters live in the query string, with the list endpoint's own names, so a link (from an account) lands filtered.
@@ -30,6 +30,8 @@ const { data: categories } = await useFetch<Category[]>('/api/categories', { key
 
 const accountName = computed(() => new Map(accounts.value.map(a => [a.id, a.name])))
 const categoryLabel = computed(() => categoryLabels(categories.value))
+const categoryById = computed(() => new Map(categories.value.map(c => [c.id, c])))
+const reviewing = computed(() => !!query.value.uncategorized)
 
 const ALL = 'all'
 const UNCATEGORIZED = 'none'
@@ -52,6 +54,12 @@ const days = computed(() => {
 })
 const date = (iso: string) => formatDate(iso, locale.value as AppLocale, 'long')
 const isConfirmedTransfer = (x: Txn) => x.transfer?.status === 'confirmed'
+// The strip sums what the list shows; confirmed transfers move money between accounts and are neither.
+const totals = computed(() => txns.value.filter(x => !isConfirmedTransfer(x)).reduce(
+  (s, x) => (x.amountCents > 0 ? { ...s, income: s.income + x.amountCents } : { ...s, spending: s.spending + x.amountCents }),
+  { income: 0, spending: 0 }
+))
+const selectedTotal = computed(() => txns.value.filter(x => selected.value.has(x.id)).reduce((s, x) => s + x.amountCents, 0))
 
 // Dialogs
 const editing = ref<Txn | null>(null)
@@ -96,7 +104,13 @@ async function pick(categoryId: string) {
   if (!rest.length && pattern.length >= 2) {
     suggestion.value = { pattern, direction: first!.amountCents < 0 ? 'out' : 'in', categoryId, categoryName: categoryLabel.value.get(categoryId) ?? '' }
   }
-  await refresh()
+  await Promise.all([refresh(), refreshNuxtData('needs-review')])
+}
+// The badge is the row's category control: it targets that row, like `l` on the highlighted one.
+function categorizeRow(index: number) {
+  highlighted.value = index
+  selected.value = new Set()
+  categorize()
 }
 
 const pairing = ref<Txn | null>(null)
@@ -125,33 +139,60 @@ const hints = [
 ]
 
 const ring = 'outline-none focus-visible:ring-2 focus-visible:ring-acc'
-const btn = `${ring} inline-flex items-center gap-1 rounded-md border border-line-strong bg-panel px-2 py-1 hover:bg-hover`
+const btn = `${ring} inline-flex items-center gap-1.5 rounded-lg border border-line-strong bg-panel px-2.5 py-1.5 font-medium hover:bg-hover`
 const iconBtn = `${ring} grid size-7 place-items-center rounded-md text-muted hover:bg-hover hover:text-text`
-const control = `${ring} rounded-md border border-line-strong bg-panel px-2 py-1`
+const control = `${ring} inline-flex items-center gap-1.5 rounded-full border border-line-strong bg-panel px-3 py-1.5 hover:bg-hover`
 const popup = 'min-w-(--anchor-width) max-h-72 overflow-y-auto rounded-md border border-line-strong bg-panel p-1 text-sm text-text shadow-lg'
 const item = 'cursor-default rounded px-2 py-1 data-highlighted:bg-hover data-selected:font-semibold'
-const th = 'px-3.5 py-1.5 font-medium'
+const th = 'px-4 py-2 font-medium'
 const kbd = 'rounded border border-line-strong px-1 text-[11px] leading-none'
-const badge = 'inline-flex items-center rounded border px-1.5 text-[11px] whitespace-nowrap'
+const badge = 'inline-flex items-center rounded-full border px-2 py-0.5 text-meta font-medium whitespace-nowrap'
 </script>
 
 <template>
   <div>
-    <AppHeader :page="t('personalNav.transactions')">
-      <Button :class="[ring, 'ml-auto flex items-center gap-2 rounded-md bg-acc px-2.5 py-1 font-semibold text-on-acc focus-visible:ring-offset-2 focus-visible:ring-offset-bg']" @click="openTxn(null)">
-        <PlusIcon aria-hidden="true" class="size-3.5" />{{ t('transactions.new') }}
+    <AppHeader :page="t(reviewing ? 'nav.needsReview' : 'personalNav.transactions')">
+      <Button :class="[ring, 'ml-auto flex items-center gap-2 rounded-lg bg-acc px-3 py-1.5 font-semibold text-on-acc focus-visible:ring-offset-2 focus-visible:ring-offset-bg']" @click="openTxn(null)">
+        <PlusIcon aria-hidden="true" class="size-4" />{{ t('transactions.new') }}
         <kbd class="rounded border border-current/35 px-1 text-[11px] leading-none opacity-80">{{ createKey }}</kbd>
       </Button>
     </AppHeader>
 
-    <div class="flex flex-col gap-3 p-5">
+    <div class="flex flex-col gap-4 p-5">
+      <dl class="card grid grid-cols-3 divide-x divide-line">
+        <div class="min-w-0 px-3 py-3 sm:px-5 sm:py-4">
+          <dt class="text-muted">
+            {{ t('transactions.count') }}
+          </dt>
+          <dd class="mt-1 text-base font-semibold sm:text-card-lead">
+            {{ txns.length }}
+          </dd>
+        </div>
+        <div class="min-w-0 px-3 py-3 sm:px-5 sm:py-4">
+          <dt class="text-muted">
+            {{ t('transactions.kinds.income') }}
+          </dt>
+          <dd class="mt-1 text-base font-semibold sm:text-card-lead">
+            <MoneyAmount :cents="totals.income" tone="auto" />
+          </dd>
+        </div>
+        <div class="min-w-0 px-3 py-3 sm:px-5 sm:py-4">
+          <dt class="text-muted">
+            {{ t('transactions.kinds.expense') }}
+          </dt>
+          <dd class="mt-1 text-base font-semibold sm:text-card-lead">
+            <MoneyAmount :cents="totals.spending" tone="auto" />
+          </dd>
+        </div>
+      </dl>
+
       <div class="flex flex-wrap items-center gap-2">
-        <div class="flex items-center gap-1">
-          <Button :class="iconBtn" :aria-label="t('transactions.previousMonth')" @click="shiftMonth(-1)">
+        <div class="flex items-center gap-1 rounded-full border border-line-strong bg-panel p-0.5">
+          <Button :class="[iconBtn, 'rounded-full']" :aria-label="t('transactions.previousMonth')" @click="shiftMonth(-1)">
             <ChevronLeftIcon aria-hidden="true" class="size-4" />
           </Button>
           <span class="w-32 text-center font-medium capitalize">{{ monthLabel }}</span>
-          <Button :class="iconBtn" :aria-label="t('transactions.nextMonth')" @click="shiftMonth(1)">
+          <Button :class="[iconBtn, 'rounded-full']" :aria-label="t('transactions.nextMonth')" @click="shiftMonth(1)">
             <ChevronRightIcon aria-hidden="true" class="size-4" />
           </Button>
         </div>
@@ -180,20 +221,11 @@ const badge = 'inline-flex items-center rounded border px-1.5 text-[11px] whites
           :default-value="query.q ?? ''"
           :aria-label="t('transactions.search')"
           :placeholder="t('transactions.searchPlaceholder')"
-          :class="[control, 'ml-auto w-56 bg-bg']"
+          :class="[ring, 'w-full rounded-lg border border-line-strong bg-panel px-3 py-1.5 sm:ml-auto sm:w-64']"
           @change="(e: Event) => setFilter({ q: (e.target as HTMLInputElement).value.trim() || undefined })"
         />
       </div>
 
-      <div v-if="selected.size" class="flex items-center gap-3 rounded-lg border border-line bg-panel px-3.5 py-2">
-        <span class="font-medium">{{ t('transactions.selected', selected.size) }}</span>
-        <Button :class="btn" @click="categorize">
-          {{ t('transactions.category') }}<kbd :class="kbd">{{ CATEGORY_KEY }}</kbd>
-        </Button>
-        <Button :class="btn" @click="selected = new Set()">
-          {{ t('transactions.clearSelection') }}
-        </Button>
-      </div>
       <p v-if="error" role="alert" class="flex items-center gap-1.5 text-warn">
         <CircleAlertIcon aria-hidden="true" class="size-3.5 shrink-0" />{{ t('transactions.loadFailed') }}
       </p>
@@ -201,37 +233,40 @@ const badge = 'inline-flex items-center rounded border px-1.5 text-[11px] whites
         <CircleAlertIcon aria-hidden="true" class="size-3.5 shrink-0" />{{ t('transactions.categorizeFailed') }}
       </p>
 
-      <p v-if="!txns.length" class="rounded-lg border border-line bg-panel p-5 text-muted">
-        {{ t('transactions.empty') }}
-      </p>
-      <table v-else class="w-full border-collapse overflow-hidden rounded-lg border border-line bg-panel">
-        <thead>
-          <tr class="text-left text-[11.5px] text-faint">
-            <th :class="[th, 'w-0']">
+      <div v-if="!txns.length" class="card flex flex-col items-center gap-2 px-5 py-12 text-center">
+        <CircleCheckIcon v-if="reviewing" aria-hidden="true" class="size-8 text-pos" />
+        <p class="text-section">
+          {{ t(reviewing ? 'transactions.allReviewed' : 'transactions.empty') }}
+        </p>
+        <p v-if="reviewing" class="text-muted">
+          {{ t('transactions.allReviewedHint') }}
+        </p>
+      </div>
+      <table v-else class="card w-full border-separate border-spacing-0 overflow-hidden">
+        <thead class="sr-only sm:not-sr-only">
+          <tr class="text-left text-meta text-faint">
+            <th :class="[th, 'hidden w-0 sm:table-cell']">
               <span class="sr-only">{{ t('transactions.hints.select') }}</span>
             </th>
-            <th :class="[th, 'w-2/5']">
+            <th :class="th">
               {{ t('transactions.description') }}
             </th>
-            <th :class="th">
+            <th :class="[th, 'hidden w-56 md:table-cell']">
               {{ t('transactions.category') }}
-            </th>
-            <th :class="th">
-              {{ t('transactions.account') }}
             </th>
             <th :class="[th, 'text-right']">
               {{ t('transactions.amount') }}
             </th>
-            <th :class="[th, 'w-0']">
+            <th :class="[th, 'hidden w-0 sm:table-cell']">
               <span class="sr-only">{{ t('transactions.edit') }}</span>
             </th>
           </tr>
         </thead>
         <tbody v-for="day in days" :key="day.date">
-          <tr class="border-t border-line bg-bg text-[11.5px] text-faint">
-            <th colspan="6" scope="rowgroup" class="px-3.5 py-1.5 text-left font-semibold">
+          <tr class="bg-raise text-meta text-muted">
+            <th colspan="5" scope="rowgroup" class="border-t border-line px-4 py-1.5 text-left font-medium">
               <span class="flex items-baseline justify-between gap-3">
-                <span>{{ date(day.date) }}</span>
+                <span class="first-letter:uppercase">{{ date(day.date) }} · {{ t('transactions.countShort', day.rows.length) }}</span>
                 <MoneyAmount :cents="day.totalCents" />
               </span>
             </th>
@@ -241,14 +276,14 @@ const badge = 'inline-flex items-center rounded border px-1.5 text-[11px] whites
             :key="x.id"
             :data-highlighted="index === highlighted ? '' : undefined"
             :data-selected="selected.has(x.id) ? '' : undefined"
-            class="cursor-default border-t border-line hover:bg-hover data-highlighted:bg-acc-soft data-highlighted:shadow-[inset_2px_0_0_var(--acc)] data-selected:bg-acc-soft"
+            class="group cursor-default hover:bg-hover data-highlighted:bg-hover data-selected:bg-acc-soft"
             @mouseenter="highlighted = index"
           >
-            <td class="py-1 pl-3.5">
+            <td class="hidden w-0 border-t border-line py-2 pl-4 sm:table-cell">
               <Checkbox
                 :checked="selected.has(x.id)"
                 :aria-label="t('transactions.select', { description: x.description })"
-                :class="[ring, 'grid size-4 place-items-center rounded border border-line-strong bg-bg data-checked:border-acc data-checked:bg-acc data-checked:text-on-acc']"
+                :class="[ring, 'grid size-4 place-items-center rounded border border-line-strong bg-panel data-checked:border-acc data-checked:bg-acc data-checked:text-on-acc']"
                 @checked-change="toggle(x.id)"
               >
                 <CheckboxIndicator>
@@ -256,29 +291,34 @@ const badge = 'inline-flex items-center rounded border px-1.5 text-[11px] whites
                 </CheckboxIndicator>
               </Checkbox>
             </td>
-            <td class="max-w-0 truncate px-3.5 py-2" :title="x.note || x.description">
-              {{ x.description }}
+            <td class="w-full max-w-0 border-t border-line px-4 py-2" :title="x.note || x.description">
+              <span class="flex items-center gap-3">
+                <PersonalMerchantAvatar :text="x.description" :hue="x.categoryId ? categoryById.get(x.categoryId)?.color : null" />
+                <span class="min-w-0">
+                  <span class="block truncate font-medium">{{ x.description }}</span>
+                  <span class="block truncate text-meta text-muted">{{ accountName.get(x.accountId) }}<template v-if="x.note"> · {{ x.note }}</template></span>
+                  <PersonalCategoryBadge v-if="!isConfirmedTransfer(x)" class="mt-1 md:hidden" :category="x.categoryId ? categoryById.get(x.categoryId) ?? null : null" />
+                </span>
+              </span>
             </td>
-            <td class="px-3.5 py-2">
+            <td class="hidden border-t border-line px-4 py-2 md:table-cell">
               <span class="inline-flex flex-wrap items-center gap-1.5">
                 <span v-if="isConfirmedTransfer(x)" :class="[badge, 'border-line-strong text-muted']">{{ t(`transactions.transferKinds.${x.transfer!.kind}`) }}</span>
                 <template v-else>
-                  <span v-if="x.categoryId">{{ categoryLabel.get(x.categoryId) }}</span>
-                  <span v-else class="text-muted">{{ t('transactions.uncategorized') }}</span>
+                  <button type="button" :class="[ring, 'rounded-full']" :aria-label="t('transactions.changeCategory', { description: x.description })" @click="categorizeRow(index)">
+                    <PersonalCategoryBadge :category="x.categoryId ? categoryById.get(x.categoryId) ?? null : null" :label="x.categoryId ? categoryLabel.get(x.categoryId) : undefined" />
+                  </button>
                   <span v-if="x.transfer" :class="[badge, 'border-warn/40 bg-warn/10 text-warn']">
                     {{ t('transactions.pending', { kind: t(`transactions.transferKinds.${x.transfer.kind}`) }) }}
                   </span>
                 </template>
               </span>
             </td>
-            <td class="px-3.5 py-2 whitespace-nowrap text-muted">
-              {{ accountName.get(x.accountId) }}
-            </td>
-            <td class="px-3.5 py-2 text-right">
+            <td class="border-t border-line px-4 py-2 text-right font-medium whitespace-nowrap">
               <MoneyAmount :cents="x.amountCents" :tone="isConfirmedTransfer(x) ? 'none' : 'auto'" />
             </td>
-            <td class="px-2 py-1">
-              <Button :class="iconBtn" :aria-label="t('transactions.edit')" :title="t('transactions.edit')" @click="openTxn(x)">
+            <td class="hidden w-0 border-t border-line py-2 pr-3 sm:table-cell">
+              <Button :class="[iconBtn, 'opacity-0 group-hover:opacity-100 group-data-highlighted:opacity-100 focus-visible:opacity-100']" :aria-label="t('transactions.edit')" :title="t('transactions.edit')" @click="openTxn(x)">
                 <PencilIcon aria-hidden="true" class="size-3.5" />
               </Button>
             </td>
@@ -286,11 +326,27 @@ const badge = 'inline-flex items-center rounded border px-1.5 text-[11px] whites
         </tbody>
       </table>
 
-      <p class="flex flex-wrap gap-3.5 text-faint">
+      <p class="hidden flex-wrap gap-3.5 text-meta text-faint md:flex">
         <span v-for="h in hints" :key="h.label" class="inline-flex items-center gap-1">
           <kbd v-for="k in h.keys" :key="k" :class="kbd">{{ k }}</kbd>{{ t(h.label) }}
         </span>
       </p>
+    </div>
+
+    <div
+      v-if="selected.size"
+      role="region"
+      :aria-label="t('transactions.selected', selected.size)"
+      class="fixed inset-x-3 bottom-4 z-20 mx-auto flex max-w-xl items-center gap-3 rounded-xl border border-line-strong bg-panel px-4 py-2.5 shadow-lg md:left-[248px]"
+    >
+      <span class="font-medium">{{ t('transactions.selected', selected.size) }}</span>
+      <MoneyAmount :cents="selectedTotal" class="text-muted" />
+      <Button :class="[btn, 'ml-auto']" @click="categorize">
+        <TagIcon aria-hidden="true" class="size-4" />{{ t('transactions.category') }}<kbd :class="kbd">{{ CATEGORY_KEY }}</kbd>
+      </Button>
+      <Button :class="iconBtn" :aria-label="t('transactions.clearSelection')" :title="t('transactions.clearSelection')" @click="selected = new Set()">
+        <XIcon aria-hidden="true" class="size-4" />
+      </Button>
     </div>
 
     <PersonalTxnDialog v-model:open="txnOpen" :txn="editing" :accounts="accounts" :account-id="query.accountId ?? accounts[0]?.id ?? ''" :today="today" @saved="refresh()" />

@@ -666,7 +666,12 @@
     "noCandidates": "No movement with the opposite amount within 30 days.",
     "createOn": "Create the movement on {account}",
     "pairFailed": "Could not pair the movements, try again",
-    "loadFailed": "Could not load the movements, try again"
+    "loadFailed": "Could not load the movements, try again",
+    "count": "Movements",
+    "countShort": "{n} movement | {n} movements",
+    "allReviewed": "All reviewed",
+    "allReviewedHint": "Every movement this month has its category.",
+    "changeCategory": "Change the category of {description}"
   },
   "reports": {
     "previousMonth": "Previous month",
