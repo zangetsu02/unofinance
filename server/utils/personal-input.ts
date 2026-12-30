@@ -2,6 +2,8 @@ import { z } from 'zod'
 import { ACCOUNT_KINDS, BILL_KINDS, DATE_FORMATS } from '../../shared/personal-types'
 import { isoDate } from './project-input'
 import { MONTH_PATTERN } from '../../shared/project-math'
+import { CATEGORY_HUES } from '../../shared/theme'
+import { CATEGORY_ICONS } from '../../shared/category-style'
 
 const name = z.string().trim().min(1).max(60)
 const signedCents = z.number().int().min(-100_000_000).max(100_000_000)
@@ -21,7 +23,13 @@ export const txnInput = z.object({
 // The account is fixed after creation; categoryId sets categorySource 'manual' (null clears it).
 export const txnPatchInput = txnInput.omit({ accountId: true }).extend({ note, categoryId: z.uuid().nullable() }).partial()
 
-export const categoryInput = z.object({ name, parentId: z.uuid().nullable().default(null), kind: z.enum(['expense', 'income']) })
+export const categoryInput = z.object({
+  name, parentId: z.uuid().nullable().default(null), kind: z.enum(['expense', 'income']),
+  color: z.enum(CATEGORY_HUES).default('slate'), icon: z.enum(CATEGORY_ICONS).default('tag')
+})
+
+// Omitted colour or icon keep their stored value instead of falling back to the defaults.
+export const categoryPatchInput = categoryInput.extend({ color: z.enum(CATEGORY_HUES).optional(), icon: z.enum(CATEGORY_ICONS).optional() })
 
 export const ruleInput = z.object({ pattern: z.string().trim().min(2).max(100), direction: z.enum(['out', 'in']), categoryId: z.uuid() })
 

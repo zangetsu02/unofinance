@@ -21,10 +21,10 @@ const accounts: Account[] = [
   { id: CASH, name: 'Contanti', kind: 'cash', openingCents: 0, balanceCents: 5000, allocatedCents: 0, availableCents: 5000, overAllocated: false }
 ]
 const categories: Category[] = [
-  { id: SPESA, parentId: null, name: 'Spesa', kind: 'expense' },
-  { id: CASA, parentId: null, name: 'Casa', kind: 'expense' },
-  { id: BOLLETTE, parentId: CASA, name: 'Bollette', kind: 'expense' },
-  { id: STIPENDIO, parentId: null, name: 'Stipendio', kind: 'income' }
+  { id: SPESA, parentId: null, name: 'Spesa', kind: 'expense', color: 'slate', icon: 'tag' },
+  { id: CASA, parentId: null, name: 'Casa', kind: 'expense', color: 'slate', icon: 'tag' },
+  { id: BOLLETTE, parentId: CASA, name: 'Bollette', kind: 'expense', color: 'slate', icon: 'tag' },
+  { id: STIPENDIO, parentId: null, name: 'Stipendio', kind: 'income', color: 'slate', icon: 'tag' }
 ]
 const txn = (id: string, bookedOn: string, amountCents: number, description: string, extra: Partial<Txn> = {}): Txn => ({
   id, accountId: CHK, bookedOn, amountCents, description, note: '', categoryId: null, categorySource: null, origin: 'csv',

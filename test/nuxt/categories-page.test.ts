@@ -11,9 +11,9 @@ const STIPENDIO = '0190d000-0000-7000-8000-000000000003'
 const RULE = '0190d000-0000-7000-8000-000000000004'
 
 const categories: Category[] = [
-  { id: CASA, parentId: null, name: 'Casa', kind: 'expense' },
-  { id: BOLLETTE, parentId: CASA, name: 'Bollette', kind: 'expense' },
-  { id: STIPENDIO, parentId: null, name: 'Stipendio', kind: 'income' }
+  { id: CASA, parentId: null, name: 'Casa', kind: 'expense', color: 'slate', icon: 'tag' },
+  { id: BOLLETTE, parentId: CASA, name: 'Bollette', kind: 'expense', color: 'slate', icon: 'tag' },
+  { id: STIPENDIO, parentId: null, name: 'Stipendio', kind: 'income', color: 'slate', icon: 'tag' }
 ]
 const rules: Rule[] = [{ id: RULE, pattern: 'ENEL', direction: 'out', categoryId: BOLLETTE, createdAt: '2026-12-01T10:00:00Z' }]
 

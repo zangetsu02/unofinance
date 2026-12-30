@@ -58,6 +58,7 @@ const inflowCents = computed(() => selectedRows.value.reduce((s, r) => s + Math.
 const outflowCents = computed(() => selectedRows.value.reduce((s, r) => s + Math.min(r.amountCents, 0), 0))
 const labels = computed(() => categoryLabels(categories.value))
 const categoryName = (id: string | null) => (id ? labels.value.get(id) : undefined)
+const byId = computed(() => new Map(categories.value.map(c => [c.id, c])))
 
 async function run(fn: () => Promise<void>, failKey = 'import.failed') {
   if (pending.value) return
@@ -264,8 +265,8 @@ const box = `${ring} grid size-4 place-items-center rounded border border-line-s
                     <CircleAlertIcon aria-hidden="true" class="size-3" />{{ t('import.duplicate') }}
                   </span>
                 </td>
-                <td class="px-3 py-1.5 text-muted">
-                  {{ categoryName(r.categoryId) ?? '' }}
+                <td class="px-3 py-1.5">
+                  <PersonalCategoryBadge v-if="r.categoryId && byId.get(r.categoryId)" :category="byId.get(r.categoryId)!" :label="categoryName(r.categoryId)" />
                 </td>
                 <td class="px-3 py-1.5 text-right">
                   <MoneyAmount :cents="r.amountCents" tone="auto" />

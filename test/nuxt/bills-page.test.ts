@@ -11,7 +11,7 @@ const NETFLIX = '0190d000-0000-7000-8000-000000000012'
 const GYM = '0190d000-0000-7000-8000-000000000013'
 
 const accounts: Account[] = [{ id: CHK, name: 'Conto Fineco', kind: 'checking', openingCents: 0, balanceCents: 0, allocatedCents: 0, availableCents: 0, overAllocated: false }]
-const categories: Category[] = [{ id: CAT, parentId: null, name: 'Casa', kind: 'expense' }]
+const categories: Category[] = [{ id: CAT, parentId: null, name: 'Casa', kind: 'expense', color: 'slate', icon: 'tag' }]
 const bill = (id: string, name: string, kind: Bill['kind'], amountCents: number, dueDay: number, status: Bill['status'] = 'active'): Bill => ({
   id, name, kind, amountCents, amountMode: 'fixed', dueDay, accountId: CHK, categoryId: null, startOn: '2026-09-01',
   endMode: 'never', endOn: null, endCount: null, matchKey: name.toUpperCase(), status

@@ -31,8 +31,17 @@
     "theme": "Theme",
     "accent": "Accent",
     "language": "Lingua / Language",
-    "themes": { "system": "System", "dark": "Dark", "light": "Light" },
-    "accents": { "blu": "Blue", "grafite": "Graphite", "smeraldo": "Emerald", "ambra": "Amber" }
+    "themes": {
+      "system": "System",
+      "dark": "Dark",
+      "light": "Light"
+    },
+    "accents": {
+      "blu": "Blue",
+      "grafite": "Graphite",
+      "smeraldo": "Emerald",
+      "ambra": "Amber"
+    }
   },
   "nav": {
     "search": "Search or run a command",
@@ -67,7 +76,10 @@
   "shortcuts": {
     "title": "Keyboard shortcuts",
     "description": "List of available shortcuts",
-    "scope": { "global": "Global", "navigation": "Navigation" },
+    "scope": {
+      "global": "Global",
+      "navigation": "Navigation"
+    },
     "palette": "Open the command palette",
     "help": "Show shortcuts",
     "dashboard": "Go to the context dashboard",
@@ -530,7 +542,62 @@
     "ruleDeleteFailed": "Couldn’t delete the rule, try again",
     "apply": "Apply to uncategorized",
     "applied": "No movements categorized | One movement categorized | {n} movements categorized",
-    "applyFailed": "Couldn’t apply the rules, try again"
+    "applyFailed": "Couldn’t apply the rules, try again",
+    "color": "Colour",
+    "icon": "Icon",
+    "preview": "Preview",
+    "hues": {
+      "slate": "Slate",
+      "coral": "Coral",
+      "orange": "Orange",
+      "amber": "Amber",
+      "lime": "Lime",
+      "green": "Green",
+      "teal": "Teal",
+      "cyan": "Cyan",
+      "blue": "Blue",
+      "indigo": "Indigo",
+      "pink": "Pink",
+      "brown": "Brown"
+    },
+    "icons": {
+      "tag": "Tag",
+      "house": "House",
+      "key-round": "Key",
+      "zap": "Energy",
+      "wrench": "Tools",
+      "shopping-cart": "Cart",
+      "shopping-bag": "Bag",
+      "car": "Car",
+      "fuel": "Fuel",
+      "bus": "Bus",
+      "utensils": "Cutlery",
+      "coffee": "Coffee",
+      "heart-pulse": "Health",
+      "pill": "Medicine",
+      "sparkles": "Leisure",
+      "repeat": "Recurring",
+      "plane": "Plane",
+      "film": "Film",
+      "music": "Music",
+      "gamepad-2": "Games",
+      "book-open": "Books",
+      "graduation-cap": "Education",
+      "baby": "Kids",
+      "dog": "Pets",
+      "dumbbell": "Sport",
+      "shirt": "Clothing",
+      "gift": "Gifts",
+      "smartphone": "Phone",
+      "wifi": "Internet",
+      "landmark": "Bank and taxes",
+      "shield": "Insurance",
+      "piggy-bank": "Savings",
+      "banknote": "Cash",
+      "briefcase": "Work",
+      "coins": "Coins",
+      "receipt": "Receipt"
+    }
   },
   "transactions": {
     "new": "New movement",

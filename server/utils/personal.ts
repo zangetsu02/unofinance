@@ -28,7 +28,9 @@ export const toTxn = (r: typeof transactions.$inferSelect, transfer: Txn['transf
   importId: r.importId, billId: r.billId, transfer, createdAt: r.createdAt.toISOString()
 })
 
-export const toCategory = (r: typeof categories.$inferSelect): Category => ({ id: r.id, parentId: r.parentId, name: r.name, kind: r.kind as Category['kind'] })
+export const toCategory = (r: typeof categories.$inferSelect): Category => ({
+  id: r.id, parentId: r.parentId, name: r.name, kind: r.kind as Category['kind'], color: r.color as Category['color'], icon: r.icon as Category['icon']
+})
 
 export const toRule = (r: typeof rules.$inferSelect): Rule => ({
   id: r.id, pattern: r.pattern, direction: r.direction as Rule['direction'], categoryId: r.categoryId, createdAt: r.createdAt.toISOString()

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { accountInput, bulkCategoryInput, categoryInput, ruleInput, txnInput, txnPatchInput, txnQuery } from '../../server/utils/personal-input'
+import { accountInput, bulkCategoryInput, categoryInput, categoryPatchInput, ruleInput, txnInput, txnPatchInput, txnQuery } from '../../server/utils/personal-input'
 
 const ok = (s: { safeParse: (v: unknown) => { success: boolean } }, v: unknown) => expect(s.safeParse(v).success).toBe(true)
 const ko = (s: { safeParse: (v: unknown) => { success: boolean } }, v: unknown) => expect(s.safeParse(v).success).toBe(false)
@@ -37,6 +37,12 @@ describe('personal input', () => {
     ok(categoryInput, { name: 'Spesa', kind: 'income', parentId: id })
     ko(categoryInput, { name: 'Spesa', kind: 'other' })
     ko(categoryInput, { name: 'x'.repeat(61), kind: 'expense' })
+    expect(categoryInput.parse({ name: 'Spesa', kind: 'expense' })).toMatchObject({ color: 'slate', icon: 'tag' })
+    ok(categoryInput, { name: 'Spesa', kind: 'expense', color: 'orange', icon: 'shopping-cart' })
+    ko(categoryInput, { name: 'Spesa', kind: 'expense', color: 'red' })
+    ko(categoryInput, { name: 'Spesa', kind: 'expense', icon: 'rocket' })
+    // A patch without colour or icon keeps the stored ones.
+    expect(categoryPatchInput.parse({ name: 'Spesa', kind: 'expense' })).not.toHaveProperty('color')
     ok(ruleInput, { pattern: 'ES', direction: 'out', categoryId: id })
     ko(ruleInput, { pattern: 'a', direction: 'out', categoryId: id })
     ko(ruleInput, { pattern: 'x'.repeat(101), direction: 'out', categoryId: id })

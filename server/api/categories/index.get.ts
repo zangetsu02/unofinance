@@ -16,8 +16,8 @@ export default defineEventHandler(async (event) => {
     const rows = DEFAULT_CATEGORIES.flatMap((c) => {
       const id = uuidv7()
       return [
-        { id, userId: user.id, parentId: null, name: c.name[locale], kind: c.kind },
-        ...c.children.map(k => ({ id: uuidv7(), userId: user.id, parentId: id, name: k[locale], kind: c.kind }))
+        { id, userId: user.id, parentId: null, name: c.name[locale], kind: c.kind, color: c.color, icon: c.icon },
+        ...c.children.map(k => ({ id: uuidv7(), userId: user.id, parentId: id, name: k.name[locale], kind: c.kind, color: c.color, icon: k.icon }))
       ]
     })
     await tx.insert(categories).values(rows)

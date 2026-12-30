@@ -1,10 +1,12 @@
 <script setup lang="ts">
 /**
- * Creates a category (`category` null) or edits one: name, parent and, at the top level, kind. Emits `saved` after the server accepted it.
+ * Creates a category (`category` null) or edits one: name, parent, colour, icon and, at the top level, kind. Emits `saved` after the server accepted it.
  * `parents` are the categories it may go under: top-level ones only, so a child of a child is never offered.
  */
 import { CircleAlertIcon } from '@lucide/vue'
 import type { Category } from '#shared/personal-types'
+import { CATEGORY_HUES } from '#shared/theme'
+import { CATEGORY_ICONS } from '#shared/category-style'
 
 const NO_PARENT = 'none'
 const KINDS = ['expense', 'income'] as const
@@ -14,7 +16,7 @@ const open = defineModel<boolean>('open', { required: true })
 const emit = defineEmits<{ saved: [] }>()
 const { t } = useI18n()
 
-const form = ref({ name: '', parentId: NO_PARENT, kind: 'expense' as Category['kind'] })
+const form = ref({ name: '', parentId: NO_PARENT, kind: 'expense' as Category['kind'], color: 'slate' as Category['color'], icon: 'tag' as Category['icon'] })
 const submitted = ref(false)
 const error = ref('')
 const pending = ref(false)
@@ -22,10 +24,15 @@ const pending = ref(false)
 watch(open, (v) => {
   if (!v) return
   const c = props.category
-  form.value = { name: c?.name ?? '', parentId: c?.parentId ?? NO_PARENT, kind: c?.kind ?? 'expense' }
+  form.value = { name: c?.name ?? '', parentId: c?.parentId ?? NO_PARENT, kind: c?.kind ?? 'expense', color: c?.color ?? 'slate', icon: c?.icon ?? 'tag' }
   submitted.value = false
   error.value = ''
 }, { immediate: true })
+// A new child starts in its parent's colour.
+watch(() => form.value.parentId, (id) => {
+  const parent = props.parents.find(p => p.id === id)
+  if (parent && !props.category) form.value.color = parent.color
+})
 
 const parentItems = computed(() => [{ value: NO_PARENT, label: t('categories.noParent') }, ...props.parents.map(p => ({ value: p.id, label: p.name }))])
 // Same bounds as `categoryInput` on the server.
@@ -38,9 +45,9 @@ async function submit() {
   submitted.value = true
   if (pending.value || nameProblem.value) return
   pending.value = true
-  const { name, parentId, kind } = form.value
+  const { name, parentId, kind, color, icon } = form.value
   // A child takes its parent's kind on the server; `kind` is still required by the schema.
-  const body = { name: name.trim(), parentId: parentId === NO_PARENT ? null : parentId, kind }
+  const body = { name: name.trim(), parentId: parentId === NO_PARENT ? null : parentId, kind, color, icon }
   try {
     if (props.category) await $fetch(`/api/categories/${props.category.id}`, { method: 'PATCH', body })
     else await $fetch('/api/categories', { method: 'POST', body })
@@ -96,6 +103,44 @@ const seg = {
             </SegmentedControlItem>
           </SegmentedControl>
         </Field>
+        <Field class="flex flex-col gap-1.5">
+          <FieldLabel class="text-muted">
+            {{ t('categories.color') }}
+          </FieldLabel>
+          <RadioGroup class="flex flex-wrap gap-2" :value="form.color" @value-change="(v: string | null) => v && (form.color = v as Category['color'])">
+            <Radio
+              v-for="h in CATEGORY_HUES"
+              :key="h"
+              :value="h"
+              :data-hue="h"
+              :aria-label="t(`categories.hues.${h}`)"
+              class="size-7 rounded-full border-2 border-(--hue-fg)/30 bg-(--hue-bg) outline-none focus-visible:ring-2 focus-visible:ring-acc data-checked:border-(--hue-fg)"
+            >
+              <RadioIndicator class="m-auto block size-2.5 rounded-full bg-(--hue-fg)" />
+            </Radio>
+          </RadioGroup>
+        </Field>
+        <Field class="flex flex-col gap-1.5">
+          <FieldLabel class="text-muted">
+            {{ t('categories.icon') }}
+          </FieldLabel>
+          <RadioGroup class="grid grid-cols-9 gap-1" :value="form.icon" @value-change="(v: string | null) => v && (form.icon = v as Category['icon'])">
+            <Radio
+              v-for="i in CATEGORY_ICONS"
+              :key="i"
+              :value="i"
+              :data-hue="form.color"
+              :aria-label="t(`categories.icons.${i}`)"
+              class="grid size-9 place-items-center rounded-md text-muted outline-none hover:bg-hover focus-visible:ring-2 focus-visible:ring-acc data-checked:bg-(--hue-bg) data-checked:text-(--hue-fg)"
+            >
+              <PersonalCategoryIcon :name="i" class="size-4" />
+            </Radio>
+          </RadioGroup>
+        </Field>
+        <div class="flex items-center gap-2 text-muted">
+          {{ t('categories.preview') }}
+          <PersonalCategoryBadge :category="{ name: form.name.trim() || t('categories.new'), color: form.color, icon: form.icon }" />
+        </div>
         <p v-if="error" role="alert" :class="warn">
           <CircleAlertIcon aria-hidden="true" class="size-3.5 shrink-0" />{{ error }}
         </p>

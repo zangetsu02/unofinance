@@ -19,7 +19,9 @@ export const categories = pgTable('categories', {
   userId: userId(),
   parentId: uuid('parent_id').references((): AnyPgColumn => categories.id, { onDelete: 'cascade' }),
   name: text('name').notNull(),
-  kind: text('kind').notNull()
+  kind: text('kind').notNull(),
+  color: text('color').notNull().default('slate'),
+  icon: text('icon').notNull().default('tag')
 }, t => [index('categories_user_id_idx').on(t.userId)])
 
 export const importTemplates = pgTable('import_templates', {

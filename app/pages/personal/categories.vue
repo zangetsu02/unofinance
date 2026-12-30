@@ -15,6 +15,7 @@ const { data: rules, refresh: refreshRules } = await useFetch<Rule[]>('/api/rule
 const ordered = computed(() => categories.value.filter(c => !c.parentId).flatMap(p => [p, ...categories.value.filter(c => c.parentId === p.id)]))
 const find = (id: string) => categories.value.find(c => c.id === id) ?? null
 const labels = computed(() => categoryLabels(categories.value))
+const byId = computed(() => new Map(categories.value.map(c => [c.id, c])))
 const fullName = (id: string) => labels.value.get(id) ?? ''
 
 const editing = ref<Category | null>(null)
@@ -94,7 +95,7 @@ const heading = 'text-[11.5px] font-medium text-faint'
           class="flex items-center gap-3 border-t border-line px-3.5 py-1.5 first:border-t-0 hover:bg-hover data-highlighted:bg-acc-soft data-highlighted:shadow-[inset_2px_0_0_var(--acc)]"
           @mouseenter="highlighted = i"
         >
-          <span :class="c.parentId ? 'pl-6' : 'font-medium'">{{ c.name }}</span>
+          <span :class="c.parentId && 'pl-6'"><PersonalCategoryBadge :category="c" /></span>
           <span v-if="!c.parentId" class="text-muted">{{ t(`categories.kinds.${c.kind}`) }}</span>
           <span class="ml-auto flex gap-0.5">
             <button type="button" :class="iconBtn" :aria-label="t('categories.editOf', { name: c.name })" :title="t('categories.edit')" @click="openDialog(c)">
@@ -147,7 +148,7 @@ const heading = 'text-[11.5px] font-medium text-faint'
                   {{ t(`categories.directions.${r.direction}`) }}
                 </td>
                 <td class="px-3.5 py-1.5">
-                  {{ fullName(r.categoryId) }}
+                  <PersonalCategoryBadge :category="byId.get(r.categoryId) ?? null" :label="fullName(r.categoryId)" />
                 </td>
                 <td class="px-2 py-1">
                   <button type="button" :class="iconBtn" :aria-label="t('categories.deleteRuleOf', { pattern: r.pattern })" :title="t('categories.delete')" @click="removeRule(r.id)">

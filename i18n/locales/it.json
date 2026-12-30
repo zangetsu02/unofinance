@@ -31,8 +31,17 @@
     "theme": "Tema",
     "accent": "Accento",
     "language": "Lingua / Language",
-    "themes": { "system": "Sistema", "dark": "Scuro", "light": "Chiaro" },
-    "accents": { "blu": "Blu", "grafite": "Grafite", "smeraldo": "Smeraldo", "ambra": "Ambra" }
+    "themes": {
+      "system": "Sistema",
+      "dark": "Scuro",
+      "light": "Chiaro"
+    },
+    "accents": {
+      "blu": "Blu",
+      "grafite": "Grafite",
+      "smeraldo": "Smeraldo",
+      "ambra": "Ambra"
+    }
   },
   "nav": {
     "search": "Cerca o esegui",
@@ -67,7 +76,10 @@
   "shortcuts": {
     "title": "Scorciatoie da tastiera",
     "description": "Elenco delle scorciatoie disponibili",
-    "scope": { "global": "Globale", "navigation": "Navigazione" },
+    "scope": {
+      "global": "Globale",
+      "navigation": "Navigazione"
+    },
     "palette": "Apri la palette comandi",
     "help": "Mostra le scorciatoie",
     "dashboard": "Vai alla dashboard del contesto",
@@ -530,7 +542,62 @@
     "ruleDeleteFailed": "Impossibile eliminare la regola, riprova",
     "apply": "Applica ai non categorizzati",
     "applied": "Nessun movimento categorizzato | Un movimento categorizzato | {n} movimenti categorizzati",
-    "applyFailed": "Impossibile applicare le regole, riprova"
+    "applyFailed": "Impossibile applicare le regole, riprova",
+    "color": "Colore",
+    "icon": "Icona",
+    "preview": "Anteprima",
+    "hues": {
+      "slate": "Ardesia",
+      "coral": "Corallo",
+      "orange": "Arancio",
+      "amber": "Ambra",
+      "lime": "Lime",
+      "green": "Verde",
+      "teal": "Petrolio",
+      "cyan": "Ciano",
+      "blue": "Blu",
+      "indigo": "Indaco",
+      "pink": "Rosa",
+      "brown": "Marrone"
+    },
+    "icons": {
+      "tag": "Etichetta",
+      "house": "Casa",
+      "key-round": "Chiave",
+      "zap": "Energia",
+      "wrench": "Attrezzi",
+      "shopping-cart": "Carrello",
+      "shopping-bag": "Borsa",
+      "car": "Auto",
+      "fuel": "Carburante",
+      "bus": "Autobus",
+      "utensils": "Posate",
+      "coffee": "Caffè",
+      "heart-pulse": "Salute",
+      "pill": "Farmaci",
+      "sparkles": "Svago",
+      "repeat": "Ricorrente",
+      "plane": "Aereo",
+      "film": "Cinema",
+      "music": "Musica",
+      "gamepad-2": "Giochi",
+      "book-open": "Libri",
+      "graduation-cap": "Istruzione",
+      "baby": "Bambini",
+      "dog": "Animali",
+      "dumbbell": "Sport",
+      "shirt": "Abbigliamento",
+      "gift": "Regali",
+      "smartphone": "Telefono",
+      "wifi": "Internet",
+      "landmark": "Banca e tasse",
+      "shield": "Assicurazione",
+      "piggy-bank": "Risparmi",
+      "banknote": "Contanti",
+      "briefcase": "Lavoro",
+      "coins": "Monete",
+      "receipt": "Ricevuta"
+    }
   },
   "transactions": {
     "new": "Nuovo movimento",

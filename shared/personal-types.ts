@@ -1,3 +1,4 @@
+import type { CategoryStyle } from './category-style'
 export const ACCOUNT_KINDS = ['checking', 'card', 'cash', 'deposit'] as const
 export type AccountKind = typeof ACCOUNT_KINDS[number]
 export type Account = { id: string, name: string, kind: AccountKind, openingCents: number, balanceCents: number, allocatedCents: number, availableCents: number, overAllocated: boolean }
@@ -9,7 +10,7 @@ export type Txn = {
   importId: string | null, billId: string | null,
   transfer: { id: string, kind: TransferKind, status: 'pending' | 'confirmed' } | null, createdAt: string
 }
-export type Category = { id: string, parentId: string | null, name: string, kind: 'expense' | 'income' }
+export type Category = { id: string, parentId: string | null, name: string, kind: 'expense' | 'income' } & CategoryStyle
 export type Rule = { id: string, pattern: string, direction: 'out' | 'in', categoryId: string, createdAt: string }
 
 export const DATE_FORMATS = ['DD/MM/YYYY', 'DD-MM-YYYY', 'DD.MM.YYYY', 'YYYY-MM-DD', 'MM/DD/YYYY', 'DD/MM/YY'] as const

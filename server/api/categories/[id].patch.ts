@@ -4,7 +4,7 @@ import { categories } from '../../database/schema'
 export default defineEventHandler(async (event) => {
   const category = await getOwnedCategory(event, getRouterParam(event, 'id') ?? '')
   const user = await requireUser(event)
-  const input = await readInput(event, categoryInput, 'Invalid category')
+  const input = await readInput(event, categoryPatchInput, 'Invalid category')
   const db = useDB()
   const parent = input.parentId ? await getOwnedCategory(event, input.parentId) : null
   if (parent) {

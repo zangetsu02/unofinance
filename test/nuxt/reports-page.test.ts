@@ -12,9 +12,9 @@ const txn = (id: string, bookedOn: string, amountCents: number, description: str
   importId: null, billId: null, transfer: null, createdAt: `${bookedOn}T10:00:00Z`, ...extra
 })
 const categories: Category[] = [
-  { id: C_HOME, parentId: null, name: 'Casa', kind: 'expense' },
-  { id: C_RENT, parentId: C_HOME, name: 'Affitto', kind: 'expense' },
-  { id: C_FOOD, parentId: null, name: 'Ristoranti', kind: 'expense' }
+  { id: C_HOME, parentId: null, name: 'Casa', kind: 'expense', color: 'slate', icon: 'tag' },
+  { id: C_RENT, parentId: C_HOME, name: 'Affitto', kind: 'expense', color: 'slate', icon: 'tag' },
+  { id: C_FOOD, parentId: null, name: 'Ristoranti', kind: 'expense', color: 'slate', icon: 'tag' }
 ]
 // December: dinner -80 and refund +40 leave Ristoranti at 40.
 const report = (month: string): MonthReport => ({
