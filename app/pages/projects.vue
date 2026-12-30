@@ -90,10 +90,10 @@ const dialog = 'fixed top-1/4 left-1/2 w-96 -translate-x-1/2 rounded-lg border b
       <p v-if="!rows.length" class="text-muted">
         {{ t('projectsPage.empty') }}
       </p>
-      <div v-else class="overflow-hidden rounded-lg border border-line bg-panel">
+      <div v-else class="overflow-hidden card">
         <table class="w-full border-collapse">
           <thead>
-            <tr class="text-left text-[11.5px] text-faint">
+            <tr class="text-left text-meta text-faint">
               <th class="px-3.5 py-1.5 font-medium">
                 {{ t('projectsPage.name') }}
               </th>

@@ -62,16 +62,16 @@ const th = 'px-3.5 py-1.5 font-medium'
     </AppHeader>
 
     <div class="p-5">
-      <div v-if="!accounts.length" class="flex flex-col items-start gap-3 rounded-lg border border-line bg-panel p-5 text-muted">
+      <div v-if="!accounts.length" class="flex flex-col items-start gap-3 card p-5 text-muted">
         <p>{{ t('accounts.empty') }}</p>
         <Button :class="[btn, 'text-text']" @click="openDialog(null)">
           {{ t('accounts.new') }}
         </Button>
       </div>
-      <div v-else class="overflow-hidden rounded-lg border border-line bg-panel">
+      <div v-else class="overflow-hidden card">
         <table class="w-full border-collapse">
           <thead>
-            <tr class="text-left text-[11.5px] text-faint">
+            <tr class="text-left text-meta text-faint">
               <th :class="th">
                 {{ t('common.name') }}
               </th>
@@ -112,7 +112,7 @@ const th = 'px-3.5 py-1.5 font-medium'
                 </span>
               </td>
               <td class="px-3.5 py-2 text-right">
-                <MoneyAmount :cents="a.balanceCents" tone="auto" />
+                <MoneyAmount :cents="a.balanceCents" tone="debt" />
               </td>
               <td class="px-3.5 py-2 text-right">
                 <MoneyAmount :cents="a.allocatedCents" />

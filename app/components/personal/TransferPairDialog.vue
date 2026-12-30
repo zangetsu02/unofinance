@@ -64,7 +64,7 @@ const onAccount = (a: Account) => pair({ txnId: props.txn!.id, accountId: a.id }
 
 const ring = 'outline-none focus-visible:ring-2 focus-visible:ring-acc'
 const option = `${ring} flex w-full items-center gap-3 rounded-md px-2 py-1.5 text-left hover:bg-hover disabled:opacity-60`
-const heading = 'text-[11.5px] font-medium text-faint'
+const heading = 'text-section text-text'
 </script>
 
 <template>

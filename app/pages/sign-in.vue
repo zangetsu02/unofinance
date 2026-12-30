@@ -32,7 +32,7 @@ const input = 'rounded-md border border-line-strong bg-bg px-2 py-1.5 outline-no
 
 <template>
   <main class="grid min-h-screen place-items-center px-4">
-    <form class="flex w-full max-w-80 flex-col gap-3 rounded-lg border border-line bg-panel p-5" @submit.prevent="submit">
+    <form class="flex w-full max-w-80 flex-col gap-3 card p-5" @submit.prevent="submit">
       <h1 class="text-base font-semibold">
         {{ t('signIn.title') }}
       </h1>

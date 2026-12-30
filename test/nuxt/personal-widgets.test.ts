@@ -55,11 +55,12 @@ afterEach(async () => {
 })
 
 describe('personal widgets', () => {
-  it('account balances list each account in a neutral tone and the total, in it', async () => {
+  it('account balances list each account, red only when in debt, and the total, in it', async () => {
     const w = await mount(AccountBalances)
     expect(rowsOf('li')).toEqual(['ContoFinecoContocorrente2.500,00€', 'CartaVisaCarta-450,50€', 'Totale2.049,50€'])
-    // Balances are standing, not flows: a card's debt is not painted as spending.
-    expect(document.querySelector('li .text-neg')).toBeNull()
+    // Only debt is coloured: a positive balance is the normal case, not income.
+    expect(document.querySelector('li:nth-child(2) .text-neg')).not.toBeNull()
+    expect(document.querySelector('li:first-child .text-pos')).toBeNull()
     expect(document.querySelector('a[href="/personal/accounts"]')).not.toBeNull()
     w.unmount()
   })

@@ -88,7 +88,7 @@ const pillWarn = `${pill} border-warn/40 bg-warn/10 text-warn`
       <p v-if="failed" role="alert" class="mb-3 text-warn">
         {{ t('resources.saveFailed') }}
       </p>
-      <div v-if="!rows.length" class="flex flex-col items-start gap-2 rounded-lg border border-line bg-panel p-6">
+      <div v-if="!rows.length" class="flex flex-col items-start gap-2 card p-6">
         <p class="text-muted">
           {{ t('resources.empty') }}
         </p>
@@ -96,9 +96,9 @@ const pillWarn = `${pill} border-warn/40 bg-warn/10 text-warn`
           <PlusIcon aria-hidden="true" class="size-3.5" />{{ t('resources.new') }}
         </Button>
       </div>
-      <div v-else class="overflow-x-auto rounded-lg border border-line bg-panel">
+      <div v-else class="overflow-x-auto card">
         <table class="w-full border-collapse">
-          <thead class="text-left text-[11.5px] text-faint">
+          <thead class="text-left text-meta text-faint">
             <tr class="border-b border-line">
               <th class="w-8 px-2 py-2">
                 <span class="sr-only">{{ t('resources.history') }}</span>
@@ -182,7 +182,7 @@ const pillWarn = `${pill} border-warn/40 bg-warn/10 text-warn`
               <tr v-if="expanded === r.id" :id="`history-${r.id}`" class="border-b border-line bg-bg">
                 <td />
                 <td colspan="7" class="px-3 py-2">
-                  <h2 class="mb-1 text-[11.5px] font-medium text-faint">
+                  <h2 class="mb-1 text-section text-text">
                     {{ t('resources.history') }}
                   </h2>
                   <p v-if="!r.payments.length" class="text-muted">

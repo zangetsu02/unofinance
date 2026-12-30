@@ -14,11 +14,11 @@ const total = computed(() => accounts.value.reduce((sum, a) => sum + a.balanceCe
       <li v-for="a in accounts" :key="a.id" class="flex items-center gap-2.5 border-t border-line px-4 py-2.5 first:border-t-0">
         <span class="min-w-0 truncate">{{ a.name }}</span>
         <span class="text-meta text-muted">{{ t(`accounts.kinds.${a.kind}`) }}</span>
-        <MoneyAmount :cents="a.balanceCents" class="ml-auto" />
+        <MoneyAmount :cents="a.balanceCents" tone="debt" class="ml-auto" />
       </li>
       <li class="flex items-center border-t border-line px-4 py-2.5 font-semibold">
         {{ t('personalWidgets.total') }}
-        <MoneyAmount :cents="total" class="ml-auto" />
+        <MoneyAmount :cents="total" tone="debt" class="ml-auto" />
       </li>
     </ul>
   </DashboardWidgetCard>

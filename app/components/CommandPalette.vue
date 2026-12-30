@@ -98,7 +98,7 @@ const group = 'px-4 pt-2.5 pb-1 text-[11px] font-medium text-faint'
           </CommandGroup>
         </CommandList>
       </Command>
-      <div class="flex gap-3.5 border-t border-line px-4 py-2 text-[11.5px] text-faint">
+      <div class="flex gap-3.5 border-t border-line px-4 py-2 text-meta text-faint">
         <span><kbd :class="kbd">↑</kbd> <kbd :class="kbd">↓</kbd> {{ t('palette.choose') }}</span>
         <span><kbd :class="kbd">↵</kbd> {{ t('palette.run') }}</span>
         <span><kbd :class="kbd">Esc</kbd> {{ t('palette.close') }}</span>

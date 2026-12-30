@@ -124,7 +124,7 @@ async function undo(record: ImportRecord) {
 const ring = 'outline-none focus-visible:ring-2 focus-visible:ring-acc'
 const btn = `${ring} inline-flex items-center gap-1.5 rounded-md border border-line-strong bg-panel px-2.5 py-1 font-semibold hover:bg-hover disabled:opacity-60`
 const primary = `${ring} inline-flex items-center gap-1.5 rounded-md bg-acc px-2.5 py-1 font-semibold text-on-acc focus-visible:ring-offset-2 focus-visible:ring-offset-bg disabled:opacity-60`
-const card = 'flex flex-col gap-4 rounded-lg border border-line bg-panel p-4'
+const card = 'flex flex-col gap-4 card p-4'
 const th = 'px-3 py-1.5 font-medium'
 const warn = 'flex items-center gap-1.5 text-warn'
 const box = `${ring} grid size-4 place-items-center rounded border border-line-strong bg-bg data-checked:border-acc data-checked:bg-acc data-indeterminate:border-acc data-indeterminate:bg-acc text-on-acc`
@@ -224,7 +224,7 @@ const box = `${ring} grid size-4 place-items-center rounded border border-line-s
               {{ t('import.steps.preview') }}
             </caption>
             <thead>
-              <tr class="text-left text-[11.5px] text-faint">
+              <tr class="text-left text-meta text-faint">
                 <th :class="[th, 'w-0']">
                   <Checkbox :aria-label="t('import.selectAll')" parent :class="box">
                     <CheckboxIndicator v-slot="{ state }">
@@ -312,7 +312,7 @@ const box = `${ring} grid size-4 place-items-center rounded border border-line-s
       </section>
 
       <section class="flex flex-col gap-2">
-        <h2 class="text-[11.5px] font-medium text-faint">
+        <h2 class="text-section text-text">
           {{ t('import.history') }}
         </h2>
         <p v-if="undoFailed" role="alert" :class="warn">
@@ -321,7 +321,7 @@ const box = `${ring} grid size-4 place-items-center rounded border border-line-s
         <p v-if="!history.length" class="text-muted">
           {{ t('import.noHistory') }}
         </p>
-        <ul v-else class="overflow-hidden rounded-lg border border-line bg-panel">
+        <ul v-else class="overflow-hidden card">
           <li v-for="h in history" :key="h.id" class="flex items-center gap-3 border-t border-line px-3.5 py-2 first:border-t-0">
             <span class="font-medium">{{ h.fileName }}</span>
             <span class="text-muted">{{ accountName(h.accountId) }}</span>

@@ -70,7 +70,7 @@ const ring = 'outline-none focus-visible:ring-2 focus-visible:ring-acc'
 const btn = `${ring} inline-flex items-center gap-1.5 rounded-md border border-line-strong bg-panel px-2.5 py-1 font-semibold hover:bg-hover`
 const iconBtn = `${ring} grid size-7 place-items-center rounded-md text-muted hover:bg-hover hover:text-text`
 const th = 'px-3.5 py-1.5 font-medium'
-const heading = 'text-[11.5px] font-medium text-faint'
+const heading = 'text-section text-text'
 </script>
 
 <template>
@@ -87,7 +87,7 @@ const heading = 'text-[11.5px] font-medium text-faint'
         <CircleAlertIcon aria-hidden="true" class="size-3.5 shrink-0" />{{ error }}
       </p>
 
-      <ul class="overflow-hidden rounded-lg border border-line bg-panel">
+      <ul class="overflow-hidden card">
         <li
           v-for="(c, i) in ordered"
           :key="c.id"
@@ -121,10 +121,10 @@ const heading = 'text-[11.5px] font-medium text-faint'
         <p v-if="!rules.length" class="text-muted">
           {{ t('categories.noRules') }}
         </p>
-        <div v-else class="overflow-hidden rounded-lg border border-line bg-panel">
+        <div v-else class="overflow-hidden card">
           <table class="w-full border-collapse">
             <thead>
-              <tr class="text-left text-[11.5px] text-faint">
+              <tr class="text-left text-meta text-faint">
                 <th :class="th">
                   {{ t('categories.pattern') }}
                 </th>

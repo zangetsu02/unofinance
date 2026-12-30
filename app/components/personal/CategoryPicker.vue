@@ -50,7 +50,7 @@ const ring = 'outline-none focus-visible:ring-2 focus-visible:ring-acc'
           </ComboboxEmpty>
           <ComboboxList>
             <ComboboxGroup v-for="g in groups" :key="g.kind">
-              <ComboboxGroupLabel class="px-2 pt-2 pb-1 text-[11.5px] font-medium text-faint">
+              <ComboboxGroupLabel class="px-2 pt-2 pb-1 text-meta font-medium text-faint">
                 {{ t(`transactions.kinds.${g.kind}`) }}
               </ComboboxGroupLabel>
               <ComboboxItem

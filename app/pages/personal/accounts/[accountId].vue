@@ -66,8 +66,8 @@ const createKey = keyParts(shortcutKey('create')).join(' ')
 const ring = 'outline-none focus-visible:ring-2 focus-visible:ring-acc'
 const btn = `${ring} inline-flex items-center gap-1 rounded-md border border-line-strong bg-panel px-2 py-0.5 hover:bg-hover`
 const iconBtn = `${ring} grid size-7 place-items-center rounded-md text-muted hover:bg-hover hover:text-text`
-const card = 'flex flex-col gap-1 rounded-lg border border-line bg-panel px-4 py-3'
-const heading = 'mb-2 text-[11.5px] font-medium text-faint'
+const card = 'flex flex-col gap-1 card px-4 py-3'
+const heading = 'mb-3 text-section text-text'
 </script>
 
 <template>
@@ -86,7 +86,7 @@ const heading = 'mb-2 text-[11.5px] font-medium text-faint'
       <section class="grid grid-cols-3 gap-3">
         <div :class="card">
           <span class="text-muted">{{ t('accounts.balance') }} · {{ t(`accounts.kinds.${account!.kind}`) }}</span>
-          <MoneyAmount :cents="account!.balanceCents" tone="auto" class="text-xl font-semibold" />
+          <MoneyAmount :cents="account!.balanceCents" tone="debt" class="text-xl font-semibold" />
         </div>
         <div :class="card">
           <span class="text-muted">{{ t('accounts.allocated') }}</span>
@@ -108,13 +108,13 @@ const heading = 'mb-2 text-[11.5px] font-medium text-faint'
         <p v-if="failed" role="alert" class="mb-2 text-warn">
           {{ t('jars.deleteFailed') }}
         </p>
-        <div v-if="!jars.length" class="flex flex-col items-start gap-3 rounded-lg border border-line bg-panel p-5 text-muted">
+        <div v-if="!jars.length" class="flex flex-col items-start gap-3 card p-5 text-muted">
           <p>{{ t('jars.empty') }}</p>
           <Button :class="[btn, 'py-1 font-semibold text-text']" @click="openJar(null)">
             {{ t('jars.new') }}
           </Button>
         </div>
-        <ul v-else class="overflow-hidden rounded-lg border border-line bg-panel">
+        <ul v-else class="overflow-hidden card">
           <li
             v-for="(j, i) in jars"
             :key="j.id"
@@ -166,12 +166,12 @@ const heading = 'mb-2 text-[11.5px] font-medium text-faint'
             {{ t('accounts.allMovements') }}<ArrowRightIcon aria-hidden="true" class="size-3.5" />
           </NuxtLink>
         </div>
-        <p v-if="!recent.length" class="rounded-lg border border-line bg-panel p-5 text-muted">
+        <p v-if="!recent.length" class="card p-5 text-muted">
           {{ t('accounts.noRecent') }}
         </p>
-        <table v-else class="w-full border-collapse overflow-hidden rounded-lg border border-line bg-panel">
+        <table v-else class="w-full border-collapse overflow-hidden card">
           <thead>
-            <tr class="text-left text-[11.5px] text-faint">
+            <tr class="text-left text-meta text-faint">
               <th class="px-3.5 py-1.5 font-medium">
                 {{ t('accounts.date') }}
               </th>

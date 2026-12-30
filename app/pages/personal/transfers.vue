@@ -47,10 +47,10 @@ const { highlighted } = useListShortcuts({ onCreate: noop, items: pending, onOpe
 const ring = 'outline-none focus-visible:ring-2 focus-visible:ring-acc'
 const btn = `${ring} inline-flex items-center gap-1 rounded-md border border-line-strong bg-panel px-2 py-0.5 hover:bg-hover`
 const primary = `${ring} rounded-md bg-acc px-2 py-0.5 font-semibold text-on-acc focus-visible:ring-offset-2 focus-visible:ring-offset-panel`
-const heading = 'mb-2 text-[11.5px] font-medium text-faint'
-const list = 'overflow-hidden rounded-lg border border-line bg-panel'
+const heading = 'mb-3 text-section text-text'
+const list = 'overflow-hidden card'
 const item = 'flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-line px-3.5 py-2.5 first:border-t-0'
-const empty = 'rounded-lg border border-line bg-panel p-5 text-muted'
+const empty = 'card p-5 text-muted'
 const pillWarn = 'rounded-full border border-warn/40 bg-warn/10 px-1.5 text-[11px] whitespace-nowrap text-warn'
 const seg = {
   root: 'relative inline-flex w-fit isolate rounded-md border border-line bg-panel p-0.5',

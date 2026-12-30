@@ -51,13 +51,13 @@ const cell = 'border-b border-line px-3 py-2'
     </AppHeader>
 
     <div class="p-5">
-      <div v-if="!clients.length" class="flex flex-col items-start gap-3 rounded-lg border border-line bg-panel p-5 text-muted">
+      <div v-if="!clients.length" class="flex flex-col items-start gap-3 card p-5 text-muted">
         <p>{{ t('clients.empty') }}</p>
         <Button :class="[ring, 'rounded-md border border-line-strong px-2.5 py-1 font-semibold text-text hover:bg-hover']" @click="openDialog(null)">
           {{ t('clients.new') }}
         </Button>
       </div>
-      <table v-else class="w-full border-separate border-spacing-0 rounded-lg border border-line bg-panel">
+      <table v-else class="w-full border-separate border-spacing-0 card">
         <thead class="text-left text-[11px] font-semibold text-faint">
           <tr>
             <th :class="cell">

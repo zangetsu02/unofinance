@@ -138,7 +138,7 @@ const segments = computed(() => [
       />
     </div>
 
-    <div class="overflow-x-auto rounded-lg border border-line bg-panel">
+    <div class="overflow-x-auto card">
       <table class="w-full border-collapse text-[12px]">
         <caption class="sr-only">
           {{ t('import.sample') }}

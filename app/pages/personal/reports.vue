@@ -34,6 +34,7 @@ const [{ data: report }, { data: trend }, { data: top }, { data: categories }] =
 const date = (iso: string) => formatDate(iso, locale.value as AppLocale)
 const monthName = computed(() => formatMonth(month.value, locale.value as AppLocale))
 const nameOf = (c: Pick<CategorySpending, 'name'>) => c.name || t('reports.uncategorized')
+const hueOf = (id: string | null) => (id ? categories.value.find(c => c.id === id)?.color : undefined)
 const series = computed(() => trendSeries(trend.value, { income: t('reports.income'), spending: t('reports.spending') }))
 // Parents first, each followed by its children.
 const trendItems = computed(() => [
@@ -68,8 +69,8 @@ async function toggle(c: CategorySpending) {
 
 const ring = 'outline-none focus-visible:ring-2 focus-visible:ring-acc'
 const iconBtn = `${ring} grid size-7 place-items-center rounded-md text-muted hover:bg-hover hover:text-text`
-const panel = 'overflow-hidden rounded-lg border border-line bg-panel'
-const heading = 'mb-2 text-[11.5px] font-medium text-faint'
+const panel = 'overflow-hidden card'
+const heading = 'mb-3 text-section text-text'
 const th = 'px-3.5 py-1.5 font-medium'
 const td = 'px-3.5 py-1.5'
 </script>
@@ -89,7 +90,7 @@ const td = 'px-3.5 py-1.5'
     </AppHeader>
 
     <div class="flex flex-col gap-6 p-5">
-      <PersonalInOutFigures v-if="report" :income-cents="report.incomeCents" :spending-cents="report.spendingCents" class="rounded-lg border border-line bg-panel" />
+      <PersonalInOutFigures v-if="report" :income-cents="report.incomeCents" :spending-cents="report.spendingCents" class="card" />
 
       <section>
         <h2 :class="heading">
@@ -100,7 +101,7 @@ const td = 'px-3.5 py-1.5'
         </p>
         <table v-else :class="[panel, 'w-full border-collapse']">
           <thead>
-            <tr class="text-left text-[11.5px] text-faint">
+            <tr class="text-left text-meta text-faint">
               <th :class="th">
                 {{ t('reports.category') }}
               </th>
@@ -123,6 +124,7 @@ const td = 'px-3.5 py-1.5'
               <td :class="[td, i && 'pl-10']">
                 <Button v-if="!i" :class="[ring, 'flex items-center gap-1.5 rounded text-left hover:text-text']" :aria-expanded="open.has(rowKey(c))" @click="toggle(c)">
                   <ChevronRightIcon aria-hidden="true" :class="['size-3.5 text-muted transition-transform', open.has(rowKey(c)) && 'rotate-90']" />
+                  <span v-if="hueOf(c.categoryId)" aria-hidden="true" :data-hue="hueOf(c.categoryId)" class="size-2.5 rounded-sm bg-(--hue-fg)" />
                   {{ nameOf(c) }}
                 </Button>
                 <template v-else>
@@ -165,11 +167,11 @@ const td = 'px-3.5 py-1.5'
 
       <section :class="panel">
         <div class="flex items-center gap-2 border-b border-line px-3.5 py-2">
-          <h2 class="text-xs font-semibold text-muted">
+          <h2 class="text-section text-text">
             {{ t('widgets.trend-6m') }}
           </h2>
           <Select v-model:value="trendCategory" :items="trendItems">
-            <SelectLabel class="ml-auto text-xs text-faint">
+            <SelectLabel class="ml-auto text-meta text-faint">
               {{ t('reports.category') }}
             </SelectLabel>
             <SelectTrigger :class="[ring, 'flex min-w-44 items-center justify-between gap-2 rounded-md border border-line-strong bg-panel px-2 py-0.5 hover:bg-hover']">
@@ -196,7 +198,7 @@ const td = 'px-3.5 py-1.5'
         </p>
         <table v-else :class="[panel, 'w-full border-collapse']">
           <thead>
-            <tr class="text-left text-[11.5px] text-faint">
+            <tr class="text-left text-meta text-faint">
               <th :class="[th, 'w-px']">
                 {{ t('reports.date') }}
               </th>

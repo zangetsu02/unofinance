@@ -75,10 +75,10 @@ const ring = 'outline-none focus-visible:ring-2 focus-visible:ring-acc'
 const btn = `${ring} inline-flex items-center gap-1 rounded-md border border-line-strong bg-panel px-2 py-0.5 hover:bg-hover`
 const iconBtn = `${ring} grid size-7 place-items-center rounded-md text-muted hover:bg-hover hover:text-text`
 const primary = `${ring} rounded-md bg-acc px-2 py-0.5 font-semibold text-on-acc focus-visible:ring-offset-2 focus-visible:ring-offset-panel`
-const heading = 'mb-2 text-[11.5px] font-medium text-faint'
-const list = 'overflow-hidden rounded-lg border border-line bg-panel'
+const heading = 'mb-3 text-section text-text'
+const list = 'overflow-hidden card'
 const item = 'flex items-center gap-4 border-t border-line px-3.5 py-2 first:border-t-0'
-const card = 'flex flex-col gap-1 rounded-lg border border-line bg-panel px-4 py-3'
+const card = 'flex flex-col gap-1 card px-4 py-3'
 const pillWarn = 'rounded-full border border-warn/40 bg-warn/10 px-1.5 text-[11px] whitespace-nowrap text-warn'
 </script>
 
@@ -135,7 +135,7 @@ const pillWarn = 'rounded-full border border-warn/40 bg-warn/10 px-1.5 text-[11p
         </ul>
       </section>
 
-      <div v-if="nothing" class="flex flex-col items-start gap-3 rounded-lg border border-line bg-panel p-5 text-muted">
+      <div v-if="nothing" class="flex flex-col items-start gap-3 card p-5 text-muted">
         <p>{{ t('bills.empty') }}</p>
         <Button :class="[btn, 'py-1 font-semibold text-text']" @click="openDialog(null)">
           {{ t('bills.new') }}
@@ -146,7 +146,7 @@ const pillWarn = 'rounded-full border border-warn/40 bg-warn/10 px-1.5 text-[11p
           <h2 :id="`bills-${s.key}`" :class="heading">
             {{ t(`bills.${s.key}`) }}
           </h2>
-          <p v-if="!s.rows.length" class="rounded-lg border border-line bg-panel p-5 text-muted">
+          <p v-if="!s.rows.length" class="card p-5 text-muted">
             {{ t('bills.emptySection') }}
           </p>
           <ul v-else :class="list">
