@@ -7,14 +7,14 @@ const accountName = (id: string) => data.value.accounts.find(a => a.id === id)?.
 
 <template>
   <DashboardWidgetCard :title="t('widgets.savings-jars')" to="/personal/accounts" :link-label="t('personalWidgets.allAccounts')">
-    <p v-if="!jars.length" class="px-3.5 py-3 text-muted">
+    <p v-if="!jars.length" class="px-4 py-3 text-muted">
       {{ t('personalWidgets.noJars') }}
     </p>
     <ul v-else>
-      <li v-for="j in jars" :key="j.id" class="flex flex-col gap-1.5 border-t border-line px-3.5 py-2 first:border-t-0">
+      <li v-for="j in jars" :key="j.id" class="flex flex-col gap-1.5 border-t border-line px-4 py-2.5 first:border-t-0">
         <div class="flex items-baseline gap-2">
           <span class="truncate">{{ j.name }}</span>
-          <span class="truncate text-xs text-faint">{{ accountName(j.accountId) }}</span>
+          <span class="truncate text-meta text-muted">{{ accountName(j.accountId) }}</span>
           <MoneyAmount :cents="j.balanceCents" class="ml-auto" />
           <span v-if="j.targetCents" class="text-muted">{{ t('jars.of') }} <MoneyAmount :cents="j.targetCents" /></span>
         </div>

@@ -698,7 +698,8 @@
     "amount": "Amount",
     "chartItem": "Item",
     "chartAmount": "Amount",
-    "chartMonth": "Month"
+    "chartMonth": "Month",
+    "savedShare": "{share} of income kept"
   },
   "personalWidgets": {
     "allAccounts": "All accounts",
@@ -710,6 +711,8 @@
     "allBills": "All bills",
     "noBills": "Nothing left to pay this month",
     "overdue": "Overdue",
-    "subscriptions": "Subscriptions: {monthly} a month · {yearly} a year"
+    "subscriptions": "Subscriptions: {monthly} a month · {yearly} a year",
+    "available": "Available",
+    "availableHint": "across {n} account, after savings jars | across {n} accounts, after savings jars"
   }
 }

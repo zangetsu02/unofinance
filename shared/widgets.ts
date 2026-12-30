@@ -3,12 +3,12 @@ export type WidgetLayout = { id: string, visible: boolean }[]
 
 export const WIDGETS: Record<WidgetKind, { id: string, labelKey: string }[]> = {
   personal: [
-    { id: 'account-balances', labelKey: 'widgets.account-balances' },
-    { id: 'savings-jars', labelKey: 'widgets.savings-jars' },
     { id: 'month-in-out', labelKey: 'widgets.month-in-out' },
     { id: 'spending-by-category', labelKey: 'widgets.spending-by-category' },
     { id: 'upcoming-bills', labelKey: 'widgets.upcoming-bills' },
-    { id: 'trend-6m', labelKey: 'widgets.trend-6m' }
+    { id: 'trend-6m', labelKey: 'widgets.trend-6m' },
+    { id: 'account-balances', labelKey: 'widgets.account-balances' },
+    { id: 'savings-jars', labelKey: 'widgets.savings-jars' }
   ],
   project: [
     { id: 'project-kpis', labelKey: 'widgets.project-kpis' },

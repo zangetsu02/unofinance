@@ -6,38 +6,38 @@ const rows = computed(() => [...data.value.summary.year.clients].sort((a, b) => 
 
 <template>
   <DashboardWidgetCard :title="t('widgets.clients-table')" :to="`/p/${data.projectId}/clients`" :link-label="t('projectWidgets.allClients')">
-    <p v-if="!rows.length" class="px-3.5 py-3 text-muted">
+    <p v-if="!rows.length" class="px-4 py-3 text-muted">
       {{ t('projectWidgets.noClients') }}
     </p>
     <table v-else class="w-full border-collapse">
       <thead>
-        <tr class="text-left text-[11.5px] text-faint">
-          <th class="px-3.5 py-1.5 font-medium">
+        <tr class="text-left text-meta text-faint">
+          <th class="px-4 py-1.5 font-medium">
             {{ t('projectWidgets.client') }}
           </th>
-          <th class="px-3.5 py-1.5 text-right font-medium">
+          <th class="px-4 py-1.5 text-right font-medium">
             {{ t('projectWidgets.oneOff') }}
           </th>
-          <th class="px-3.5 py-1.5 text-right font-medium">
+          <th class="px-4 py-1.5 text-right font-medium">
             {{ t('projectWidgets.fees') }}
           </th>
-          <th class="px-3.5 py-1.5 text-right font-medium">
+          <th class="px-4 py-1.5 text-right font-medium">
             {{ data.summary.year.year }}
           </th>
         </tr>
       </thead>
       <tbody>
         <tr v-for="c in rows" :key="c.clientId" class="border-t border-line">
-          <td class="px-3.5 py-2">
+          <td class="px-4 py-2">
             {{ c.name }}
           </td>
-          <td class="px-3.5 py-2 text-right">
+          <td class="px-4 py-2 text-right">
             <MoneyAmount :cents="c.oneOffCents" />
           </td>
-          <td class="px-3.5 py-2 text-right">
+          <td class="px-4 py-2 text-right">
             <MoneyAmount :cents="c.feesCents" />
           </td>
-          <td class="px-3.5 py-2 text-right font-semibold">
+          <td class="px-4 py-2 text-right font-semibold">
             <MoneyAmount :cents="c.totalCents" />
           </td>
         </tr>

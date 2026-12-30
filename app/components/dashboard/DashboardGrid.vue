@@ -71,7 +71,7 @@ const visible = computed(() => layout.value.filter(w => w.visible))
       <TriangleAlert class="size-4" aria-hidden="true" />{{ error }}
     </p>
     <DashboardWidgetPicker v-if="editing" :kind="kind" :layout="layout" @change="save" />
-    <div class="grid gap-3 md:grid-cols-2">
+    <div class="grid gap-4 md:grid-flow-dense md:grid-cols-2 md:items-start">
       <!-- normalizeLayout on the server keeps only catalog ids, and every catalog id is mapped above. -->
       <component :is="components[w.id]" v-for="w in visible" :key="w.id" />
     </div>

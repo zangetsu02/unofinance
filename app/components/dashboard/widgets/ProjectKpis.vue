@@ -9,37 +9,37 @@ const money = (cents: number) => formatMoney(cents, locale.value as AppLocale)
 </script>
 
 <template>
-  <section class="rounded-lg border border-line bg-panel md:col-span-2">
+  <section class="card md:col-span-2">
     <h2 class="sr-only">
       {{ t('widgets.project-kpis') }}
     </h2>
-    <dl class="grid grid-cols-3 divide-x divide-line">
-      <div class="px-4 py-3.5">
-        <dt class="text-xs text-muted">
+    <dl class="grid divide-y divide-line sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+      <div class="flex min-w-0 flex-wrap items-baseline justify-between gap-x-3 px-4 py-3 sm:block sm:px-5 sm:py-4">
+        <dt class="text-muted">
           {{ t('projectWidgets.revenueMonth') }}
         </dt>
-        <dd class="mt-1.5 text-[22px] font-semibold tracking-tight">
+        <dd class="mt-1 text-xl font-semibold tracking-tight sm:text-[28px] sm:leading-9">
           <MoneyAmount :cents="month.revenueCents" tone="auto" />
         </dd>
       </div>
-      <div class="px-4 py-3.5">
-        <dt class="text-xs text-muted">
+      <div class="flex min-w-0 flex-wrap items-baseline justify-between gap-x-3 px-4 py-3 sm:block sm:px-5 sm:py-4">
+        <dt class="text-muted">
           {{ t('projectWidgets.costMonth') }}
         </dt>
-        <dd class="mt-1.5 text-[22px] font-semibold tracking-tight">
+        <dd class="mt-1 text-xl font-semibold tracking-tight sm:text-[28px] sm:leading-9">
           <MoneyAmount :cents="-month.costCents" tone="auto" />
         </dd>
       </div>
-      <div class="px-4 py-3.5">
-        <dt class="text-xs text-muted">
+      <div class="flex min-w-0 flex-wrap items-baseline justify-between gap-x-3 px-4 py-3 sm:block sm:px-5 sm:py-4">
+        <dt class="text-muted">
           {{ t('projectWidgets.marginMonth') }}
         </dt>
-        <dd class="mt-1.5 text-[22px] font-semibold tracking-tight">
+        <dd class="mt-1 text-xl font-semibold tracking-tight sm:text-[28px] sm:leading-9">
           <MoneyAmount :cents="month.marginCents" tone="auto" />
         </dd>
       </div>
     </dl>
-    <p class="num border-t border-line px-4 py-2 text-xs text-faint">
+    <p class="num border-t border-line px-4 py-2.5 text-meta text-muted">
       {{ t('projectWidgets.yearLine', { year: year.year, revenue: money(year.revenueCents), cost: money(year.costCents), margin: money(year.marginCents) }) }}
     </p>
   </section>

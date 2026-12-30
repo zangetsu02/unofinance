@@ -1,16 +1,18 @@
 <script setup lang="ts">
-/** A dashboard widget's frame: titled panel with an optional link to the page that has the details. */
+/** A dashboard widget's frame: titled card with an optional link to the page that has the details. */
+import { ArrowRightIcon } from '@lucide/vue'
+
 defineProps<{ title: string, to?: string, linkLabel?: string }>()
 </script>
 
 <template>
-  <section class="overflow-hidden rounded-lg border border-line bg-panel">
-    <div class="flex items-center gap-2 border-b border-line px-3.5 py-2.5 text-xs">
-      <h2 class="font-semibold text-muted">
+  <section class="card overflow-hidden">
+    <div class="flex items-center gap-2 px-4 pt-3.5 pb-2.5">
+      <h2 class="text-section text-text">
         {{ title }}
       </h2>
-      <NuxtLink v-if="to" :to="to" class="ml-auto rounded text-faint outline-none hover:text-text focus-visible:ring-2 focus-visible:ring-acc">
-        {{ linkLabel }}
+      <NuxtLink v-if="to" :to="to" class="ml-auto inline-flex items-center gap-1 rounded text-meta text-muted outline-none hover:text-text focus-visible:ring-2 focus-visible:ring-acc">
+        {{ linkLabel }}<ArrowRightIcon aria-hidden="true" class="size-3.5" />
       </NuxtLink>
     </div>
     <slot />

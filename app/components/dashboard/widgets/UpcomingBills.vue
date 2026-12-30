@@ -17,18 +17,18 @@ const money = (cents: number) => formatMoney(cents, locale.value as AppLocale)
 
 <template>
   <DashboardWidgetCard :title="t('widgets.upcoming-bills')" to="/personal/bills" :link-label="t('personalWidgets.allBills')">
-    <p v-if="!rows.length" class="px-3.5 py-3 text-muted">
+    <p v-if="!rows.length" class="px-4 py-3 text-muted">
       {{ t('personalWidgets.noBills') }}
     </p>
     <ul v-else>
-      <li v-for="r in rows" :key="r.bill.id" class="flex items-center gap-2.5 border-t border-line px-3.5 py-2 first:border-t-0">
+      <li v-for="r in rows" :key="r.bill.id" class="flex items-center gap-2.5 border-t border-line px-4 py-2.5 first:border-t-0">
         <span class="min-w-0 flex-1 truncate">{{ r.bill.name }}</span>
-        <span v-if="r.overdue" class="rounded border border-warn/40 bg-warn/10 px-1.5 text-[11px] text-warn">{{ t('personalWidgets.overdue') }}</span>
+        <span v-if="r.overdue" class="rounded-full border border-warn/40 bg-warn/10 px-2 py-0.5 text-meta font-medium text-warn">{{ t('personalWidgets.overdue') }}</span>
         <span class="num text-muted">{{ dueOn(r.bill.dueDay) }}</span>
         <MoneyAmount :cents="r.bill.kind === 'income' ? r.bill.amountCents : -r.bill.amountCents" tone="auto" class="w-24 text-right" />
       </li>
     </ul>
-    <p v-if="bills.subscriptionsMonthlyCents" class="num border-t border-line px-3.5 py-2 text-xs text-faint">
+    <p v-if="bills.subscriptionsMonthlyCents" class="num border-t border-line px-4 py-2.5 text-meta text-muted">
       {{ t('personalWidgets.subscriptions', { monthly: money(bills.subscriptionsMonthlyCents), yearly: money(bills.subscriptionsYearlyCents) }) }}
     </p>
   </DashboardWidgetCard>

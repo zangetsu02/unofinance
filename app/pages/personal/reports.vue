@@ -184,7 +184,7 @@ const td = 'px-3.5 py-1.5'
             </SelectContent>
           </Select>
         </div>
-        <ChartsLineChart :series="series" :caption="t('widgets.trend-6m')" />
+        <ChartsColumnChart :series="series" :caption="t('widgets.trend-6m')" />
       </section>
 
       <section>

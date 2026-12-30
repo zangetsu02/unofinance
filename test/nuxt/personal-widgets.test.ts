@@ -55,10 +55,11 @@ afterEach(async () => {
 })
 
 describe('personal widgets', () => {
-  it('account balances list each account with its tone and the total, in it', async () => {
+  it('account balances list each account in a neutral tone and the total, in it', async () => {
     const w = await mount(AccountBalances)
     expect(rowsOf('li')).toEqual(['ContoFinecoContocorrente2.500,00€', 'CartaVisaCarta-450,50€', 'Totale2.049,50€'])
-    expect(document.querySelector('li:nth-child(2) .text-neg')).not.toBeNull()
+    // Balances are standing, not flows: a card's debt is not painted as spending.
+    expect(document.querySelector('li .text-neg')).toBeNull()
     expect(document.querySelector('a[href="/personal/accounts"]')).not.toBeNull()
     w.unmount()
   })
@@ -129,11 +130,11 @@ describe('personal widgets', () => {
     w.unmount()
   })
 
-  it('trend draws an income and a spending line over 6 months, and the table has every value', async () => {
+  it('trend draws an income and a spending column for each of 6 months, and the table has every value', async () => {
     await useNuxtApp().$i18n.setLocale('en')
     const w = await mount(Trend6m)
-    expect(document.querySelectorAll('path.stroke-pos')).toHaveLength(1)
-    expect(document.querySelectorAll('path.stroke-neg')).toHaveLength(1)
+    expect(document.querySelectorAll('rect.fill-pos')).toHaveLength(6)
+    expect(document.querySelectorAll('rect.fill-neg')).toHaveLength(6)
     expect(srCells()).toHaveLength(6)
     expect(srCells()[5]).toBe('December 2026 €2,000.00 €750.00')
     expect(document.querySelector('svg title')?.textContent).toBe('July 2026 · Income €2,000.00 · Spending €700.00')

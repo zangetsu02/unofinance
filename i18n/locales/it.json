@@ -698,7 +698,8 @@
     "amount": "Importo",
     "chartItem": "Voce",
     "chartAmount": "Importo",
-    "chartMonth": "Mese"
+    "chartMonth": "Mese",
+    "savedShare": "{share} delle entrate risparmiato"
   },
   "personalWidgets": {
     "allAccounts": "Tutti i conti",
@@ -710,6 +711,8 @@
     "allBills": "Tutte le bollette",
     "noBills": "Nessuna bolletta da pagare questo mese",
     "overdue": "Scaduta",
-    "subscriptions": "Abbonamenti: {monthly} al mese · {yearly} all’anno"
+    "subscriptions": "Abbonamenti: {monthly} al mese · {yearly} all’anno",
+    "available": "Disponibile",
+    "availableHint": "su {n} conto, al netto dei salvadanai | su {n} conti, al netto dei salvadanai"
   }
 }
