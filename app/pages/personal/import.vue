@@ -131,7 +131,7 @@ const box = `${ring} grid size-4 place-items-center rounded border border-line-s
 
 <template>
   <div>
-    <AppHeader :context="t('common.personalFinance')" :page="t('personalNav.import')" />
+    <AppHeader :page="t('personalNav.import')" />
 
     <div class="flex flex-col gap-5 p-5">
       <ol :aria-label="t('import.stepsLabel')" class="flex gap-2 text-muted">
@@ -336,7 +336,7 @@ const box = `${ring} grid size-4 place-items-center rounded border border-line-s
 
     <AlertDialog :controller="confirm.controller">
       <AlertDialogBackdrop class="fixed inset-0 bg-bg/60" />
-      <ConfirmContent v-slot="{ state }" class="fixed top-1/4 left-1/2 w-96 -translate-x-1/2 rounded-lg border border-line-strong bg-panel p-4 text-[13px] text-text shadow-lg">
+      <ConfirmContent v-slot="{ state }" class="fixed top-1/4 left-1/2 w-96 -translate-x-1/2 rounded-lg border border-line-strong bg-panel p-4 text-sm text-text shadow-lg">
         <AlertDialogTitle class="font-semibold">
           {{ state.payload?.title }}
         </AlertDialogTitle>

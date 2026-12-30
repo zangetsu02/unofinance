@@ -12,10 +12,10 @@ describe('preferences SSR', async () => {
     expect(tag).toContain('data-accent="ambra"')
   })
 
-  it('falls back to dark and grafite for missing or unknown values', async () => {
+  it('falls back to dark and blu for missing or unknown values', async () => {
     for (const tag of [await root(), await root('uf-theme=neon; uf-accent=pink')]) {
       expect(tag).toContain('data-theme="dark"')
-      expect(tag).toContain('data-accent="grafite"')
+      expect(tag).toContain('data-accent="blu"')
     }
   })
 })

@@ -52,12 +52,12 @@ describe('preferences', () => {
       writes.push(v)
     })
     click(segment('Chiaro'))
-    click(radio('Indaco'))
+    click(radio('Smeraldo'))
     await flushPromises()
     await vi.waitFor(() => expect(html.dataset.theme).toBe('light'))
-    await vi.waitFor(() => expect(html.dataset.accent).toBe('indaco'))
+    await vi.waitFor(() => expect(html.dataset.accent).toBe('smeraldo'))
     set.mockRestore()
-    for (const [name, value] of [['uf-theme', 'light'], ['uf-accent', 'indaco']]) {
+    for (const [name, value] of [['uf-theme', 'light'], ['uf-accent', 'smeraldo']]) {
       const w = writes.find(c => c.startsWith(`${name}=`))!
       expect(w).toContain(`${name}=${value}`)
       expect(w).toMatch(/max-age=31536000/i)

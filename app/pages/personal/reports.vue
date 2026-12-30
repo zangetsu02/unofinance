@@ -76,7 +76,7 @@ const td = 'px-3.5 py-1.5'
 
 <template>
   <div>
-    <AppHeader :context="t('common.personalFinance')" :page="t('personalNav.reports')">
+    <AppHeader :page="t('personalNav.reports')">
       <div class="ml-auto flex items-center gap-1">
         <Button :class="iconBtn" :aria-label="t('reports.previousMonth')" :title="t('reports.previousMonth')" @click="shift(-1)">
           <ChevronLeftIcon aria-hidden="true" class="size-4" />
@@ -176,7 +176,7 @@ const td = 'px-3.5 py-1.5'
               <SelectValue class="truncate" />
               <ChevronDownIcon aria-hidden="true" class="size-3.5 text-muted" />
             </SelectTrigger>
-            <SelectContent class="max-h-(--available-height) min-w-(--anchor-width) overflow-y-auto rounded-md border border-line-strong bg-panel p-1 text-[13px] text-text shadow-lg">
+            <SelectContent class="max-h-(--available-height) min-w-(--anchor-width) overflow-y-auto rounded-md border border-line-strong bg-panel p-1 text-sm text-text shadow-lg">
               <SelectItem v-for="i in trendItems" :key="i.value" :value="i.value" class="flex cursor-default items-center justify-between gap-3 rounded px-2 py-1 data-highlighted:bg-hover">
                 {{ i.label }}
                 <SelectItemIndicator><CheckIcon aria-hidden="true" class="size-3.5" /></SelectItemIndicator>

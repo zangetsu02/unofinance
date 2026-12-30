@@ -55,7 +55,7 @@ const group = 'px-4 pt-2.5 pb-1 text-[11px] font-medium text-faint'
 <template>
   <Dialog :open="isOpen" @open-change="(v: boolean) => (isOpen = v)">
     <DialogBackdrop class="fixed inset-0 bg-bg/60" />
-    <DialogContent class="fixed top-[15vh] left-1/2 w-155 max-w-[calc(100vw-2rem)] -translate-x-1/2 overflow-hidden rounded-[10px] border border-line-strong bg-panel text-[13px] text-text shadow-lg">
+    <DialogContent class="fixed top-[15vh] left-1/2 w-155 max-w-[calc(100vw-2rem)] -translate-x-1/2 overflow-hidden rounded-[10px] border border-line-strong bg-panel text-sm text-text shadow-lg">
       <DialogTitle class="sr-only">
         {{ t('palette.title') }}
       </DialogTitle>

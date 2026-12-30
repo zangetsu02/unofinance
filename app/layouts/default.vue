@@ -16,10 +16,12 @@ useShortcuts({
 </script>
 
 <template>
-  <div class="grid h-dvh grid-cols-[232px_1fr] bg-bg text-[13px] leading-[1.45] text-text">
+  <div class="grid h-dvh grid-cols-[232px_1fr] bg-bg text-sm text-text">
     <AppSidebar />
     <main class="overflow-auto">
-      <slot />
+      <div class="mx-auto w-full max-w-[1280px] pb-10">
+        <slot />
+      </div>
     </main>
     <CommandPalette />
     <ShortcutsHelp />

@@ -9,7 +9,7 @@ useHead({ title: () => (notFound.value ? t('error.notFoundTitle') : t('error.pag
 </script>
 
 <template>
-  <main class="grid min-h-screen place-items-center bg-bg px-4 text-[13px] text-text">
+  <main class="grid min-h-screen place-items-center bg-bg px-4 text-sm text-text">
     <div class="flex flex-col items-center gap-2 text-center">
       <p class="text-faint">
         {{ error.statusCode }}

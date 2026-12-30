@@ -32,10 +32,9 @@
     "accent": "Accent",
     "language": "Lingua / Language",
     "themes": { "system": "System", "dark": "Dark", "light": "Light" },
-    "accents": { "grafite": "Graphite", "indaco": "Indigo", "smeraldo": "Emerald", "ambra": "Amber" }
+    "accents": { "blu": "Blue", "grafite": "Graphite", "smeraldo": "Emerald", "ambra": "Amber" }
   },
   "nav": {
-    "breadcrumb": "Breadcrumb",
     "search": "Search or run a command",
     "contexts": "Contexts",
     "signOut": "Sign out",

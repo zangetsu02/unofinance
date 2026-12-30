@@ -11,7 +11,7 @@ const kbd = 'rounded border border-b-2 border-line-strong bg-panel px-1.5 py-0.5
 <template>
   <Dialog :open="isOpen" @open-change="(v: boolean) => (isOpen = v)">
     <DialogBackdrop class="fixed inset-0 bg-bg/60" />
-    <DialogContent class="fixed top-1/4 left-1/2 w-96 -translate-x-1/2 rounded-lg border border-line-strong bg-panel p-4 text-[13px] text-text shadow-lg">
+    <DialogContent class="fixed top-1/4 left-1/2 w-96 -translate-x-1/2 rounded-lg border border-line-strong bg-panel p-4 text-sm text-text shadow-lg">
       <DialogTitle class="mb-3 font-semibold">
         {{ t('shortcuts.title') }}
       </DialogTitle>

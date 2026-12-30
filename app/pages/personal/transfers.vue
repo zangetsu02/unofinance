@@ -61,7 +61,7 @@ const seg = {
 
 <template>
   <div>
-    <AppHeader :context="t('common.personalFinance')" :page="t('personalNav.transfers')" />
+    <AppHeader :page="t('personalNav.transfers')" />
 
     <div class="flex flex-col gap-6 p-5">
       <p v-if="failed" role="alert" class="flex items-center gap-1.5 text-warn">
@@ -131,7 +131,7 @@ const seg = {
 
     <AlertDialog :controller="confirm.controller">
       <AlertDialogBackdrop class="fixed inset-0 bg-bg/60" />
-      <ConfirmContent v-slot="{ state }" class="fixed top-1/4 left-1/2 w-96 -translate-x-1/2 rounded-lg border border-line-strong bg-panel p-4 text-[13px] text-text shadow-lg">
+      <ConfirmContent v-slot="{ state }" class="fixed top-1/4 left-1/2 w-96 -translate-x-1/2 rounded-lg border border-line-strong bg-panel p-4 text-sm text-text shadow-lg">
         <AlertDialogTitle class="font-semibold">
           {{ t('transfers.unlinkTitle') }}
         </AlertDialogTitle>

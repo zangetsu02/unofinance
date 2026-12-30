@@ -96,7 +96,7 @@ const seg = {
 }
 const select = {
   trigger: `${input} flex w-full items-center gap-2 text-left data-placeholder:text-muted`,
-  content: 'max-h-(--available-height) min-w-(--anchor-width) overflow-auto rounded-md border border-line-strong bg-panel p-1 text-[13px] text-text shadow-lg',
+  content: 'max-h-(--available-height) min-w-(--anchor-width) overflow-auto rounded-md border border-line-strong bg-panel p-1 text-sm text-text shadow-lg',
   item: 'flex cursor-default items-center gap-2 rounded px-2 py-1 outline-none data-highlighted:bg-hover'
 }
 </script>
@@ -104,7 +104,7 @@ const select = {
 <template>
   <Dialog :open="open" @open-change="(v: boolean) => (open = v)">
     <DialogBackdrop class="fixed inset-0 bg-bg/60" />
-    <DialogContent class="fixed top-[6%] left-1/2 max-h-[90vh] w-lg -translate-x-1/2 overflow-y-auto rounded-lg border border-line-strong bg-panel p-4 text-[13px] text-text shadow-lg">
+    <DialogContent class="fixed top-[6%] left-1/2 max-h-[90vh] w-lg -translate-x-1/2 overflow-y-auto rounded-lg border border-line-strong bg-panel p-4 text-sm text-text shadow-lg">
       <form class="flex flex-col gap-3" novalidate @submit.prevent="submit">
         <div class="flex flex-col gap-1">
           <DialogTitle class="font-semibold">

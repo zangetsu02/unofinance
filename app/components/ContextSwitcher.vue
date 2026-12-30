@@ -54,7 +54,7 @@ const item = 'flex cursor-default items-center gap-2 rounded-md px-2 py-1.5 text
       <span class="truncate">{{ currentLabel }}</span>
       <ChevronsUpDownIcon aria-hidden="true" class="ml-auto size-3.5 text-faint" />
     </MenuTrigger>
-    <MenuContent align="start" class="min-w-52 rounded-lg border border-line-strong bg-panel p-1 text-[13px] text-text shadow-lg">
+    <MenuContent align="start" class="min-w-52 rounded-lg border border-line-strong bg-panel p-1 text-sm text-text shadow-lg">
       <MenuItem v-for="c in contexts" :key="c.id" :value="c.to" :class="item">
         {{ c.label }}
       </MenuItem>
@@ -68,7 +68,7 @@ const item = 'flex cursor-default items-center gap-2 rounded-md px-2 py-1.5 text
   <Dialog :open="dialogOpen" @open-change="(v: boolean) => (dialogOpen = v)">
     <DialogBackdrop class="fixed inset-0 bg-bg/60" />
     <!-- The menu item that opened it is gone once the menu closes: return focus to the switcher. -->
-    <DialogContent final-focus="#context-switcher" class="fixed top-1/4 left-1/2 w-96 -translate-x-1/2 rounded-lg border border-line-strong bg-panel p-4 text-[13px] text-text shadow-lg">
+    <DialogContent final-focus="#context-switcher" class="fixed top-1/4 left-1/2 w-96 -translate-x-1/2 rounded-lg border border-line-strong bg-panel p-4 text-sm text-text shadow-lg">
       <form class="flex flex-col gap-3" novalidate @submit.prevent="submit">
         <div class="flex flex-col gap-1">
           <DialogTitle class="font-semibold">

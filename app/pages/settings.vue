@@ -2,14 +2,14 @@
 import { Field, FieldLabel } from '@ui-sdk/vue/field'
 import { Radio, RadioGroup, RadioIndicator } from '@ui-sdk/vue/radio'
 import { SegmentedControl, SegmentedControlIndicator, SegmentedControlItem } from '@ui-sdk/vue/segmented-control'
-import type { Accent, ThemeChoice } from '#shared/theme'
+import { ACCENTS, type Accent, type ThemeChoice } from '#shared/theme'
 
 const { t, locale, locales, setLocale } = useI18n()
 useHead({ title: () => `${t('common.settings')} · UnoFinance` })
 const { theme, accent, themeState, accentState, resolvedTheme } = usePreferencesUi()
 
 const themeValues: ThemeChoice[] = ['system', 'dark', 'light']
-const accentValues: Accent[] = ['grafite', 'indaco', 'smeraldo', 'ambra']
+const accentValues = ACCENTS
 const languages = computed(() => locales.value.map(l => ({ value: l.code, label: l.name ?? l.code })))
 const seg = {
   root: 'relative inline-flex w-fit isolate rounded-md border border-line bg-panel p-0.5',
@@ -20,7 +20,7 @@ const seg = {
 
 <template>
   <div>
-    <AppHeader context="UnoFinance" :page="t('common.settings')" />
+    <AppHeader :page="t('common.settings')" />
     <div class="flex max-w-xl flex-col gap-6 p-5">
       <Field>
         <FieldLabel>{{ t('settings.theme') }}</FieldLabel>

@@ -4,6 +4,7 @@
  *
  * - `cents` (required): integer cents.
  * - `tone`: `'none'` (default) keeps the text colour; `'auto'` uses `pos` above zero, `neg` below, text colour at zero.
+ * - `size`: `'body'` (default) or `'lead'`, the page's headline figure: the cents shrink so the euros read first.
  *
  * Renders an inline `<span>`; right-align it in its cell (`text-right` / `num` on the cell).
  *
@@ -11,7 +12,7 @@
  */
 import { formatMoney, type AppLocale } from '#shared/format'
 
-const props = withDefaults(defineProps<{ cents: number, tone?: 'auto' | 'none' }>(), { tone: 'none' })
+const props = withDefaults(defineProps<{ cents: number, tone?: 'auto' | 'none', size?: 'body' | 'lead' }>(), { tone: 'none', size: 'body' })
 const { locale } = useI18n()
 
 // [before, ',56', after]: the last separator and two digits are the cents in every locale formatMoney supports.
@@ -24,5 +25,5 @@ const color = computed(() => (props.tone === 'auto' && props.cents > 0 ? 'text-p
 </script>
 
 <template>
-  <span :class="['num', color]">{{ parts[0] }}<span class="text-muted">{{ parts[1] }}</span>{{ parts[2] }}</span>
+  <span :class="['num', color, size === 'lead' && 'text-lead']">{{ parts[0] }}<span :class="['text-muted', size === 'lead' && 'text-[0.55em] tracking-normal']">{{ parts[1] }}</span>{{ parts[2] }}</span>
 </template>

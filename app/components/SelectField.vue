@@ -24,7 +24,7 @@ const model = defineModel<string | null>({ required: true })
         <SelectValue class="truncate" />
         <ChevronDownIcon aria-hidden="true" class="size-3.5 shrink-0 text-muted" />
       </SelectTrigger>
-      <SelectContent class="z-50 max-h-(--available-height) min-w-(--anchor-width) overflow-y-auto rounded-md border border-line-strong bg-panel p-1 text-[13px] text-text shadow-lg">
+      <SelectContent class="z-50 max-h-(--available-height) min-w-(--anchor-width) overflow-y-auto rounded-md border border-line-strong bg-panel p-1 text-sm text-text shadow-lg">
         <SelectItem
           v-for="item in items"
           :key="item.value"

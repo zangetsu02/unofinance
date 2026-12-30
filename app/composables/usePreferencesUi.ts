@@ -1,6 +1,6 @@
 import { createCookieStorage, createPreference } from '@ui-sdk/core'
 import { usePreference } from '@ui-sdk/vue/preferences'
-import { ACCENTS, resolveTheme, THEME_CHOICES } from '#shared/theme'
+import { ACCENTS, DEFAULT_ACCENT, resolveTheme, THEME_CHOICES } from '#shared/theme'
 
 const MAX_AGE = 60 * 60 * 24 * 365
 
@@ -9,7 +9,7 @@ export function createPreferencesUi(cookie: string | null | undefined) {
   return {
     // The attributes are applied by applyPreferencesToHead, not by <Preferences>: 'system' must become dark/light.
     theme: createPreference({ values: THEME_CHOICES, defaultValue: 'system', attribute: 'data-theme-choice', storage: createCookieStorage('uf-theme', opts) }),
-    accent: createPreference({ values: ACCENTS, defaultValue: 'grafite', attribute: 'data-accent', storage: createCookieStorage('uf-accent', opts) })
+    accent: createPreference({ values: ACCENTS, defaultValue: DEFAULT_ACCENT, attribute: 'data-accent', storage: createCookieStorage('uf-accent', opts) })
   }
 }
 

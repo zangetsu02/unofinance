@@ -40,7 +40,7 @@ watch(() => props.suggestion, (s) => {
 
 <template>
   <ToastRegion :toaster="toast" :aria-label="t('transactions.notifications')" class="fixed right-4 bottom-4 z-50 flex w-[380px] flex-col gap-2">
-    <Toast class="flex items-center gap-3 rounded-lg border border-line-strong bg-panel p-3 text-[13px] text-text shadow-lg">
+    <Toast class="flex items-center gap-3 rounded-lg border border-line-strong bg-panel p-3 text-sm text-text shadow-lg">
       <ToastTitle class="grow" />
       <ToastAction v-slot="{ state }" class="shrink-0 rounded-md bg-acc px-2.5 py-1 font-semibold text-on-acc outline-none focus-visible:ring-2 focus-visible:ring-acc focus-visible:ring-offset-2 focus-visible:ring-offset-panel data-pending:opacity-60">
         {{ state.error ? t('transactions.retry') : t('transactions.createRule') }}

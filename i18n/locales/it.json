@@ -32,10 +32,9 @@
     "accent": "Accento",
     "language": "Lingua / Language",
     "themes": { "system": "Sistema", "dark": "Scuro", "light": "Chiaro" },
-    "accents": { "grafite": "Grafite", "indaco": "Indaco", "smeraldo": "Smeraldo", "ambra": "Ambra" }
+    "accents": { "blu": "Blu", "grafite": "Grafite", "smeraldo": "Smeraldo", "ambra": "Ambra" }
   },
   "nav": {
-    "breadcrumb": "Percorso",
     "search": "Cerca o esegui",
     "contexts": "Contesti",
     "signOut": "Esci",

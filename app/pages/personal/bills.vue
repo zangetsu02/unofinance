@@ -84,7 +84,7 @@ const pillWarn = 'rounded-full border border-warn/40 bg-warn/10 px-1.5 text-[11p
 
 <template>
   <div>
-    <AppHeader :context="t('common.personalFinance')" :page="t('personalNav.bills')">
+    <AppHeader :page="t('personalNav.bills')">
       <Button :class="[btn, 'ml-auto py-1 font-semibold']" @click="detect">
         <ScanSearchIcon aria-hidden="true" class="size-3.5" />{{ t('bills.detect') }}
       </Button>
@@ -182,7 +182,7 @@ const pillWarn = 'rounded-full border border-warn/40 bg-warn/10 px-1.5 text-[11p
 
     <AlertDialog :controller="confirm.controller">
       <AlertDialogBackdrop class="fixed inset-0 bg-bg/60" />
-      <ConfirmContent v-slot="{ state }" class="fixed top-1/4 left-1/2 w-96 -translate-x-1/2 rounded-lg border border-line-strong bg-panel p-4 text-[13px] text-text shadow-lg">
+      <ConfirmContent v-slot="{ state }" class="fixed top-1/4 left-1/2 w-96 -translate-x-1/2 rounded-lg border border-line-strong bg-panel p-4 text-sm text-text shadow-lg">
         <AlertDialogTitle class="font-semibold">
           {{ t('bills.deleteTitle', { name: state.payload?.name ?? '' }) }}
         </AlertDialogTitle>

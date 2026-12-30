@@ -13,7 +13,7 @@ const editing = ref(false)
 
 <template>
   <div>
-    <AppHeader :context="t('common.personalFinance')" :page="t('common.dashboard')">
+    <AppHeader :page="t('common.dashboard')">
       <DashboardEditButton v-model="editing" />
     </AppHeader>
     <DashboardGrid context="personal" kind="personal" :editing="editing" />

@@ -74,7 +74,7 @@ const heading = 'text-[11.5px] font-medium text-faint'
 
 <template>
   <div>
-    <AppHeader :context="t('common.personalFinance')" :page="t('personalNav.categories')">
+    <AppHeader :page="t('personalNav.categories')">
       <button id="categories-new" type="button" :class="[ring, 'ml-auto flex items-center gap-2 rounded-md bg-acc px-2.5 py-1 font-semibold text-on-acc focus-visible:ring-offset-2 focus-visible:ring-offset-bg']" @click="openDialog(null)">
         <PlusIcon aria-hidden="true" class="size-3.5" />{{ t('categories.new') }}
         <kbd class="rounded border border-current/35 px-1 text-[11px] leading-none opacity-80">{{ createKey }}</kbd>
@@ -165,7 +165,7 @@ const heading = 'text-[11.5px] font-medium text-faint'
 
     <AlertDialog :controller="confirm.controller">
       <AlertDialogBackdrop class="fixed inset-0 bg-bg/60" />
-      <ConfirmContent v-slot="{ state }" class="fixed top-1/4 left-1/2 w-96 -translate-x-1/2 rounded-lg border border-line-strong bg-panel p-4 text-[13px] text-text shadow-lg">
+      <ConfirmContent v-slot="{ state }" class="fixed top-1/4 left-1/2 w-96 -translate-x-1/2 rounded-lg border border-line-strong bg-panel p-4 text-sm text-text shadow-lg">
         <AlertDialogTitle class="font-semibold">
           {{ state.payload?.title }}
         </AlertDialogTitle>

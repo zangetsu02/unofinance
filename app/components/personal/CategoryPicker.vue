@@ -33,7 +33,7 @@ const ring = 'outline-none focus-visible:ring-2 focus-visible:ring-acc'
 <template>
   <Dialog :open="open" @open-change="(v: boolean) => (open = v)">
     <DialogBackdrop class="fixed inset-0 bg-bg/60" />
-    <DialogContent class="fixed top-[14%] left-1/2 flex w-md -translate-x-1/2 flex-col gap-3 rounded-lg border border-line-strong bg-panel p-4 text-[13px] text-text shadow-lg">
+    <DialogContent class="fixed top-[14%] left-1/2 flex w-md -translate-x-1/2 flex-col gap-3 rounded-lg border border-line-strong bg-panel p-4 text-sm text-text shadow-lg">
       <div class="flex flex-col gap-1">
         <DialogTitle class="font-semibold">
           {{ t('transactions.pickerTitle') }}
@@ -44,7 +44,7 @@ const ring = 'outline-none focus-visible:ring-2 focus-visible:ring-acc'
       </div>
       <Combobox default-open auto-highlight :modal="false" @value-change="(v: string | null) => pick(v)">
         <ComboboxInput autofocus :aria-label="t('transactions.searchCategory')" :placeholder="t('transactions.searchCategory')" :class="[ring, 'w-full rounded-md border border-line-strong bg-bg px-2 py-1.5']" />
-        <ComboboxContent :side-offset="4" class="max-h-72 w-(--anchor-width) overflow-y-auto rounded-md border border-line-strong bg-panel p-1 text-[13px] text-text shadow-lg">
+        <ComboboxContent :side-offset="4" class="max-h-72 w-(--anchor-width) overflow-y-auto rounded-md border border-line-strong bg-panel p-1 text-sm text-text shadow-lg">
           <ComboboxEmpty class="px-2 py-1.5 text-muted">
             {{ t('transactions.noCategories') }}
           </ComboboxEmpty>

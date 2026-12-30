@@ -128,7 +128,7 @@ const ring = 'outline-none focus-visible:ring-2 focus-visible:ring-acc'
 const btn = `${ring} inline-flex items-center gap-1 rounded-md border border-line-strong bg-panel px-2 py-1 hover:bg-hover`
 const iconBtn = `${ring} grid size-7 place-items-center rounded-md text-muted hover:bg-hover hover:text-text`
 const control = `${ring} rounded-md border border-line-strong bg-panel px-2 py-1`
-const popup = 'min-w-(--anchor-width) max-h-72 overflow-y-auto rounded-md border border-line-strong bg-panel p-1 text-[13px] text-text shadow-lg'
+const popup = 'min-w-(--anchor-width) max-h-72 overflow-y-auto rounded-md border border-line-strong bg-panel p-1 text-sm text-text shadow-lg'
 const item = 'cursor-default rounded px-2 py-1 data-highlighted:bg-hover data-selected:font-semibold'
 const th = 'px-3.5 py-1.5 font-medium'
 const kbd = 'rounded border border-line-strong px-1 text-[11px] leading-none'
@@ -137,7 +137,7 @@ const badge = 'inline-flex items-center rounded border px-1.5 text-[11px] whites
 
 <template>
   <div>
-    <AppHeader :context="t('common.personalFinance')" :page="t('personalNav.transactions')">
+    <AppHeader :page="t('personalNav.transactions')">
       <Button :class="[ring, 'ml-auto flex items-center gap-2 rounded-md bg-acc px-2.5 py-1 font-semibold text-on-acc focus-visible:ring-offset-2 focus-visible:ring-offset-bg']" @click="openTxn(null)">
         <PlusIcon aria-hidden="true" class="size-3.5" />{{ t('transactions.new') }}
         <kbd class="rounded border border-current/35 px-1 text-[11px] leading-none opacity-80">{{ createKey }}</kbd>

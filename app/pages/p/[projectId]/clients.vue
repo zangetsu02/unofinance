@@ -37,7 +37,7 @@ const cell = 'border-b border-line px-3 py-2'
 
 <template>
   <div>
-    <AppHeader :context="project!.name" :page="t('nav.clients')">
+    <AppHeader :page="t('nav.clients')">
       <SegmentedControl :value="String(year ?? thisYear)" :aria-label="t('clients.year')" class="relative ml-auto flex rounded-md border border-line p-0.5" @value-change="(v: string | null) => v && (year = Number(v) === thisYear ? null : Number(v))">
         <SegmentedControlIndicator class="absolute top-(--segmented-control-indicator-top) left-(--segmented-control-indicator-left) h-(--segmented-control-indicator-height) w-(--segmented-control-indicator-width) rounded bg-hover transition-[left,width]" />
         <SegmentedControlItem v-for="y in years" :key="y" :value="String(y)" :class="[ring, 'relative num rounded px-2 py-0.5 text-muted data-checked:text-text']">

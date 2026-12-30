@@ -79,7 +79,7 @@ const pillWarn = `${pill} border-warn/40 bg-warn/10 text-warn`
 
 <template>
   <div>
-    <AppHeader :context="project!.name" :page="t('nav.resources')">
+    <AppHeader :page="t('nav.resources')">
       <Button :class="[ring, 'ml-auto inline-flex items-center gap-1.5 rounded-md bg-acc px-2.5 py-1 font-semibold text-on-acc focus-visible:ring-offset-2 focus-visible:ring-offset-bg']" @click="openResource(null)">
         <PlusIcon aria-hidden="true" class="size-3.5" />{{ t('resources.new') }}<kbd class="rounded border border-on-acc/30 px-1 text-[11px] leading-none">C</kbd>
       </Button>
@@ -214,7 +214,7 @@ const pillWarn = `${pill} border-warn/40 bg-warn/10 text-warn`
 
     <Dialog :open="!!deactivating" @open-change="(v: boolean) => !v && (deactivating = null)">
       <DialogBackdrop class="fixed inset-0 bg-bg/60" />
-      <DialogContent class="fixed top-1/4 left-1/2 w-96 -translate-x-1/2 rounded-lg border border-line-strong bg-panel p-4 text-[13px] text-text shadow-lg">
+      <DialogContent class="fixed top-1/4 left-1/2 w-96 -translate-x-1/2 rounded-lg border border-line-strong bg-panel p-4 text-sm text-text shadow-lg">
         <form class="flex flex-col gap-3" novalidate @submit.prevent="confirmDeactivate">
           <div class="flex flex-col gap-1">
             <DialogTitle class="font-semibold">
@@ -244,7 +244,7 @@ const pillWarn = `${pill} border-warn/40 bg-warn/10 text-warn`
 
     <AlertDialog :controller="confirm.controller">
       <AlertDialogBackdrop class="fixed inset-0 bg-bg/60" />
-      <ConfirmContent v-slot="{ state }" class="fixed top-1/4 left-1/2 w-96 -translate-x-1/2 rounded-lg border border-line-strong bg-panel p-4 text-[13px] text-text shadow-lg">
+      <ConfirmContent v-slot="{ state }" class="fixed top-1/4 left-1/2 w-96 -translate-x-1/2 rounded-lg border border-line-strong bg-panel p-4 text-sm text-text shadow-lg">
         <AlertDialogTitle class="font-semibold">
           {{ state.payload?.title }}
         </AlertDialogTitle>

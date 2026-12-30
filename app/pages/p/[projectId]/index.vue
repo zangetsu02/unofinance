@@ -16,7 +16,7 @@ const editing = ref(false)
 
 <template>
   <div>
-    <AppHeader :context="project!.name" :page="t('common.dashboard')">
+    <AppHeader :page="t('common.dashboard')">
       <DashboardEditButton v-model="editing" />
     </AppHeader>
     <DashboardGrid :key="projectId" :context="`project:${projectId}`" kind="project" :editing="editing" />

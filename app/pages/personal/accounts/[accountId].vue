@@ -72,7 +72,7 @@ const heading = 'mb-2 text-[11.5px] font-medium text-faint'
 
 <template>
   <div>
-    <AppHeader :context="t('personalNav.accounts')" :page="account!.name">
+    <AppHeader :page="account!.name">
       <Button :class="[btn, 'ml-auto py-1 font-semibold']" @click="accountOpen = true">
         <PencilIcon aria-hidden="true" class="size-3.5" />{{ t('accounts.edit') }}
       </Button>
@@ -206,7 +206,7 @@ const heading = 'mb-2 text-[11.5px] font-medium text-faint'
 
     <AlertDialog :controller="confirm.controller">
       <AlertDialogBackdrop class="fixed inset-0 bg-bg/60" />
-      <ConfirmContent v-slot="{ state }" class="fixed top-1/4 left-1/2 w-96 -translate-x-1/2 rounded-lg border border-line-strong bg-panel p-4 text-[13px] text-text shadow-lg">
+      <ConfirmContent v-slot="{ state }" class="fixed top-1/4 left-1/2 w-96 -translate-x-1/2 rounded-lg border border-line-strong bg-panel p-4 text-sm text-text shadow-lg">
           <AlertDialogTitle class="font-semibold">
             {{ state.payload?.title }}
           </AlertDialogTitle>

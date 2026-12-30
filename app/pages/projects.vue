@@ -74,12 +74,12 @@ const { highlighted } = useListShortcuts({ onCreate: openNew, items, onOpen: ope
 const ring = 'outline-none focus-visible:ring-2 focus-visible:ring-acc'
 const btn = `${ring} rounded-md border border-line-strong bg-panel px-2.5 py-1 font-semibold hover:bg-hover`
 const iconBtn = `${ring} grid size-7 place-items-center rounded-md text-muted hover:bg-hover hover:text-text`
-const dialog = 'fixed top-1/4 left-1/2 w-96 -translate-x-1/2 rounded-lg border border-line-strong bg-panel p-4 text-[13px] text-text shadow-lg'
+const dialog = 'fixed top-1/4 left-1/2 w-96 -translate-x-1/2 rounded-lg border border-line-strong bg-panel p-4 text-sm text-text shadow-lg'
 </script>
 
 <template>
   <div>
-    <AppHeader :context="t('nav.projects')" :page="t('projectsPage.title')">
+    <AppHeader :page="t('projectsPage.title')">
       <button id="projects-new" type="button" :class="[ring, 'ml-auto flex items-center gap-2 rounded-md bg-acc px-2.5 py-1 font-semibold text-on-acc focus-visible:ring-offset-2 focus-visible:ring-offset-bg']" @click="openNew">
         <PlusIcon aria-hidden="true" class="size-3.5" />{{ t('common.newProject') }}
         <kbd class="rounded border border-current/35 px-1 text-[11px] leading-none opacity-80">{{ createKey }}</kbd>
