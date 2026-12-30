@@ -45,12 +45,17 @@
   },
   "nav": {
     "search": "Search or run a command",
-    "contexts": "Contexts",
     "signOut": "Sign out",
     "switchContext": "Switch context",
     "projects": "Projects",
     "clients": "Clients",
-    "resources": "Resources"
+    "resources": "Resources",
+    "allProjects": "All projects",
+    "accounts": "Accounts",
+    "needsReview": "Needs review",
+    "manage": "Manage",
+    "openMenu": "Open menu",
+    "total": "Total"
   },
   "palette": {
     "title": "Command palette",

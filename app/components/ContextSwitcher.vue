@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ChevronsUpDownIcon, CircleAlertIcon, PlusIcon } from '@lucide/vue'
+import { ChevronsUpDownIcon, CircleAlertIcon, FolderKanbanIcon, PlusIcon } from '@lucide/vue'
 
 const { t } = useI18n()
 const { contexts, current, createProject } = useContexts()
@@ -49,8 +49,8 @@ const item = 'flex cursor-default items-center gap-2 rounded-md px-2 py-1.5 text
 
 <template>
   <Menu @action="onAction">
-    <MenuTrigger id="context-switcher" :class="[ring, 'flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left font-semibold hover:bg-hover']" :title="t('nav.switchContext')">
-      <span aria-hidden="true" class="grid size-4.5 place-items-center rounded-[5px] bg-acc text-[11px] font-bold text-on-acc">{{ initials }}</span>
+    <MenuTrigger id="context-switcher" :class="[ring, 'flex w-full items-center gap-2.5 rounded-lg px-2 py-2 text-left font-semibold hover:bg-hover']" :title="t('nav.switchContext')">
+      <span aria-hidden="true" class="grid size-7 shrink-0 place-items-center rounded-md bg-acc text-[12px] font-bold text-on-acc">{{ initials }}</span>
       <span class="truncate">{{ currentLabel }}</span>
       <ChevronsUpDownIcon aria-hidden="true" class="ml-auto size-3.5 text-faint" />
     </MenuTrigger>
@@ -59,6 +59,9 @@ const item = 'flex cursor-default items-center gap-2 rounded-md px-2 py-1.5 text
         {{ c.label }}
       </MenuItem>
       <MenuSeparator class="my-1 h-px bg-line" />
+      <MenuItem value="/projects" :class="item">
+        <FolderKanbanIcon aria-hidden="true" class="size-3.5" />{{ t('nav.allProjects') }}
+      </MenuItem>
       <MenuItem value="new" :class="item">
         <PlusIcon aria-hidden="true" class="size-3.5" />{{ t('common.newProject') }}
       </MenuItem>

@@ -76,7 +76,7 @@ afterEach(async () => {
 describe('reports page', () => {
   it('shows the month figures, the category table with comparisons and the top expenses', async () => {
     const w = await mount()
-    expect(plain(document.querySelector('header')?.textContent)).toContain('dicembre 2026')
+    expect(plain(document.querySelector('main header')?.textContent)).toContain('dicembre 2026')
     expect(cells(row('Ristoranti'))).toBe('Ristoranti 40,00 € 90,00 € 60,00 € -50,00 €')
     expect(cells(row('Casa'))).toBe('Casa 800,00 € 750,00 € 760,00 € +50,00 €')
     expect(row('Senza categoria')).toBeTruthy()
@@ -113,7 +113,7 @@ describe('reports page', () => {
     const w = await mount()
     calls.length = 0
     button('Mese precedente').click()
-    await vi.waitFor(() => expect(plain(document.querySelector('header')?.textContent)).toContain('novembre 2026'))
+    await vi.waitFor(() => expect(plain(document.querySelector('main header')?.textContent)).toContain('novembre 2026'))
     await vi.waitFor(() => expect([...new Set(calls.map(c => c.path))].sort()).toEqual(['/api/reports/month', '/api/reports/top', '/api/reports/trend']))
     expect(calls.find(c => c.path === '/api/reports/month')?.query).toEqual({ month: '2026-11' })
     expect(calls.find(c => c.path === '/api/reports/top')?.query).toEqual({ from: '2026-11-01', to: '2026-11-30' })

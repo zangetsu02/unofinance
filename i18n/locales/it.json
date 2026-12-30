@@ -45,12 +45,17 @@
   },
   "nav": {
     "search": "Cerca o esegui",
-    "contexts": "Contesti",
     "signOut": "Esci",
     "switchContext": "Cambia contesto",
     "projects": "Progetti",
     "clients": "Clienti",
-    "resources": "Risorse"
+    "resources": "Risorse",
+    "allProjects": "Tutti i progetti",
+    "accounts": "Conti",
+    "needsReview": "Da rivedere",
+    "manage": "Gestisci",
+    "openMenu": "Apri menu",
+    "total": "Totale"
   },
   "palette": {
     "title": "Palette comandi",
