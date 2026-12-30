@@ -1,6 +1,7 @@
 <script setup lang="ts">
 /**
  * Horizontal bars, one row per item: label, bar from a shared zero baseline, amount. Values below zero draw no bar.
+ * A bar with a `hue` takes its category colour; the others use their tone.
  * A screen-reader table carries the same values; the visual rows are hidden from assistive tech.
  */
 import { formatMoney, type AppLocale } from '#shared/format'
@@ -21,17 +22,20 @@ const money = (cents: number) => formatMoney(cents, locale.value as AppLocale)
         v-for="(b, i) in bars"
         :key="i"
         :title="`${b.label}: ${money(b.valueCents)}`"
-        class="grid grid-cols-[minmax(0,9rem)_1fr_auto] items-center gap-3 px-3.5 py-1.5 hover:bg-hover"
+        class="grid grid-cols-[minmax(0,10rem)_1fr_auto] items-center gap-3 px-4 py-2 hover:bg-hover"
       >
-        <span class="truncate">{{ b.label }}</span>
+        <span class="flex min-w-0 items-center gap-2">
+          <span v-if="b.hue" :data-hue="b.hue" class="size-2.5 shrink-0 rounded-sm bg-(--hue-fg)" />
+          <span class="truncate">{{ b.label }}</span>
+        </span>
         <!-- The inner svg clips the bar: rounded at the value end, square at the baseline. -->
         <svg class="h-2 w-full">
-          <svg v-if="pct(b.valueCents) > 0" :width="`${pct(b.valueCents)}%`" height="8">
-            <rect width="100%" height="8" rx="4" :class="fill[b.tone]" />
-            <rect width="4" height="8" :class="fill[b.tone]" />
+          <svg v-if="pct(b.valueCents) > 0" :width="`${pct(b.valueCents)}%`" height="8" :data-hue="b.hue ?? undefined">
+            <rect width="100%" height="8" rx="4" :class="b.hue ? 'fill-(--hue-fg)' : fill[b.tone]" />
+            <rect width="4" height="8" :class="b.hue ? 'fill-(--hue-fg)' : fill[b.tone]" />
           </svg>
         </svg>
-        <MoneyAmount :cents="b.valueCents" class="text-right" />
+        <MoneyAmount :cents="b.valueCents" class="text-right font-medium" />
       </li>
     </ul>
     <table class="sr-only">

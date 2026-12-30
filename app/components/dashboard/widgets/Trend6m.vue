@@ -7,7 +7,7 @@ const series = computed(() => trendSeries(data.value.trend, { income: t('reports
 </script>
 
 <template>
-  <DashboardWidgetCard :title="t('widgets.trend-6m')" to="/personal/reports" :link-label="t('personalWidgets.openReports')">
-    <ChartsLineChart :series="series" :caption="t('widgets.trend-6m')" />
+  <DashboardWidgetCard class="md:col-span-2" :title="t('widgets.trend-6m')" to="/personal/reports" :link-label="t('personalWidgets.openReports')">
+    <ChartsColumnChart :series="series" :caption="t('widgets.trend-6m')" />
   </DashboardWidgetCard>
 </template>
