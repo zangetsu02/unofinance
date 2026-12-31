@@ -39,7 +39,7 @@ watch(() => props.suggestion, (s) => {
 </script>
 
 <template>
-  <ToastRegion :toaster="toast" :aria-label="t('transactions.notifications')" class="fixed right-4 bottom-4 z-50 flex w-[380px] flex-col gap-2">
+  <ToastRegion :toaster="toast" :aria-label="t('transactions.notifications')" class="fixed right-4 bottom-4 left-4 z-50 flex flex-col gap-2 sm:left-auto sm:w-95">
     <Toast class="flex items-center gap-3 rounded-lg border border-line-strong bg-panel p-3 text-sm text-text shadow-lg">
       <ToastTitle class="grow" />
       <ToastAction v-slot="{ state }" class="btn-primary shrink-0">
