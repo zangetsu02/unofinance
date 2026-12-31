@@ -38,7 +38,8 @@ registerEndpoint('/api/import-templates', () => templates)
 registerEndpoint('/api/imports', (e: Ev) => e.method === 'GET'
   ? [{ id: IMP, accountId: CHK, fileName: 'ottobre.csv', rowCount: 7, createdAt: '2026-12-01T10:00:00Z' }]
   : record(e, { import: { id: IMP, accountId: CHK }, created: 2, proposedTransfers: 1, matchedBills: 0 }))
-registerEndpoint('/api/imports/preview', (e: Ev) => record(e, preview))
+let previewReply: unknown = preview
+registerEndpoint('/api/imports/preview', (e: Ev) => record(e, previewReply))
 registerEndpoint(`/api/imports/${IMP}`, (e: Ev) => record(e, null))
 
 const plain = (s: string | null | undefined) => s?.replace(/[\u00a0\u202f]/g, ' ').replace(/\s+/g, ' ').trim()
@@ -76,7 +77,10 @@ async function toPreview() {
   await vi.waitFor(() => expect(checkbox('Seleziona la riga 2')).toBeTruthy())
 }
 
-beforeEach(() => (sent.length = 0))
+beforeEach(() => {
+  sent.length = 0
+  previewReply = preview
+})
 afterEach(() => (document.body.innerHTML = ''))
 
 describe('import page', () => {
@@ -118,6 +122,35 @@ describe('import page', () => {
     await vi.waitFor(() => expect(sent).toHaveLength(2))
     expect(sent[1]).toMatchObject({ method: 'POST', path: '/api/imports', body: { accountId: CHK, templateId: null, fileName: 'novembre.csv', lines: [3] } })
     await vi.waitFor(() => expect(plain(document.querySelector('main')!.textContent)).toContain('2 movimenti importati'))
+    w.unmount()
+  })
+
+  it('reads the format from the file when there is no template', async () => {
+    const w = await mountPage()
+    await upload('Data operazione,Nome,Importo\n03/11/2026,ENEL,-12.50\n05/11/2026,BAR,-2.50\n')
+    button('Avanti').click()
+    await vi.waitFor(() => expect(document.querySelector('main table')).toBeTruthy())
+    const checked = [...document.querySelectorAll('main [data-slot="segmented-control-item"][data-checked]')].map(i => plain(i.textContent))
+    expect(checked).toEqual([',', '1,234.56', 'Uscite negative', 'Una colonna'])
+    expect(plain(document.querySelector('main')!.textContent)).toContain('Colonne e formati riconosciuti dal file')
+    w.unmount()
+  })
+
+  it('groups errors of one kind and offers the number format that reads them', async () => {
+    const text = 'Data;Descrizione;Importo\n03/11/2026;ENEL;-12.50\n05/11/2026;BAR;-2.50\n'
+    previewReply = { rows: [], errors: [{ line: 2, reason: 'amount' }, { line: 3, reason: 'amount' }] }
+    const w = await mountPage()
+    await upload(text)
+    button('Avanti').click()
+    await vi.waitFor(() => expect(document.querySelector('main table')).toBeTruthy())
+    ;[...document.querySelectorAll<HTMLElement>('main [data-slot="segmented-control-item"]')].find(i => plain(i.textContent) === '1.234,56')!.click()
+    await flushPromises()
+    button('Anteprima').click()
+    await vi.waitFor(() => expect(plain(document.querySelector('main')!.textContent)).toContain('2 righe (2, 3): importo non valido'))
+    previewReply = preview
+    button('Usa 1,234.56 e riprova').click()
+    await vi.waitFor(() => expect(sent).toHaveLength(2))
+    expect(sent[1]).toMatchObject({ path: '/api/imports/preview', body: { options: { numberFormat: 'dot' } } })
     w.unmount()
   })
 

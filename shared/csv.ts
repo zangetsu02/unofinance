@@ -1,5 +1,5 @@
 import { fingerprint } from './ledger'
-import type { DateFormat, ImportTemplateOptions, ParsedRow, RowError } from './personal-types'
+import { DATE_FORMATS, type DateFormat, type ImportTemplateOptions, type ParsedRow, type RowError } from './personal-types'
 
 /** UTF-8 when the bytes are valid UTF-8 (BOM stripped), else Windows-1252, what Italian banks export. */
 export function decodeCsv(bytes: Uint8Array): { text: string, encoding: 'utf-8' | 'windows-1252' } {
@@ -110,4 +110,81 @@ export function mapRows(text: string, options: ImportTemplateOptions): { rows: P
     rows.push({ line, bookedOn, amountCents, description, note, fingerprint: fingerprint(bookedOn, amountCents, description) })
   }
   return { rows, errors }
+}
+
+const sample = <T>(xs: T[], n = 30) => xs.slice(0, n)
+const mostly = (cells: string[], ok: (s: string) => boolean) => {
+  const filled = cells.filter(c => c.trim())
+  return filled.length > 0 && filled.filter(ok).length / filled.length >= 0.8
+}
+const looksAmount = (s: string) => parseSignedAmount(s, 'comma') !== null || parseSignedAmount(s, 'dot') !== null
+const firstDateFormat = (cells: string[]) => DATE_FORMATS.find(f => mostly(cells, c => parseDate(c, f) !== null))
+
+// Header names in order of preference: a clean merchant name beats a bank's long description.
+const HEADS = {
+  date: [/^data operazione$/i, /^data$/i, /^date$/i, /^(data|date)\b/i],
+  description: [/^nome$/i, /^(merchant|payee|beneficiario)/i, /^descrizione$/i, /^description$/i, /descrizione|description|causale|dettagli|details/i],
+  amount: [/^totale$/i, /^importo\b/i, /^amount$/i, /importo|amount|^netto$|^lordo$/i],
+  inflow: [/^(entrate|accrediti|avere|credit)/i],
+  outflow: [/^(uscite|addebiti|dare|debit)/i],
+  note: [/^descrizione$/i, /^(note|causale|memo|tipologia|tipo)$/i]
+}
+
+/**
+ * Best guess at how to read a bank export: delimiter, preamble lines, header, columns (by header name, else by what
+ * the cells hold), number and date format, sign, and whether it is a PayPal activity export. The user checks it.
+ */
+export function guessOptions(text: string): ImportTemplateOptions {
+  // The delimiter that splits most records into the same number of cells.
+  const delimiter = ([';', ','] as const).map((d) => {
+    const lens = sample(records(text, d), 40).map(r => r.cells.length)
+    const mode = lens.sort((a, b) => lens.filter(x => x === b).length - lens.filter(x => x === a).length)[0] ?? 1
+    return { d, score: mode > 1 ? lens.filter(x => x === mode).length * mode : 0 }
+  }).sort((a, b) => b.score - a.score)[0]!.d
+  const all = records(text, delimiter).map(r => r.cells.map(c => c.trim()))
+  const width = Math.max(...sample(all, 40).map(r => r.length))
+  // The header is the first full-width row that names a date column; data starts after it.
+  const headerAt = all.findIndex(r => r.length === width && r.some(c => HEADS.date.some(re => re.test(c))))
+  const dataAt = headerAt >= 0 ? headerAt + 1 : all.findIndex(r => r.length === width && r.some(c => firstDateFormat([c])))
+  const head = headerAt >= 0 ? all[headerAt]! : []
+  const rows = sample(all.slice(Math.max(0, dataAt)))
+  const col = (i: number) => rows.map(r => r[i] ?? '')
+  const filled = (i: number) => col(i).filter(Boolean).length >= rows.length / 2
+  const byHead = (key: keyof typeof HEADS, taken: number[] = []) => {
+    for (const re of HEADS[key]) {
+      const i = head.findIndex((h, k) => re.test(h) && !taken.includes(k) && (key === 'note' || filled(k)))
+      if (i >= 0) return i
+    }
+    return -1
+  }
+  const range = [...Array(width).keys()]
+  let date = byHead('date')
+  if (date < 0) date = range.find(i => firstDateFormat(col(i))) ?? 0
+  let amount = byHead('amount', [date])
+  const inflow = byHead('inflow', [date])
+  const outflow = byHead('outflow', [date, inflow])
+  const split = amount < 0 && inflow >= 0 && outflow >= 0
+  if (amount < 0 && !split) amount = [...range].reverse().find(i => i !== date && mostly(col(i), looksAmount)) ?? Math.min(2, width - 1)
+  const used = split ? [date, inflow, outflow] : [date, amount]
+  let description = byHead('description', used)
+  if (description < 0) {
+    const avg = (i: number) => col(i).reduce((s, c) => s + c.length, 0)
+    description = range.filter(i => !used.includes(i)).sort((a, b) => avg(b) - avg(a))[0] ?? 1
+  }
+  const noteAt = byHead('note', [...used, description])
+  const amountCells = split ? [...col(inflow), ...col(outflow)] : col(amount)
+  const plain = amountCells.map(c => c.replace(/[\s€+-]/g, ''))
+  const numberFormat = plain.some(c => /,\d{1,2}$/.test(c)) ? 'comma' : plain.some(c => /\.\d{1,2}$/.test(c)) ? 'dot' : 'comma'
+  // Card exports list spending as positive figures: a clear positive majority means the sign is inverted.
+  const signs = split ? [] : col(amount).map(c => parseSignedAmount(c, numberFormat)).filter((n): n is number => n !== null && n !== 0)
+  const sign = signs.length >= 3 && signs.filter(n => n > 0).length / signs.length > 0.6 ? 'inverted' : 'signed'
+  const paypal = head.some(h => /^codice transazione$|^transaction id$/i.test(h))
+  return {
+    delimiter, skipRows: Math.max(0, headerAt >= 0 ? headerAt : dataAt), hasHeader: headerAt >= 0, numberFormat,
+    dateFormat: firstDateFormat(col(date)) ?? 'DD/MM/YYYY', sign, ...(paypal ? { mode: 'paypal' as const } : {}),
+    columns: {
+      date, description, ...(noteAt >= 0 ? { note: noteAt } : {}),
+      ...(split ? { inflow, outflow } : { amount })
+    }
+  }
 }

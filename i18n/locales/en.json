@@ -481,7 +481,6 @@
     "saveTemplate": "Save as template",
     "templateFailed": "Couldn’t save the template, try again",
     "errorsTitle": "One row not read | {n} rows not read",
-    "errorLine": "Line {line}: {reason}",
     "reasons": {
       "date": "invalid date",
       "amount": "invalid amount",
@@ -525,7 +524,12 @@
     "unmatchedTitle": "{n} payment with no PayPal debit on this account | {n} payments with no PayPal debit on this account",
     "unmatchedHint": "Paid from PayPal balance or credit, or debited more than 4 days later. Add them by hand from Movements if needed.",
     "confirmPaypal": "Rename {n} movement | Rename {n} movements",
-    "renamed": "{n} movement now has its merchant name | {n} movements now have their merchant name"
+    "renamed": "{n} movement now has its merchant name | {n} movements now have their merchant name",
+    "errorGroup": "Line {lines}: {reason} | {n} lines ({lines}): {reason}",
+    "fixHint": "With the {format} format these lines would read.",
+    "fixApply": "Use {format} and retry",
+    "guessed": "Columns and formats read from the file: check them in the table.",
+    "dropPaypal": "Drop the PayPal activity CSV here"
   },
   "categories": {
     "new": "New category",

@@ -481,7 +481,6 @@
     "saveTemplate": "Salva come template",
     "templateFailed": "Impossibile salvare il template, riprova",
     "errorsTitle": "Una riga non letta | {n} righe non lette",
-    "errorLine": "Riga {line}: {reason}",
     "reasons": {
       "date": "data non valida",
       "amount": "importo non valido",
@@ -525,7 +524,12 @@
     "unmatchedTitle": "{n} pagamento senza addebito PayPal su questo conto | {n} pagamenti senza addebito PayPal su questo conto",
     "unmatchedHint": "Pagati con saldo o credito PayPal, oppure addebitati più di 4 giorni dopo. Se servono, aggiungili a mano da Movimenti.",
     "confirmPaypal": "Rinomina {n} movimento | Rinomina {n} movimenti",
-    "renamed": "{n} movimento ora ha il nome del negozio | {n} movimenti ora hanno il nome del negozio"
+    "renamed": "{n} movimento ora ha il nome del negozio | {n} movimenti ora hanno il nome del negozio",
+    "errorGroup": "Riga {lines}: {reason} | {n} righe ({lines}): {reason}",
+    "fixHint": "Con il formato {format} queste righe si leggerebbero.",
+    "fixApply": "Usa {format} e riprova",
+    "guessed": "Colonne e formati riconosciuti dal file: controllali nella tabella.",
+    "dropPaypal": "Trascina qui il CSV delle attività PayPal"
   },
   "categories": {
     "new": "Nuova categoria",

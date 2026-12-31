@@ -2,9 +2,9 @@
 import { CheckIcon, CircleAlertIcon, MinusIcon, Undo2Icon, UploadIcon } from '@lucide/vue'
 import { AlertDialog, AlertDialogBackdrop, AlertDialogClose, AlertDialogContent, AlertDialogDescription, AlertDialogTitle, createConfirm } from '@ui-sdk/vue/alert-dialog'
 import { Checkbox, CheckboxGroup, CheckboxIndicator } from '@ui-sdk/vue/checkbox'
-import { decodeCsv } from '#shared/csv'
+import { decodeCsv, guessOptions, mapRows } from '#shared/csv'
 import { formatDate, type AppLocale } from '#shared/format'
-import type { Account, Category, ImportTemplate, ImportTemplateOptions, ParsedRow, RowError } from '#shared/personal-types'
+import { DATE_FORMATS, type Account, type Category, type ImportTemplate, type ImportTemplateOptions, type ParsedRow, type RowError } from '#shared/personal-types'
 import { categoryLabels } from '#shared/ledger'
 
 // `replaces` is set in PayPal mode: the account's movement this row will rename.
@@ -43,14 +43,17 @@ const paypal = computed(() => options.value.mode === 'paypal')
 const kindItems = computed(() => (['movements', 'paypal'] as const).map(v => ({ value: v, label: t(`import.fileKinds.${v}`) })))
 const accountItems = computed(() => accounts.value.map(a => ({ value: a.id, label: a.name })))
 const templateItems = computed(() => [{ value: NEW, label: t('import.newTemplate') }, ...templates.value.map(tp => ({ value: tp.id, label: tp.name }))])
-watch(templateId, (id) => {
-  const saved = templates.value.find(tp => tp.id === id)
-  options.value = saved ? structuredClone(toRaw(saved.options)) : defaultOptions()
-})
+// A saved template wins; otherwise the file is read for a best guess, which the user checks in the next step.
+const startingOptions = () => {
+  const saved = templates.value.find(tp => tp.id === templateId.value)
+  return saved ? structuredClone(toRaw(saved.options)) : file.value ? guessOptions(file.value.text) : defaultOptions()
+}
+watch(templateId, () => (options.value = startingOptions()))
 
 async function chooseFile(files: File[]) {
   const f = files[0]
   file.value = f ? { name: f.name, ...decodeCsv(new Uint8Array(await f.arrayBuffer())) } : null
+  options.value = startingOptions()
   error.value = ''
 }
 
@@ -60,6 +63,27 @@ const selected = ref<string[]>([])
 const selectedRows = computed(() => preview.value.rows.filter(r => selected.value.includes(String(r.line))))
 const inflowCents = computed(() => selectedRows.value.reduce((s, r) => s + Math.max(r.amountCents, 0), 0))
 const outflowCents = computed(() => selectedRows.value.reduce((s, r) => s + Math.min(r.amountCents, 0), 0))
+// Errors of one kind read as one line; when another number or date format would read those rows, offer it.
+const errorGroups = computed(() => {
+  const by = new Map<RowError['reason'], number[]>()
+  for (const e of preview.value.errors) by.set(e.reason, [...by.get(e.reason) ?? [], e.line])
+  return [...by].map(([reason, lines]) => ({ reason, lines }))
+})
+const formatFix = computed<Partial<ImportTemplateOptions> | null>(() => {
+  if (!file.value || !preview.value.errors.length) return null
+  const failing = (o: ImportTemplateOptions) => mapRows(file.value!.text, o).errors.length
+  const now = failing(options.value)
+  const tries: Partial<ImportTemplateOptions>[] = [
+    { numberFormat: options.value.numberFormat === 'comma' ? 'dot' : 'comma' },
+    ...DATE_FORMATS.filter(f => f !== options.value.dateFormat).map(dateFormat => ({ dateFormat }))
+  ]
+  return tries.map(fix => ({ fix, n: failing({ ...options.value, ...fix }) })).filter(x => x.n < now).sort((a, b) => a.n - b.n)[0]?.fix ?? null
+})
+const fixLabel = (fix: Partial<ImportTemplateOptions>) => fix.numberFormat ? t(`import.numberFormats.${fix.numberFormat}`) : fix.dateFormat!
+function applyFix() {
+  options.value = { ...options.value, ...formatFix.value }
+  loadPreview()
+}
 const labels = computed(() => categoryLabels(categories.value))
 const categoryName = (id: string | null) => (id ? labels.value.get(id) : undefined)
 const byId = computed(() => new Map(categories.value.map(c => [c.id, c])))
@@ -199,7 +223,7 @@ const box = `${ring} grid size-4 place-items-center rounded border border-line-s
         <FileInput accept=".csv,text/csv,text/plain" :max-size="MAX_BYTES" @value-change="chooseFile" @reject="error = t('import.tooLarge')">
           <FileInputDropzone class="flex flex-col items-start gap-2 rounded-lg border border-dashed border-line-strong bg-bg p-4 text-muted data-dragging:border-acc">
             <p class="flex items-center gap-2">
-              <UploadIcon aria-hidden="true" class="size-4" />{{ t('import.drop') }}
+              <UploadIcon aria-hidden="true" class="size-4" />{{ t(paypal ? 'import.dropPaypal' : 'import.drop') }}
             </p>
             <FileInputTrigger :class="btn">
               {{ t('import.chooseFile') }}
@@ -217,6 +241,9 @@ const box = `${ring} grid size-4 place-items-center rounded border border-line-s
       </section>
 
       <section v-else-if="step === 'mapping'" :class="card">
+        <p v-if="templateId === NEW" class="text-muted">
+          {{ t('import.guessed') }}
+        </p>
         <PersonalTemplateForm v-model:options="options" :text="file!.text" />
         <form class="flex flex-wrap items-end gap-2" @submit.prevent="saveTemplate">
           <Field class="flex flex-col gap-1">
@@ -245,10 +272,16 @@ const box = `${ring} grid size-4 place-items-center rounded border border-line-s
             <CircleAlertIcon aria-hidden="true" class="size-3.5 shrink-0" />{{ t('import.errorsTitle', preview.errors.length) }}
           </p>
           <ul class="ml-5 list-disc text-muted">
-            <li v-for="e in preview.errors" :key="e.line">
-              {{ t('import.errorLine', { line: e.line, reason: t(`import.reasons.${e.reason}`) }) }}
+            <li v-for="g in errorGroups" :key="g.reason">
+              {{ t('import.errorGroup', { n: g.lines.length, reason: t(`import.reasons.${g.reason}`), lines: g.lines.slice(0, 8).join(', ') + (g.lines.length > 8 ? '…' : '') }, g.lines.length) }}
             </li>
           </ul>
+          <p v-if="formatFix" class="flex flex-wrap items-center gap-2">
+            {{ t('import.fixHint', { format: fixLabel(formatFix) }) }}
+            <Button :class="btn" @click="applyFix">
+              {{ t('import.fixApply', { format: fixLabel(formatFix) }) }}
+            </Button>
+          </p>
         </div>
         <p v-if="!preview.rows.length" class="text-muted">
           {{ t(paypal ? 'import.paypalNoRows' : 'import.noRows') }}

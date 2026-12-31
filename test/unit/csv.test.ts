@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { decodeCsv, mapRows, parseCsv, parseDate, parseSignedAmount } from '../../shared/csv'
+import { readFileSync } from 'node:fs'
+import { decodeCsv, guessOptions, mapRows, parseCsv, parseDate, parseSignedAmount } from '../../shared/csv'
 import type { ImportTemplateOptions } from '../../shared/personal-types'
 
 const base: ImportTemplateOptions = {
@@ -111,5 +112,45 @@ describe('mapRows', () => {
     const { rows, errors } = mapRows(text, { ...base, skipRows: 1, columns: { date: 0, description: 1, amount: 2 } })
     expect(rows.map(r => [r.line, r.amountCents, r.description])).toEqual([[4, -1250, 'Bar; centro Milano'], [6, 123456, 'Rimborso è']])
     expect(errors).toEqual([{ line: 7, reason: 'date' }])
+  })
+})
+
+describe('guessOptions', () => {
+  const file = (name: string) => decodeCsv(new Uint8Array(readFileSync(new URL(`../fixtures/csv/${name}`, import.meta.url)))).text
+
+  it('reads an Italian bank export with a preamble', () => {
+    expect(guessOptions(file('bank-oct-nov-win1252.csv'))).toEqual({
+      delimiter: ';', skipRows: 2, hasHeader: true, numberFormat: 'comma', dateFormat: 'DD/MM/YYYY', sign: 'signed',
+      columns: { date: 0, description: 1, amount: 2, note: 3 }
+    })
+  })
+
+  it('reads a card export with dot decimals and positive spending', () => {
+    expect(guessOptions(file('card-nov.csv'))).toEqual({
+      delimiter: ',', skipRows: 0, hasHeader: true, numberFormat: 'dot', dateFormat: 'YYYY-MM-DD', sign: 'inverted',
+      columns: { date: 0, description: 1, amount: 2 }
+    })
+  })
+
+  it('prefers the merchant name and keeps the bank description as note (Hype)', () => {
+    const hype = 'Data operazione,Data contabile,Iban,Tipologia,Nome,Descrizione,Importo ( € )\n'
+      + '30/12/2026,,IT20X,Pagamento,eni,DISTRIBUTORE ENI VALMONTONE,-66.35\n'
+      + '30/12/2026,30/12/2026,IT20X,Addebito diretto,Unidata s p a,FAT 231754,-27.9\n'
+      + '29/12/2026,,IT20X,Pagamento,Tabacchi,TABACCHI ROMA,-4\n'
+    expect(guessOptions(hype)).toEqual({
+      delimiter: ',', skipRows: 0, hasHeader: true, numberFormat: 'dot', dateFormat: 'DD/MM/YYYY', sign: 'signed',
+      columns: { date: 0, description: 4, amount: 6, note: 5 }
+    })
+  })
+
+  it('recognises a PayPal activity export, its Totale and its mode', () => {
+    const paypal = '"Data","Orario","Fuso orario","Nome","Tipo","Stato","Valuta","Importo","Tariffe","Totale","Codice transazione","Descrizione"\n'
+      + '"09/12/2026","00:50:59","CET","Crunchyroll, LLC","Pagamento","Completata","EUR","-7,49","0,00","-7,49","7NH","" \n'
+      + '"09/12/2026","00:50:59","CET","","Bonifico","In sospeso","EUR","7,49","0,00","7,49","8JD",""\n'
+      + '"15/12/2026","12:52:49","CET","Valve","Pagamento","Completata","EUR","-5,98","0,00","-5,98","9XX",""\n'
+    expect(guessOptions(paypal)).toMatchObject({
+      delimiter: ',', skipRows: 0, hasHeader: true, numberFormat: 'comma', dateFormat: 'DD/MM/YYYY', sign: 'signed', mode: 'paypal',
+      columns: { date: 0, description: 3, amount: 9 }
+    })
   })
 })
