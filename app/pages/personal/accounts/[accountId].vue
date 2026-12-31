@@ -72,7 +72,7 @@ async function removeJar(jar: Jar) {
 const ring = 'outline-none focus-visible:ring-2 focus-visible:ring-acc'
 const btn = `${ring} inline-flex items-center gap-1 rounded-md border border-line-strong bg-panel px-2 py-0.5 hover:bg-hover`
 const figure = 'flex min-w-0 flex-wrap items-baseline justify-between gap-x-3 px-4 py-3 sm:block sm:px-5 sm:py-4'
-const amount = 'text-base font-semibold sm:mt-1 sm:text-card-lead'
+const amount = 'text-section sm:mt-1 sm:text-card-lead'
 const heading = 'mb-3 text-section text-text'
 const menuItem = 'flex cursor-default items-center gap-2 rounded-md px-2 py-1.5 text-muted outline-none data-highlighted:bg-hover data-highlighted:text-text'
 </script>

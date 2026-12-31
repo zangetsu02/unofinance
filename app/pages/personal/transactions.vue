@@ -162,7 +162,7 @@ const kbd = 'rounded border border-line-strong px-1 text-micro leading-none'
           <dt class="text-muted">
             {{ t('transactions.count') }}
           </dt>
-          <dd class="mt-1 text-base font-semibold sm:text-card-lead">
+          <dd class="mt-1 text-section sm:text-card-lead">
             {{ txns.length }}
           </dd>
         </div>
@@ -170,7 +170,7 @@ const kbd = 'rounded border border-line-strong px-1 text-micro leading-none'
           <dt class="text-muted">
             {{ t('transactions.kinds.income') }}
           </dt>
-          <dd class="mt-1 text-base font-semibold sm:text-card-lead">
+          <dd class="mt-1 text-section sm:text-card-lead">
             <MoneyAmount :cents="totals.income" tone="auto" />
           </dd>
         </div>
@@ -178,7 +178,7 @@ const kbd = 'rounded border border-line-strong px-1 text-micro leading-none'
           <dt class="text-muted">
             {{ t('transactions.kinds.expense') }}
           </dt>
-          <dd class="mt-1 text-base font-semibold sm:text-card-lead">
+          <dd class="mt-1 text-section sm:text-card-lead">
             <MoneyAmount :cents="totals.spending" tone="auto" />
           </dd>
         </div>
