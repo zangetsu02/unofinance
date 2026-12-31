@@ -48,7 +48,7 @@ async function onAction(value: string) {
 }
 
 const kbd = 'rounded border border-b-2 border-line-strong bg-panel px-1.5 py-0.5 text-[11px] leading-none text-muted'
-const row = 'flex items-center gap-2.5 px-4 py-2 text-muted outline-none data-highlighted:bg-hover data-highlighted:text-text data-highlighted:shadow-[inset_2px_0_0_var(--color-acc)]'
+const row = 'flex items-center gap-2.5 px-4 py-2 text-muted outline-none data-highlighted:bg-hover data-highlighted:text-text'
 const group = 'px-4 pt-2.5 pb-1 text-[11px] font-medium text-faint'
 </script>
 
