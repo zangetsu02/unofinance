@@ -19,6 +19,7 @@ const MAX_DAYS = 30
 const DAY_MS = 86_400_000
 
 const candidates = ref<Txn[]>([])
+const loading = ref(false)
 const error = ref('')
 const pending = ref(false)
 
@@ -35,10 +36,13 @@ watch(open, async (v) => {
   if (!v || !props.txn) return
   candidates.value = []
   error.value = ''
+  loading.value = true
   try {
     await load(props.txn)
   } catch {
     error.value = t('transactions.loadFailed')
+  } finally {
+    loading.value = false
   }
 })
 
@@ -77,14 +81,17 @@ const heading = 'text-section text-text'
           {{ t('transactions.pairTitle') }}
         </DialogTitle>
         <DialogDescription class="text-muted">
-          {{ t('transactions.pairDescription', { description: txn?.description ?? '' }) }}
+          {{ t('transactions.pairDescription', { description: txn ? txnTitle(txn) : '' }) }}
         </DialogDescription>
       </div>
       <section class="flex flex-col gap-1">
         <h3 :class="heading">
           {{ t('transactions.candidates') }}
         </h3>
-        <p v-if="!candidates.length" class="text-muted">
+        <p v-if="loading" class="text-muted" aria-live="polite">
+          {{ t('reports.loading') }}
+        </p>
+        <p v-else-if="!candidates.length && !error" class="text-muted">
           {{ t('transactions.noCandidates') }}
         </p>
         <Button v-for="c in candidates" :key="c.id" :disabled="pending" :class="option" @click="withTxn(c)">
