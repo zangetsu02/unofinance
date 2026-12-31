@@ -72,6 +72,33 @@ export function proposeTransfers(txns: Txn[], accounts: Pick<Account, 'id' | 'ki
   return out
 }
 
+export const PAYPAL = /paypal/i
+
+/**
+ * Pairs each named payment of a PayPal export with the account's own "PayPal" movement of the same amount, closest
+ * date first, at most `maxDays` apart. Rows without a merchant (PayPal topping itself up from the bank) or naming
+ * PayPal itself are not payments to name and are left out; named payments with no movement to pair are `unmatched`.
+ */
+export function matchPaypal(rows: ParsedRow[], txns: Txn[], maxDays = 4): { matched: { row: ParsedRow, txn: Txn }[], unmatched: ParsedRow[] } {
+  const candidates = txns.filter(t => PAYPAL.test(t.description)).sort(byDate)
+  const used = new Set<string>()
+  const matched: { row: ParsedRow, txn: Txn }[] = []
+  const unmatched: ParsedRow[] = []
+  for (const row of rows.filter(r => r.description && !PAYPAL.test(r.description)).sort((a, b) => a.bookedOn.localeCompare(b.bookedOn))) {
+    let best: Txn | null = null
+    for (const t of candidates) {
+      if (used.has(t.id) || t.amountCents !== row.amountCents) continue
+      const gap = dayGap(row.bookedOn, t.bookedOn)
+      if (gap <= maxDays && (!best || gap < dayGap(row.bookedOn, best.bookedOn))) best = t
+    }
+    if (best) {
+      used.add(best.id)
+      matched.push({ row, txn: best })
+    } else unmatched.push(row)
+  }
+  return { matched, unmatched }
+}
+
 export const isReported = (t: { transfer: { status: string } | null }) => t.transfer?.status !== 'confirmed'
 
 // Where a reported transaction counts: the top-level category kind decides, uncategorized goes by sign.

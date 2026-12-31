@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { categoryLabels, fingerprint, isReported, markDuplicates, matchRule, merchantKey, monthReport, norm, proposeTransfers, topExpenses, trend } from '../../shared/ledger'
+import { categoryLabels, fingerprint, isReported, markDuplicates, matchPaypal, matchRule, merchantKey, monthReport, norm, proposeTransfers, topExpenses, trend } from '../../shared/ledger'
 import type { Category, ParsedRow, Rule, Txn } from '../../shared/personal-types'
 
 let seq = 0
@@ -122,5 +122,28 @@ describe('categoryLabels', () => {
       { id: 'bollette', parentId: 'casa', name: 'Bollette', kind: 'expense' }
     ])
     expect([...labels]).toEqual([['casa', 'Casa'], ['bollette', 'Casa › Bollette']])
+  })
+})
+
+describe('matchPaypal', () => {
+  const at = (line: number, bookedOn: string, amountCents: number, description: string) => ({ ...row(bookedOn, amountCents, description), line })
+  it('names the bank PayPal movement of the same amount, skipping top-ups and PayPal itself', () => {
+    const hostinger = txn({ bookedOn: '2026-12-29', amountCents: -1951, description: 'Paypal Europe S.a.r.l. et cie S.c.a' })
+    const other = txn({ bookedOn: '2026-12-25', amountCents: -1951, description: 'Hostinger diretto' })
+    const r = matchPaypal([
+      at(2, '2026-12-25', -1951, 'Hostinger International Limited'),
+      at(3, '2026-12-25', 1951, ''),
+      at(4, '2026-12-22', -9617, 'PayPal (Europe) S.à r.l. et Cie, SCA'),
+      at(5, '2026-12-23', -17591, 'Zalando SE')
+    ], [other, hostinger])
+    expect(r.matched.map(m => [m.row.line, m.txn.id])).toEqual([[2, hostinger.id]])
+    expect(r.unmatched.map(u => u.line)).toEqual([5])
+  })
+
+  it('pairs repeated equal payments one to one, closest date first, and not beyond maxDays', () => {
+    const [a, b, late] = [txn({ bookedOn: '2026-12-27', amountCents: -5000, description: 'PAYPAL' }), txn({ bookedOn: '2026-12-28', amountCents: -5000, description: 'PAYPAL' }), txn({ bookedOn: '2027-01-05', amountCents: -5000, description: 'PAYPAL' })]
+    const r = matchPaypal([at(2, '2026-12-26', -5000, '888 Italia'), at(3, '2026-12-27', -5000, '888 Italia'), at(4, '2026-12-27', -5000, '888 Italia')], [late, b, a])
+    expect(r.matched.map(m => [m.row.line, m.txn.id])).toEqual([[2, a.id], [3, b.id]])
+    expect(r.unmatched.map(u => u.line)).toEqual([4])
   })
 })

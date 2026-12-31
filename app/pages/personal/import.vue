@@ -7,7 +7,9 @@ import { formatDate, type AppLocale } from '#shared/format'
 import type { Account, Category, ImportTemplate, ImportTemplateOptions, ParsedRow, RowError } from '#shared/personal-types'
 import { categoryLabels } from '#shared/ledger'
 
-type PreviewRow = ParsedRow & { duplicate: boolean, categoryId: string | null }
+// `replaces` is set in PayPal mode: the account's movement this row will rename.
+type PreviewRow = ParsedRow & { duplicate: boolean, categoryId: string | null, replaces?: { bookedOn: string, description: string } }
+type PaypalPreview = { matched: (ParsedRow & { txn: { bookedOn: string, description: string }, categoryId: string | null })[], unmatched: ParsedRow[], errors: RowError[] }
 type ImportRecord = { id: string, accountId: string, fileName: string, rowCount: number, createdAt: string }
 type ImportResult = { import: ImportRecord, created: number, proposedTransfers: number, matchedBills: number }
 
@@ -37,6 +39,8 @@ const file = ref<{ name: string, text: string, encoding: string } | null>(null)
 const error = ref('')
 const pending = ref(false)
 
+const paypal = computed(() => options.value.mode === 'paypal')
+const kindItems = computed(() => (['movements', 'paypal'] as const).map(v => ({ value: v, label: t(`import.fileKinds.${v}`) })))
 const accountItems = computed(() => accounts.value.map(a => ({ value: a.id, label: a.name })))
 const templateItems = computed(() => [{ value: NEW, label: t('import.newTemplate') }, ...templates.value.map(tp => ({ value: tp.id, label: tp.name }))])
 watch(templateId, (id) => {
@@ -51,7 +55,7 @@ async function chooseFile(files: File[]) {
 }
 
 // Preview
-const preview = ref<{ rows: PreviewRow[], errors: RowError[] }>({ rows: [], errors: [] })
+const preview = ref<{ rows: PreviewRow[], errors: RowError[], unmatched: ParsedRow[] }>({ rows: [], errors: [], unmatched: [] })
 const selected = ref<string[]>([])
 const selectedRows = computed(() => preview.value.rows.filter(r => selected.value.includes(String(r.line))))
 const inflowCents = computed(() => selectedRows.value.reduce((s, r) => s + Math.max(r.amountCents, 0), 0))
@@ -81,14 +85,27 @@ const saveTemplate = () => run(async () => {
   templateName.value = ''
 }, 'import.templateFailed')
 const loadPreview = () => run(async () => {
-  preview.value = await $fetch('/api/imports/preview', { method: 'POST', body: { accountId: accountId.value, options: options.value, text: file.value!.text } })
+  const body = { accountId: accountId.value, options: options.value, text: file.value!.text }
+  if (paypal.value) {
+    const p = await $fetch<PaypalPreview>('/api/imports/paypal/preview', { method: 'POST', body })
+    preview.value = { rows: p.matched.map(m => ({ ...m, duplicate: false, replaces: m.txn })), errors: p.errors, unmatched: p.unmatched }
+  } else preview.value = { ...await $fetch<{ rows: PreviewRow[], errors: RowError[] }>('/api/imports/preview', { method: 'POST', body }), unmatched: [] }
   // Rows already in the account start unchecked; the user may still import them.
   selected.value = preview.value.rows.filter(r => !r.duplicate).map(r => String(r.line))
   step.value = 'preview'
 })
 
 const result = ref<ImportResult | null>(null)
+const renamed = ref<number | null>(null)
 const confirmImport = () => run(async () => {
+  if (paypal.value) {
+    const r = await $fetch<{ updated: number }>('/api/imports/paypal', {
+      method: 'POST', body: { accountId: accountId.value, options: options.value, text: file.value!.text, lines: selectedRows.value.map(r => r.line) }
+    })
+    renamed.value = r.updated
+    step.value = 'done'
+    return
+  }
   result.value = await $fetch<ImportResult>('/api/imports', {
     method: 'POST',
     body: { accountId: accountId.value, templateId: templateId.value === NEW ? null : templateId.value, fileName: file.value!.name, options: options.value, text: file.value!.text, lines: selectedRows.value.map(r => r.line) }
@@ -100,6 +117,7 @@ const confirmImport = () => run(async () => {
 function restart() {
   file.value = null
   result.value = null
+  renamed.value = null
   step.value = 'file'
 }
 
@@ -127,6 +145,11 @@ const primary = `${ring} inline-flex items-center gap-1.5 rounded-md bg-acc px-2
 const card = 'flex flex-col gap-4 card p-4'
 const th = 'px-3 py-1.5 font-medium'
 const warn = 'flex items-center gap-1.5 text-warn'
+const seg = {
+  root: 'relative inline-flex w-fit isolate rounded-md border border-line bg-panel p-0.5',
+  indicator: 'absolute -z-10 rounded bg-hover top-(--segmented-control-indicator-top) left-(--segmented-control-indicator-left) w-(--segmented-control-indicator-width) h-(--segmented-control-indicator-height)',
+  item: 'rounded border border-transparent px-3 py-1 text-muted outline-none focus-visible:ring-2 focus-visible:ring-acc data-[checked]:border-line-strong data-[checked]:font-semibold data-[checked]:text-text'
+}
 const box = `${ring} grid size-4 place-items-center rounded border border-line-strong bg-bg data-checked:border-acc data-checked:bg-acc data-indeterminate:border-acc data-indeterminate:bg-acc text-on-acc`
 </script>
 
@@ -160,7 +183,19 @@ const box = `${ring} grid size-4 place-items-center rounded border border-line-s
         <div class="flex flex-wrap items-end gap-4">
           <SelectField v-model="accountId" :label="t('import.account')" :items="accountItems" :placeholder="t('import.chooseAccount')" />
           <SelectField v-model="templateId" :label="t('import.template')" :items="templateItems" />
+          <div class="flex flex-col gap-1">
+            <span id="import-kind" class="text-muted">{{ t('import.fileKind') }}</span>
+            <SegmentedControl aria-labelledby="import-kind" :class="seg.root" :value="options.mode ?? 'movements'" @value-change="(v: string | null) => v && (options = { ...options, mode: v as 'movements' | 'paypal' })">
+              <SegmentedControlIndicator :class="seg.indicator" />
+              <SegmentedControlItem v-for="k in kindItems" :key="k.value" :value="k.value" :class="seg.item">
+                {{ k.label }}
+              </SegmentedControlItem>
+            </SegmentedControl>
+          </div>
         </div>
+        <p v-if="paypal" class="text-muted">
+          {{ t('import.paypalHint') }}
+        </p>
         <FileInput accept=".csv,text/csv,text/plain" :max-size="MAX_BYTES" @value-change="chooseFile" @reject="error = t('import.tooLarge')">
           <FileInputDropzone class="flex flex-col items-start gap-2 rounded-lg border border-dashed border-line-strong bg-bg p-4 text-muted data-dragging:border-acc">
             <p class="flex items-center gap-2">
@@ -216,7 +251,7 @@ const box = `${ring} grid size-4 place-items-center rounded border border-line-s
           </ul>
         </div>
         <p v-if="!preview.rows.length" class="text-muted">
-          {{ t('import.noRows') }}
+          {{ t(paypal ? 'import.paypalNoRows' : 'import.noRows') }}
         </p>
         <CheckboxGroup v-else v-model:value="selected" :all-values="preview.rows.map(r => String(r.line))" class="overflow-x-auto rounded-lg border border-line">
           <table class="w-full border-collapse">
@@ -261,6 +296,7 @@ const box = `${ring} grid size-4 place-items-center rounded border border-line-s
                 </td>
                 <td class="px-3 py-1.5">
                   {{ r.description }}
+                  <span v-if="r.replaces" class="block text-meta text-muted">{{ t('import.replaces', { description: r.replaces.description, date: date(r.replaces.bookedOn) }) }}</span>
                   <span v-if="r.duplicate" class="ml-2 inline-flex items-center gap-1 rounded border border-warn/40 bg-warn/10 px-1.5 text-[11px] whitespace-nowrap text-warn">
                     <CircleAlertIcon aria-hidden="true" class="size-3" />{{ t('import.duplicate') }}
                   </span>
@@ -277,15 +313,46 @@ const box = `${ring} grid size-4 place-items-center rounded border border-line-s
         </CheckboxGroup>
         <p class="flex flex-wrap gap-4 text-muted">
           <span>{{ t('import.selected', { n: selectedRows.length, total: preview.rows.length }) }}</span>
-          <span>{{ t('import.inflow') }} <MoneyAmount :cents="inflowCents" tone="auto" /></span>
-          <span>{{ t('import.outflow') }} <MoneyAmount :cents="outflowCents" tone="auto" /></span>
+          <template v-if="!paypal">
+            <span>{{ t('import.inflow') }} <MoneyAmount :cents="inflowCents" tone="auto" /></span>
+            <span>{{ t('import.outflow') }} <MoneyAmount :cents="outflowCents" tone="auto" /></span>
+          </template>
         </p>
+        <div v-if="preview.unmatched.length" class="flex flex-col gap-1">
+          <p class="font-medium">
+            {{ t('import.unmatchedTitle', preview.unmatched.length) }}
+          </p>
+          <p class="text-muted">
+            {{ t('import.unmatchedHint') }}
+          </p>
+          <ul class="mt-1 flex flex-col">
+            <li v-for="u in preview.unmatched" :key="u.line" class="flex gap-3 border-t border-line py-1.5">
+              <span class="w-20 text-muted">{{ date(u.bookedOn) }}</span>
+              <span class="grow">{{ u.description }}</span>
+              <MoneyAmount :cents="u.amountCents" tone="auto" />
+            </li>
+          </ul>
+        </div>
         <div class="flex justify-between">
           <Button :class="btn" @click="step = 'mapping'">
             {{ t('import.back') }}
           </Button>
           <Button :class="primary" :disabled="pending || !selectedRows.length" @click="confirmImport">
-            {{ t('import.confirm', selectedRows.length) }}
+            {{ t(paypal ? 'import.confirmPaypal' : 'import.confirm', selectedRows.length) }}
+          </Button>
+        </div>
+      </section>
+
+      <section v-else-if="renamed !== null" :class="card">
+        <p class="font-semibold">
+          {{ t('import.renamed', renamed) }}
+        </p>
+        <div class="flex flex-wrap gap-2">
+          <NuxtLink :to="`/personal/transactions?accountId=${accountId}`" :class="primary">
+            {{ t('import.toMovements') }}
+          </NuxtLink>
+          <Button :class="btn" @click="restart">
+            {{ t('import.again') }}
           </Button>
         </div>
       </section>

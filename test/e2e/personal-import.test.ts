@@ -189,6 +189,24 @@ describe('personal csv import', async () => {
     expect(await balance(card.id)).toBe(-1299)
   })
 
+  it('names PayPal movements from a PayPal export without adding rows', async () => {
+    const acc = await post<Account>('/api/accounts', { name: 'Hype', kind: 'checking' })
+    const cats = await $fetch<Category[]>('/api/categories', { headers })
+    await post('/api/rules', { pattern: 'HOSTINGER', direction: 'out', categoryId: cats[0]!.id })
+    const bank = await post<Txn>('/api/transactions', { accountId: acc.id, bookedOn: '2026-12-29', amountCents: -1951, description: 'Paypal Europe S.a.r.l.', note: '1055/PAYPAL' })
+    await post<Txn>('/api/transactions', { accountId: acc.id, bookedOn: '2026-12-20', amountCents: -999, description: 'Paypal Europe S.a.r.l.' })
+    const options: ImportTemplateOptions = { delimiter: ',', skipRows: 0, hasHeader: true, numberFormat: 'comma', dateFormat: 'DD/MM/YYYY', sign: 'signed', mode: 'paypal', columns: { date: 0, description: 1, amount: 2 } }
+    const text = '"Data","Nome","Totale"\n"25/12/2026","Hostinger International","-19,51"\n"25/12/2026","","19,51"\n"23/12/2026","Zalando SE","-175,91"\n'
+    const p = await post<{ matched: (ParsedRow & { txn: { id: string } })[], unmatched: ParsedRow[] }>('/api/imports/paypal/preview', { accountId: acc.id, options, text }, 200)
+    expect(p.matched.map(m => [m.line, m.txn.id])).toEqual([[2, bank.id]])
+    expect(p.unmatched.map(u => u.description)).toEqual(['Zalando SE'])
+    expect((await send('/api/imports/paypal', 'POST', { accountId: acc.id, options, text, lines: [4] })).status).toBe(400)
+    expect(await post('/api/imports/paypal', { accountId: acc.id, options, text, lines: [2] }, 200)).toEqual({ updated: 1 })
+    const after = await $fetch<Txn[]>(`/api/transactions?accountId=${acc.id}&month=2026-12`, { headers })
+    expect(after).toHaveLength(2)
+    expect(after.find(x => x.id === bank.id)).toMatchObject({ description: 'Hostinger International', note: 'Paypal Europe S.a.r.l. · 1055/PAYPAL', categoryId: cats[0]!.id, categorySource: 'rule' })
+  })
+
   it('rejects oversized text and foreign accounts', async () => {
     const acc = (await $fetch<Account[]>('/api/accounts', { headers }))[0]!
     const big = 'x'.repeat(6 * 1024 * 1024)

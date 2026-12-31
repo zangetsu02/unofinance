@@ -1,5 +1,5 @@
 import type { H3Event } from 'h3'
-import { and, asc, desc, eq, inArray, isNotNull, isNull, or, sql, type SQL, type SQLWrapper } from 'drizzle-orm'
+import { and, asc, desc, eq, ilike, inArray, isNotNull, isNull, or, sql, type SQL, type SQLWrapper } from 'drizzle-orm'
 import { v7 as uuidv7, validate as isUuid } from 'uuid'
 import { accounts, bills, categories, jarMoves, jars, rules, transactions, transfers } from '../database/schema'
 import { JAR_REFUSALS, type Account, type AccountKind, type Bill, type Category, type Jar, type Rule, type Txn } from '../../shared/personal-types'
@@ -71,6 +71,10 @@ export async function loadTxns(userId: string, where?: SQL, db: Exec = useDB()):
   }
   return rows.map(r => toTxn(r, byTxn.get(r.id) ?? null))
 }
+
+/** The account's movements still named after PayPal: the ones a PayPal export can name. */
+export const loadPaypalTxns = (userId: string, accountId: string, db: Exec = useDB()) =>
+  loadTxns(userId, and(eq(transactions.accountId, accountId), ilike(transactions.description, '%paypal%')), db)
 
 /** Categories in creation order (uuidv7), so seeded parents come before their children. */
 export const loadCategories = async (userId: string, db: Exec = useDB()): Promise<Category[]> =>

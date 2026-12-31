@@ -508,7 +508,19 @@
     "undoOf": "Annulla l’import di {file}",
     "undoTitle": "Annullare l’import di «{file}»?",
     "undoText": "Il movimento importato viene eliminato, con i giroconti e i collegamenti alle bollette. | I {n} movimenti importati vengono eliminati, con i giroconti e i collegamenti alle bollette.",
-    "undoFailed": "Impossibile annullare l’import, riprova"
+    "undoFailed": "Impossibile annullare l’import, riprova",
+    "fileKind": "Tipo di file",
+    "fileKinds": {
+      "movements": "Estratto conto",
+      "paypal": "Pagamenti PayPal"
+    },
+    "paypalHint": "Dà il nome del negozio ai movimenti «PayPal» del conto scelto, senza aggiungere movimenti: le ricariche di PayPal vengono ignorate e la descrizione della banca resta nella nota.",
+    "paypalNoRows": "Nessun pagamento da abbinare: il conto non ha movimenti «PayPal» con lo stesso importo entro 4 giorni.",
+    "replaces": "al posto di «{description}» del {date}",
+    "unmatchedTitle": "{n} pagamento senza addebito PayPal su questo conto | {n} pagamenti senza addebito PayPal su questo conto",
+    "unmatchedHint": "Pagati con saldo o credito PayPal, oppure addebitati più di 4 giorni dopo. Se servono, aggiungili a mano da Movimenti.",
+    "confirmPaypal": "Rinomina {n} movimento | Rinomina {n} movimenti",
+    "renamed": "{n} movimento ora ha il nome del negozio | {n} movimenti ora hanno il nome del negozio"
   },
   "categories": {
     "new": "Nuova categoria",

@@ -508,7 +508,19 @@
     "undoOf": "Undo the import of {file}",
     "undoTitle": "Undo the import of “{file}”?",
     "undoText": "The imported movement is deleted, with its transfers and bill links. | The {n} imported movements are deleted, with their transfers and bill links.",
-    "undoFailed": "Couldn’t undo the import, try again"
+    "undoFailed": "Couldn’t undo the import, try again",
+    "fileKind": "File type",
+    "fileKinds": {
+      "movements": "Bank statement",
+      "paypal": "PayPal payments"
+    },
+    "paypalHint": "Gives the account's «PayPal» movements their merchant's name, without adding movements: PayPal top-ups are ignored and the bank's text stays in the note.",
+    "paypalNoRows": "Nothing to pair: the account has no «PayPal» movements of the same amount within 4 days.",
+    "replaces": "instead of «{description}» on {date}",
+    "unmatchedTitle": "{n} payment with no PayPal debit on this account | {n} payments with no PayPal debit on this account",
+    "unmatchedHint": "Paid from PayPal balance or credit, or debited more than 4 days later. Add them by hand from Movements if needed.",
+    "confirmPaypal": "Rename {n} movement | Rename {n} movements",
+    "renamed": "{n} movement now has its merchant name | {n} movements now have their merchant name"
   },
   "categories": {
     "new": "New category",

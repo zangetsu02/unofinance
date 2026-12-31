@@ -68,6 +68,8 @@ export const importOptionsInput = z.object({
   numberFormat: z.enum(['comma', 'dot']),
   dateFormat: z.enum(DATE_FORMATS),
   sign: z.enum(['signed', 'inverted']),
+  // `paypal` names the account's PayPal movements from a PayPal export instead of importing rows.
+  mode: z.enum(['movements', 'paypal']).optional(),
   // Strict, so a mapping with both `amount` and `inflow`/`outflow` is rejected instead of silently picking one.
   columns: z.union([
     z.strictObject({ ...baseColumns, amount: column }),
@@ -78,6 +80,8 @@ export const importOptionsInput = z.object({
 export const importTemplateInput = z.object({ name: z.string().trim().min(1).max(60), options: importOptionsInput })
 
 export const importPreviewInput = z.object({ accountId: z.uuid(), options: importOptionsInput, text: z.string() })
+
+export const paypalInput = importPreviewInput.extend({ lines: z.array(z.number().int().min(1)).min(1).max(100_000) })
 
 export const importInput = importPreviewInput.extend({
   templateId: z.uuid().nullable().default(null),

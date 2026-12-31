@@ -20,7 +20,7 @@ export const JAR_REFUSALS = { exceedsAvailable: 'Jar exceeds available balance',
 /** Column indexes are 0-based. */
 export type ImportTemplateOptions = {
   delimiter: ',' | ';', skipRows: number, hasHeader: boolean, numberFormat: 'comma' | 'dot', dateFormat: DateFormat,
-  sign: 'signed' | 'inverted',
+  sign: 'signed' | 'inverted', mode?: 'movements' | 'paypal',
   columns: { date: number, description: number, note?: number } & ({ amount: number } | { inflow: number, outflow: number })
 }
 export type ImportTemplate = { id: string, name: string, options: ImportTemplateOptions }
