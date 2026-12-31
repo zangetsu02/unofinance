@@ -6,6 +6,8 @@ import tailwindcss from '@tailwindcss/vite'
 export default defineNuxtConfig({
   modules: ['@nuxt/eslint', '@ui-sdk/vue', '@nuxt/test-utils/module', '@nuxtjs/i18n'],
   css: ['~/assets/css/main.css'],
+  // A short fade between pages; the leave is quick so navigation never feels held back.
+  app: { pageTransition: { name: 'page', mode: 'out-in' } },
   vite: { plugins: [tailwindcss()] },
   runtimeConfig: {
     databaseUrl: '', // NUXT_DATABASE_URL

@@ -61,6 +61,7 @@
 
 /* Controls. One focus style that reads on any surface (outline + offset) and one disabled/sending state. */
 @utility btn {
+  transition: background-color 120ms ease-out, border-color 120ms ease-out, color 120ms ease-out;
   display: inline-flex; align-items: center; justify-content: center; gap: 6px; border-radius: 6px; border: 1px solid var(--line-strong);
   background: var(--panel); padding: 4px 10px; font-weight: 600; color: var(--text); white-space: nowrap;
   &:hover { background: var(--hover); }
@@ -68,6 +69,7 @@
   &:disabled, &[data-pending] { opacity: 0.6; cursor: default; }
 }
 @utility btn-primary {
+  transition: background-color 120ms ease-out, border-color 120ms ease-out, color 120ms ease-out;
   display: inline-flex; align-items: center; justify-content: center; gap: 6px; border-radius: 6px; border: 1px solid transparent;
   background: var(--acc); padding: 4px 10px; font-weight: 600; color: var(--on-acc); white-space: nowrap;
   &:hover { background: color-mix(in oklab, var(--acc) 88%, var(--text)); }
@@ -75,12 +77,14 @@
   &:disabled, &[data-pending] { opacity: 0.6; cursor: default; }
 }
 @utility icon-btn {
+  transition: background-color 120ms ease-out, border-color 120ms ease-out, color 120ms ease-out;
   display: grid; place-items: center; width: 28px; height: 28px; border-radius: 6px; color: var(--muted);
   &:hover { background: var(--hover); color: var(--text); }
   &:focus-visible { outline: 2px solid var(--acc); outline-offset: 0; }
   &:disabled { opacity: 0.3; background: transparent; }
 }
 @utility field {
+  transition: background-color 120ms ease-out, border-color 120ms ease-out, color 120ms ease-out;
   border-radius: 6px; border: 1px solid var(--line-strong); background: var(--bg); padding: 6px 8px;
   &:focus-visible { outline: 2px solid var(--acc); outline-offset: 0; }
   &[data-invalid], &[aria-invalid=true] { border-color: var(--warn); }
@@ -96,6 +100,42 @@
   border: 1px solid var(--line-strong); border-radius: 8px; background: var(--panel); padding: 1rem; color: var(--text); font-size: 14px; line-height: 20px;
 }
 @utility card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--card-shadow); }
+
+/*
+ * Motion. Popups grow from their anchor and leave faster than they came; the page fades in on navigation;
+ * chart bars grow from the zero line the first time they draw. Everything starts from its visible state, so
+ * a lost frame never hides content. Utilities still win: these live in the components layer.
+ */
+@theme { --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1); }
+@layer components {
+  :where([data-slot$="-backdrop"]) { transition: opacity 200ms ease-out; }
+  :where([data-slot$="-backdrop"])[data-starting-style], :where([data-slot$="-backdrop"])[data-ending-style] { opacity: 0; }
+
+  :where([data-slot=dialog-content], [data-slot=alert-dialog-content], [data-slot=menu-content], [data-slot=select-content], [data-slot=combobox-content], [data-slot=popover-content]) {
+    transform-origin: var(--transform-origin, center top);
+    transition: opacity 180ms var(--ease-out-expo), scale 180ms var(--ease-out-expo);
+  }
+  :where([data-slot=dialog-content], [data-slot=alert-dialog-content], [data-slot=menu-content], [data-slot=select-content], [data-slot=combobox-content], [data-slot=popover-content])[data-starting-style] { opacity: 0; scale: 0.97; }
+  :where([data-slot=dialog-content], [data-slot=alert-dialog-content], [data-slot=menu-content], [data-slot=select-content], [data-slot=combobox-content], [data-slot=popover-content])[data-ending-style] { opacity: 0; scale: 0.97; transition-duration: 120ms; transition-timing-function: ease-in; }
+
+  /* The phone menu slides in from the edge it sits on. */
+  .drawer-left { transition: translate 260ms var(--ease-out-expo); }
+  .drawer-left[data-starting-style], .drawer-left[data-ending-style] { opacity: 1; scale: 1; translate: -100% 0; }
+  .drawer-left[data-ending-style] { transition-duration: 180ms; }
+
+  :where([data-slot=toast]) { transition: opacity 220ms var(--ease-out-expo), translate 220ms var(--ease-out-expo); }
+  :where([data-slot=toast])[data-starting-style] { opacity: 0; translate: 0 8px; }
+  :where([data-slot=toast])[data-ending-style] { opacity: 0; translate: 0 4px; transition-duration: 140ms; }
+
+  .page-enter-active { transition: opacity 180ms var(--ease-out-expo), translate 180ms var(--ease-out-expo); }
+  .page-leave-active { transition: opacity 80ms ease-in; }
+  .page-enter-from { opacity: 0; translate: 0 4px; }
+  .page-leave-to { opacity: 0; }
+
+  /* Bars grow from their own baseline edge (set by the chart), a few at a time. */
+  .bar-grow { transform-box: fill-box; animation: bar-grow 520ms var(--ease-out-expo) backwards; animation-delay: calc(var(--i, 0) * 35ms); }
+}
+@keyframes bar-grow { from { scale: var(--grow-from, 1 0); } }
 
 @layer base {
   body { font-feature-settings: "cv11", "ss01"; -webkit-font-smoothing: antialiased; }

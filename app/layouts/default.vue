@@ -35,7 +35,7 @@ useShortcuts({
     </header>
     <Dialog :open="drawerOpen" @open-change="(v: boolean) => (drawerOpen = v)">
       <DialogBackdrop class="fixed inset-0 z-40 bg-bg/60 md:hidden" />
-      <DialogContent class="fixed inset-y-0 left-0 z-50 w-[min(300px,85vw)] shadow-lg md:hidden">
+      <DialogContent class="drawer-left fixed inset-y-0 left-0 z-50 w-[min(300px,85vw)] shadow-lg md:hidden">
         <DialogTitle class="sr-only">
           {{ currentLabel }}
         </DialogTitle>

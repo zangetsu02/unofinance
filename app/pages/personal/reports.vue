@@ -106,7 +106,7 @@ const heading = 'mb-3 text-section text-text'
           </h2>
           <EmptyState v-if="!report?.categories.length" :class="panel" :icon="ChartPieIcon" :title="t('reports.noSpending')" />
           <ul v-else :class="panel">
-            <li v-for="c in report.categories" :key="rowKey(c)" class="border-t border-line first:border-t-0">
+            <li v-for="(c, index) in report.categories" :key="rowKey(c)" class="border-t border-line first:border-t-0">
               <Button :class="[ring, 'flex w-full flex-col gap-1 px-4 py-2.5 text-left hover:bg-hover']" :aria-expanded="open.has(rowKey(c))" @click="toggle(c)">
                 <span class="flex w-full items-center gap-2">
                   <ChevronRightIcon aria-hidden="true" :class="['size-3.5 shrink-0 text-muted transition-transform', open.has(rowKey(c)) && 'rotate-90']" />
@@ -115,7 +115,7 @@ const heading = 'mb-3 text-section text-text'
                 </span>
                 <span class="flex w-full items-center gap-3 pl-5.5">
                   <span aria-hidden="true" class="h-1.5 grow overflow-hidden rounded-full bg-raise">
-                    <span :data-hue="hueOf(c.categoryId)" class="block h-full rounded-full bg-(--hue-fg)" :style="{ width: `${Math.min(100, share(c.spendingCents) * 100)}%` }" />
+                    <span :data-hue="hueOf(c.categoryId)" class="bar-grow block h-full origin-left rounded-full bg-(--hue-fg)" :style="{ width: `${Math.min(100, share(c.spendingCents) * 100)}%`, '--i': Math.min(index, 8), '--grow-from': '0 1' }" />
                   </span>
                   <span class="num w-24 shrink-0 text-right text-meta text-muted">{{ t('reports.shareOfSpending', { share: percent(c.spendingCents) }) }}</span>
                 </span>

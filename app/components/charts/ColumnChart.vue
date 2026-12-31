@@ -68,7 +68,8 @@ const readout = (i: number) => [monthLabel(months.value[i]!, 'long'), ...props.s
             :width="barWidth"
             :height="bar(s.points[i]!.cents).height"
             rx="3"
-            :class="[fill[s.tone], i === months.length - 1 ? '' : 'opacity-45']"
+            :class="['bar-grow', fill[s.tone], i === months.length - 1 ? '' : 'opacity-45']"
+            :style="{ '--i': Math.min(i, 8), transformOrigin: s.points[i]!.cents < 0 ? 'center top' : 'center bottom' }"
           />
           <text :x="PAD.left + (i + 0.5) * slot" :y="HEIGHT - 6" text-anchor="middle" :class="i === months.length - 1 ? 'fill-text font-semibold' : 'fill-faint'">{{ monthLabel(m, 'short') }}</text>
         </g>
