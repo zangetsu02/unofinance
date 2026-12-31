@@ -366,7 +366,9 @@
     "unlinkTitle": "Scollegare il giroconto?",
     "unlinkText": "I due movimenti tornano normali e contano di nuovo nei report.",
     "unlinkGeneratedText": "Il movimento creato dall’app viene eliminato.",
-    "failed": "Operazione non riuscita, riprova"
+    "failed": "Operazione non riuscita, riprova",
+    "empty": "Nessun giroconto.",
+    "emptyHint": "Quando importi i movimenti, un'uscita e un'entrata dello stesso importo tra due tuoi conti vengono proposte qui. Confermate, non contano nei report."
   },
   "bills": {
     "new": "Nuova bolletta",

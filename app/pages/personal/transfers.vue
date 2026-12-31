@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowLeftRightIcon, CircleAlertIcon, UnlinkIcon } from '@lucide/vue'
+import { ArrowLeftRightIcon, CircleAlertIcon, UnlinkIcon, UploadIcon } from '@lucide/vue'
 import { AlertDialog, AlertDialogBackdrop, AlertDialogClose, AlertDialogContent, AlertDialogDescription, AlertDialogTitle, createConfirm } from '@ui-sdk/vue/alert-dialog'
 import type { Account, Transfer, TransferKind } from '#shared/personal-types'
 
@@ -21,13 +21,18 @@ const kinds = ref<Record<string, TransferKind>>({})
 const kindOf = (x: Transfer) => kinds.value[x.id] ?? x.kind
 
 const failed = ref(false)
+const busy = ref(false)
 async function run(request: () => Promise<unknown>) {
+  if (busy.value) return
   failed.value = false
+  busy.value = true
   try {
     await request()
     await Promise.all([refreshPending(), refreshConfirmed()])
   } catch {
     failed.value = true
+  } finally {
+    busy.value = false
   }
 }
 const patch = (id: string, body: { status: 'confirmed' | 'rejected', kind?: TransferKind }) => run(() => $fetch(`/api/transfers/${id}`, { method: 'PATCH', body }))
@@ -44,9 +49,6 @@ async function unlink(x: Transfer) {
 const noop = () => {}
 const { highlighted } = useListShortcuts({ onCreate: noop, items: pending, onOpen: id => confirmTransfer(pending.value.find(x => x.id === id)!), onEdit: noop })
 
-const ring = 'outline-none focus-visible:ring-2 focus-visible:ring-acc'
-const btn = `${ring} inline-flex items-center gap-1 rounded-md border border-line-strong bg-panel px-2 py-0.5 hover:bg-hover`
-const primary = `${ring} rounded-md bg-acc px-2 py-0.5 font-semibold text-on-acc focus-visible:ring-offset-2 focus-visible:ring-offset-panel`
 const heading = 'mb-3 text-section text-text'
 const list = 'overflow-hidden card'
 const item = 'flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-line px-3.5 py-2.5 first:border-t-0'
@@ -63,6 +65,13 @@ const seg = { ...segmented, item: 'rounded border border-transparent px-2 py-0.5
         <CircleAlertIcon aria-hidden="true" class="size-3.5 shrink-0" />{{ t('transfers.failed') }}
       </p>
 
+      <!-- With nothing at all, one explanation of what lands here beats two empty sections. -->
+      <EmptyState v-if="!pending.length && !confirmed.length" class="card" :icon="ArrowLeftRightIcon" :title="t('transfers.empty')" :text="t('transfers.emptyHint')">
+        <NuxtLink to="/personal/import" class="btn">
+          <UploadIcon aria-hidden="true" class="size-3.5" />{{ t('personalNav.import') }}
+        </NuxtLink>
+      </EmptyState>
+      <template v-else>
       <section aria-labelledby="transfers-pending">
         <h2 id="transfers-pending" :class="heading">
           {{ t('transfers.pending') }}
@@ -92,8 +101,8 @@ const seg = { ...segmented, item: 'rounded border border-transparent px-2 py-0.5
                     {{ t(`transfers.kinds.${k}`) }}
                   </SegmentedControlItem>
                 </SegmentedControl>
-                <Button :class="primary" @click="confirmTransfer(x)">{{ t('transfers.confirm') }}</Button>
-                <Button :class="btn" @click="reject(x)">{{ t('transfers.reject') }}</Button>
+                <Button class="btn-primary" :disabled="busy" @click="confirmTransfer(x)">{{ t('transfers.confirm') }}</Button>
+                <Button class="btn" :disabled="busy" @click="reject(x)">{{ t('transfers.reject') }}</Button>
               </span>
             </li>
           </ul>
@@ -112,12 +121,13 @@ const seg = { ...segmented, item: 'rounded border border-transparent px-2 py-0.5
               {{ t(`transfers.kinds.${x.kind}`) }}
               <span v-if="x.generated">{{ t('transfers.generated') }}</span>
             </span>
-            <Button :class="[btn, 'ml-auto']" @click="unlink(x)">
+            <Button class="btn ml-auto" :disabled="busy" @click="unlink(x)">
               <UnlinkIcon aria-hidden="true" class="size-3.5" />{{ t('transfers.unlink') }}
             </Button>
           </li>
         </ul>
       </section>
+      </template>
     </div>
 
     <AlertDialog :controller="confirm.controller">

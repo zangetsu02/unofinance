@@ -56,6 +56,15 @@ beforeEach(() => {
 afterEach(() => (document.body.innerHTML = ''))
 
 describe('transfers page', () => {
+  it('explains what lands here, once, when there are no transfers at all', async () => {
+    store = []
+    const w = await mountSuspended(App, { route: '/personal/transfers', attachTo: document.body })
+    await vi.waitFor(() => expect(plain(document.querySelector('main')!.textContent)).toContain('Nessun giroconto.'))
+    expect(document.querySelectorAll('main section')).toHaveLength(0)
+    expect(document.querySelector('main a[href="/personal/import"]')).toBeTruthy()
+    w.unmount()
+  })
+
   it('shows a pending pair with both sides, the date gap and a warn status', async () => {
     const w = await mount()
     const r = row(section('Da confermare'), 'BONIFICO A DEPOSITO')!

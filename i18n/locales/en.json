@@ -366,7 +366,9 @@
     "unlinkTitle": "Unlink the transfer?",
     "unlinkText": "Both movements become ordinary again and count in reports.",
     "unlinkGeneratedText": "The movement created by the app is deleted.",
-    "failed": "Something went wrong, try again"
+    "failed": "Something went wrong, try again",
+    "empty": "No transfers.",
+    "emptyHint": "When you import movements, an outflow and an inflow of the same amount between two of your accounts are proposed here. Once confirmed, they stay out of reports."
   },
   "bills": {
     "new": "New bill",
