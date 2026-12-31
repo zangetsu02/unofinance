@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { CheckIcon, ChevronLeftIcon, ChevronRightIcon, CircleAlertIcon, CircleCheckIcon, ListIcon, PencilIcon, PlusIcon, SearchXIcon, TagIcon, UploadIcon, XIcon } from '@lucide/vue'
+import { CheckIcon, ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon, CircleAlertIcon, CircleCheckIcon, ListIcon, PencilIcon, PlusIcon, SearchXIcon, TagIcon, UploadIcon, XIcon } from '@lucide/vue'
 import { MONTH_PATTERN, addMonths, monthOf } from '#shared/project-math'
 import { formatDate, formatMonth, type AppLocale } from '#shared/format'
 import { categoryLabels, merchantKey, txnTitle } from '#shared/ledger'
@@ -40,7 +40,7 @@ const accountItems = computed(() => [{ value: ALL, label: t('transactions.allAcc
 const categoryItems = computed(() => [
   { value: ALL, label: t('transactions.allCategories') },
   { value: UNCATEGORIZED, label: t('transactions.uncategorized') },
-  ...[...categoryLabel.value].map(([value, label]) => ({ value, label })).sort((a, b) => a.label.localeCompare(b.label))
+  ...categorySelectItems(categories.value)
 ])
 const categoryFilter = computed(() => query.value.uncategorized ? UNCATEGORIZED : query.value.categoryId ?? ALL)
 const filterCategory = (v: string) => setFilter({ categoryId: v === ALL || v === UNCATEGORIZED ? undefined : v, uncategorized: v === UNCATEGORIZED ? '1' : undefined })
@@ -139,9 +139,9 @@ const hints = [
 ]
 
 const ring = 'outline-none focus-visible:ring-2 focus-visible:ring-acc'
-const control = `${ring} inline-flex items-center gap-1.5 rounded-full border border-line-strong bg-panel px-3 py-1.5 hover:bg-hover`
-const popup = 'min-w-(--anchor-width) max-h-72 overflow-y-auto rounded-md border border-line-strong bg-panel p-1 text-sm text-text shadow-lg'
-const item = 'cursor-default rounded px-2 py-1 data-highlighted:bg-hover data-selected:font-semibold'
+// Filters read as chips: rounded, on the panel, with the chosen value as their text.
+const control = `${ring} inline-flex max-w-56 items-center gap-1.5 rounded-full border border-line-strong bg-panel py-1.5 pr-2.5 pl-3 transition-colors hover:bg-hover`
+const popup = 'popup min-w-(--anchor-width)'
 const th = 'px-4 py-2 font-medium'
 const kbd = 'rounded border border-line-strong px-1 text-micro leading-none'
 </script>
@@ -195,22 +195,32 @@ const kbd = 'rounded border border-line-strong px-1 text-micro leading-none'
         </div>
         <Select :value="query.accountId ?? ALL" :items="accountItems" @value-change="(v: string | null) => setFilter({ accountId: v && v !== ALL ? v : undefined })">
           <SelectTrigger :class="control" :aria-label="t('transactions.account')">
-            <SelectValue />
+            <SelectValue class="truncate" />
+            <ChevronDownIcon aria-hidden="true" class="size-3.5 shrink-0 text-muted" />
           </SelectTrigger>
           <SelectContent :class="popup">
-            <SelectItem v-for="a in accountItems" :key="a.value" :value="a.value" :class="item">
-              {{ a.label }}
+            <SelectItem v-for="a in accountItems" :key="a.value" :value="a.value" class="option">
+              <span class="truncate">{{ a.label }}</span>
+              <SelectItemIndicator class="ml-auto pl-2">
+                <CheckIcon aria-hidden="true" class="size-3.5" />
+              </SelectItemIndicator>
             </SelectItem>
           </SelectContent>
         </Select>
         <Select :value="categoryFilter" :items="categoryItems" @value-change="(v: string | null) => filterCategory(v ?? ALL)">
           <SelectTrigger :class="control" :aria-label="t('transactions.category')">
-            <SelectValue />
+            <SelectValue class="truncate" />
+            <ChevronDownIcon aria-hidden="true" class="size-3.5 shrink-0 text-muted" />
           </SelectTrigger>
           <SelectContent :class="popup">
-            <SelectItem v-for="c in categoryItems" :key="c.value" :value="c.value" :class="item">
+            <SelectItem v-for="c in categoryItems.slice(0, 2)" :key="c.value" :value="c.value" class="option">
               {{ c.label }}
+              <SelectItemIndicator class="ml-auto pl-2">
+                <CheckIcon aria-hidden="true" class="size-3.5" />
+              </SelectItemIndicator>
             </SelectItem>
+            <SelectSeparator class="my-1 h-px bg-line" />
+            <PersonalCategoryOptions :categories="categories" />
           </SelectContent>
         </Select>
         <Input

@@ -20,19 +20,19 @@ const model = defineModel<string | null>({ required: true })
       {{ label }}
     </FieldLabel>
     <Select :items="items" :value="model" :placeholder="placeholder" @value-change="(v: string | null) => (model = v)">
-      <SelectTrigger class="flex min-w-40 items-center justify-between gap-2 rounded-md border border-line-strong bg-bg px-2 py-1.5 text-left outline-none focus-visible:ring-2 focus-visible:ring-acc data-placeholder:text-muted">
+      <SelectTrigger class="select-trigger min-w-40">
         <SelectValue class="truncate" />
         <ChevronDownIcon aria-hidden="true" class="size-3.5 shrink-0 text-muted" />
       </SelectTrigger>
-      <SelectContent class="z-50 max-h-(--available-height) min-w-(--anchor-width) overflow-y-auto rounded-md border border-line-strong bg-panel p-1 text-sm text-text shadow-lg">
+      <SelectContent class="popup z-50 min-w-(--anchor-width)">
         <SelectItem
           v-for="item in items"
           :key="item.value"
           :value="item.value"
-          class="flex cursor-default items-center justify-between gap-3 rounded px-2 py-1 outline-none data-highlighted:bg-hover"
+          class="option"
         >
-          {{ item.label }}
-          <SelectItemIndicator>
+          <span class="truncate">{{ item.label }}</span>
+          <SelectItemIndicator class="ml-auto pl-2">
             <CheckIcon aria-hidden="true" class="size-3.5" />
           </SelectItemIndicator>
         </SelectItem>

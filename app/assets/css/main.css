@@ -89,6 +89,27 @@
   &:focus-visible { outline: 2px solid var(--acc); outline-offset: 0; }
   &[data-invalid], &[aria-invalid=true] { border-color: var(--warn); }
 }
+/* Select triggers, and the popup lists of selects, comboboxes and menus with their options, share one look. */
+@utility select-trigger {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; text-align: left; cursor: default;
+  border-radius: 6px; border: 1px solid var(--line-strong); background: var(--bg); padding: 6px 8px;
+  transition: background-color 120ms ease-out, border-color 120ms ease-out;
+  &:hover { border-color: color-mix(in oklab, var(--line-strong) 55%, var(--muted)); }
+  &:focus-visible { outline: 2px solid var(--acc); outline-offset: 0; }
+  &[data-placeholder] { color: var(--muted); }
+  &[data-invalid], &[aria-invalid=true] { border-color: var(--warn); }
+}
+@utility popup {
+  border-radius: 10px; border: 1px solid var(--line-strong); background: var(--panel); padding: 4px; color: var(--text); font-size: 14px; line-height: 20px;
+  box-shadow: 0 12px 32px -8px rgb(0 0 0 / 0.2), 0 2px 6px rgb(0 0 0 / 0.06);
+  max-height: min(20rem, var(--available-height, 20rem)); overflow-y: auto; overscroll-behavior: contain; scroll-padding-block: 4px;
+}
+@utility option {
+  display: flex; align-items: center; gap: 8px; min-height: 32px; border-radius: 6px; padding: 4px 8px; cursor: default; outline: none;
+  &[data-highlighted] { background: var(--hover); }
+  &[data-disabled] { opacity: 0.5; }
+}
+@utility option-group-label { padding: 8px 8px 4px; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--faint); }
 /* A key as shown in shortcut hints. */
 @utility keycap {
   border: 1px solid var(--line-strong); border-bottom-width: 2px; border-radius: 4px; background: var(--panel);

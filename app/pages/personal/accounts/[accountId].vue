@@ -73,7 +73,7 @@ const ring = 'outline-none focus-visible:ring-2 focus-visible:ring-acc'
 const figure = 'flex min-w-0 flex-wrap items-baseline justify-between gap-x-3 px-4 py-3 sm:block sm:px-5 sm:py-4'
 const amount = 'text-section sm:mt-1 sm:text-card-lead'
 const heading = 'mb-3 text-section text-text'
-const menuItem = 'flex cursor-default items-center gap-2 rounded-md px-2 py-1.5 text-muted outline-none data-highlighted:bg-hover data-highlighted:text-text'
+const menuItem = 'option text-muted data-highlighted:text-text'
 </script>
 
 <template>
@@ -147,7 +147,7 @@ const menuItem = 'flex cursor-default items-center gap-2 rounded-md px-2 py-1.5 
                 <MenuTrigger class="icon-btn" :aria-label="t('jars.actions', { name: j.name })">
                   <EllipsisIcon aria-hidden="true" class="size-4" />
                 </MenuTrigger>
-                <MenuContent align="end" class="min-w-44 rounded-lg border border-line-strong bg-panel p-1 text-sm text-text shadow-lg">
+                <MenuContent align="end" class="min-w-44 popup">
                   <MenuItem value="deposit" :class="menuItem">
                     <ArrowDownToLineIcon aria-hidden="true" class="size-3.5" />{{ t('jars.deposit') }}
                   </MenuItem>
