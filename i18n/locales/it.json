@@ -783,5 +783,18 @@
         "text": "In «Da rivedere» dai una categoria ai movimenti: ogni scelta può diventare una regola per i mesi successivi."
       }
     }
+  },
+  "projectOnboarding": {
+    "lead": "Due passi e la dashboard del progetto si riempie.",
+    "clients": {
+      "title": "Aggiungi i clienti",
+      "text": "Una tantum e canone mensile, con le date di inizio e fine.",
+      "action": "Vai ai clienti"
+    },
+    "resources": {
+      "title": "Aggiungi le risorse",
+      "text": "VPS, domini e storage, con il costo e la data di rinnovo.",
+      "action": "Vai alle risorse"
+    }
   }
 }

@@ -34,7 +34,7 @@ const steps = ['account', 'import', 'review'] as const
           <span class="grid size-7 place-items-center rounded-full bg-raise font-semibold">{{ i + 1 }}</span>
           <span class="font-medium">{{ t(`onboarding.steps.${s}.title`) }}</span>
           <span class="text-muted">{{ t(`onboarding.steps.${s}.text`) }}</span>
-          <Button v-if="s === 'account'" class="mt-auto w-fit rounded-lg bg-acc px-3 py-1.5 font-semibold text-on-acc outline-none focus-visible:ring-2 focus-visible:ring-acc focus-visible:ring-offset-2 focus-visible:ring-offset-panel" @click="accountOpen = true">
+          <Button v-if="s === 'account'" class="btn-primary mt-auto w-fit" @click="accountOpen = true">
             {{ t(`onboarding.steps.${s}.action`) }}
           </Button>
         </li>

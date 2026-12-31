@@ -783,5 +783,18 @@
         "text": "In «Needs review» give movements a category: each choice can become a rule for the following months."
       }
     }
+  },
+  "projectOnboarding": {
+    "lead": "Two steps and the project dashboard fills up.",
+    "clients": {
+      "title": "Add your clients",
+      "text": "One-off and monthly fee, with start and end dates.",
+      "action": "Go to clients"
+    },
+    "resources": {
+      "title": "Add your resources",
+      "text": "VPS, domains and storage, with their cost and renewal date.",
+      "action": "Go to resources"
+    }
   }
 }
