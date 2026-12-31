@@ -63,4 +63,8 @@
   body { font-feature-settings: "cv11", "ss01"; -webkit-font-smoothing: antialiased; }
   ::selection { background: var(--acc-soft); }
   * { scrollbar-color: var(--line-strong) transparent; scrollbar-width: thin; }
+  /* Chevrons, switches and fades only illustrate a change: with reduced motion they happen at once. */
+  @media (prefers-reduced-motion: reduce) {
+    *, ::before, ::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
+  }
 }
