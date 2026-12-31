@@ -139,7 +139,6 @@ const hints = [
 ]
 
 const ring = 'outline-none focus-visible:ring-2 focus-visible:ring-acc'
-const btn = `${ring} inline-flex items-center gap-1.5 rounded-lg border border-line-strong bg-panel px-2.5 py-1.5 font-medium hover:bg-hover`
 const control = `${ring} inline-flex items-center gap-1.5 rounded-full border border-line-strong bg-panel px-3 py-1.5 hover:bg-hover`
 const popup = 'min-w-(--anchor-width) max-h-72 overflow-y-auto rounded-md border border-line-strong bg-panel p-1 text-sm text-text shadow-lg'
 const item = 'cursor-default rounded px-2 py-1 data-highlighted:bg-hover data-selected:font-semibold'
@@ -150,7 +149,7 @@ const kbd = 'rounded border border-line-strong px-1 text-micro leading-none'
 <template>
   <div>
     <AppHeader :page="t(reviewing ? 'nav.needsReview' : 'personalNav.transactions')">
-      <Button :class="[ring, 'ml-auto flex items-center gap-2 rounded-lg bg-acc px-3 py-1.5 font-semibold text-on-acc focus-visible:ring-offset-2 focus-visible:ring-offset-bg']" @click="openTxn(null)">
+      <Button class="btn-primary ml-auto" @click="openTxn(null)">
         <PlusIcon aria-hidden="true" class="size-4" />{{ t('transactions.new') }}
         <CreateKeyHint />
       </Button>
@@ -335,7 +334,7 @@ const kbd = 'rounded border border-line-strong px-1 text-micro leading-none'
     >
       <span class="font-medium">{{ t('transactions.selected', selected.size) }}</span>
       <MoneyAmount :cents="selectedTotal" class="text-muted" />
-      <Button :class="[btn, 'ml-auto']" @click="categorize">
+      <Button class="btn ml-auto py-1.5 font-medium" @click="categorize">
         <TagIcon aria-hidden="true" class="size-4" />{{ t('transactions.category') }}<kbd :class="kbd">{{ CATEGORY_KEY }}</kbd>
       </Button>
       <Button class="icon-btn" :aria-label="t('transactions.clearSelection')" :title="t('transactions.clearSelection')" @click="selected = new Set()">

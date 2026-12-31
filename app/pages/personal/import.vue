@@ -178,8 +178,6 @@ async function undo(record: ImportRecord) {
 }
 
 const ring = 'outline-none focus-visible:ring-2 focus-visible:ring-acc'
-const btn = `${ring} inline-flex items-center gap-1.5 rounded-md border border-line-strong bg-panel px-2.5 py-1 font-semibold hover:bg-hover disabled:opacity-60`
-const primary = `${ring} inline-flex items-center gap-1.5 rounded-md bg-acc px-2.5 py-1 font-semibold text-on-acc focus-visible:ring-offset-2 focus-visible:ring-offset-bg disabled:opacity-60`
 const card = 'flex flex-col gap-4 card p-4'
 const th = 'px-3 py-1.5 font-medium'
 const warn = 'flex items-center gap-1.5 text-warn'
@@ -235,7 +233,7 @@ const box = `${ring} grid size-4 place-items-center rounded border border-line-s
             <p class="flex items-center gap-2">
               <UploadIcon aria-hidden="true" class="size-4" />{{ t(paypal ? 'import.dropPaypal' : 'import.drop') }}
             </p>
-            <FileInputTrigger :class="btn">
+            <FileInputTrigger class="btn">
               {{ t('import.chooseFile') }}
             </FileInputTrigger>
             <p v-if="file" class="text-text">
@@ -244,7 +242,7 @@ const box = `${ring} grid size-4 place-items-center rounded border border-line-s
           </FileInputDropzone>
         </FileInput>
         <div class="flex justify-end">
-          <Button :class="primary" :disabled="!file || !accountId" @click="step = 'mapping'">
+          <Button class="btn-primary" :disabled="!file || !accountId" @click="step = 'mapping'">
             {{ t('import.next') }}
           </Button>
         </div>
@@ -262,15 +260,15 @@ const box = `${ring} grid size-4 place-items-center rounded border border-line-s
             </FieldLabel>
             <Input v-model="templateName" autocomplete="off" maxlength="60" class="field" />
           </Field>
-          <Button type="submit" :class="btn" :disabled="pending || !templateName.trim()">
+          <Button type="submit" class="btn" :disabled="pending || !templateName.trim()">
             {{ t('import.saveTemplate') }}
           </Button>
         </form>
         <div class="flex justify-between">
-          <Button :class="btn" @click="step = 'file'">
+          <Button class="btn" @click="step = 'file'">
             {{ t('import.back') }}
           </Button>
-          <Button :class="primary" :disabled="pending" @click="loadPreview">
+          <Button class="btn-primary" :disabled="pending" @click="loadPreview">
             {{ t('import.toPreview') }}
           </Button>
         </div>
@@ -288,7 +286,7 @@ const box = `${ring} grid size-4 place-items-center rounded border border-line-s
           </ul>
           <p v-if="formatFix" class="flex flex-wrap items-center gap-2">
             {{ t('import.fixHint', { format: fixLabel(formatFix) }) }}
-            <Button :class="btn" @click="applyFix">
+            <Button class="btn" @click="applyFix">
               {{ t('import.fixApply', { format: fixLabel(formatFix) }) }}
             </Button>
           </p>
@@ -377,10 +375,10 @@ const box = `${ring} grid size-4 place-items-center rounded border border-line-s
           </ul>
         </div>
         <div class="flex justify-between">
-          <Button :class="btn" @click="step = 'mapping'">
+          <Button class="btn" @click="step = 'mapping'">
             {{ t('import.back') }}
           </Button>
-          <Button :class="primary" :disabled="pending || !selectedRows.length" @click="confirmImport">
+          <Button class="btn-primary" :disabled="pending || !selectedRows.length" @click="confirmImport">
             {{ t(paypal ? 'import.confirmPaypal' : 'import.confirm', selectedRows.length) }}
           </Button>
         </div>
@@ -391,10 +389,10 @@ const box = `${ring} grid size-4 place-items-center rounded border border-line-s
           {{ t('import.renamed', renamed) }}
         </p>
         <div class="flex flex-wrap gap-2">
-          <NuxtLink :to="`/personal/transactions?accountId=${accountId}`" :class="primary">
+          <NuxtLink :to="`/personal/transactions?accountId=${accountId}`" class="btn-primary">
             {{ t('import.toMovements') }}
           </NuxtLink>
-          <Button :class="btn" @click="restart">
+          <Button class="btn" @click="restart">
             {{ t('import.again') }}
           </Button>
         </div>
@@ -409,13 +407,13 @@ const box = `${ring} grid size-4 place-items-center rounded border border-line-s
           <li>{{ t('import.matchedBills', result.matchedBills) }}</li>
         </ul>
         <div class="flex flex-wrap gap-2">
-          <NuxtLink :to="`/personal/transactions?accountId=${result.import.accountId}`" :class="primary">
+          <NuxtLink :to="`/personal/transactions?accountId=${result.import.accountId}`" class="btn-primary">
             {{ t('import.toMovements') }}
           </NuxtLink>
-          <NuxtLink v-if="result.proposedTransfers" to="/personal/transfers" :class="btn">
+          <NuxtLink v-if="result.proposedTransfers" to="/personal/transfers" class="btn">
             {{ t('import.toTransfers') }}
           </NuxtLink>
-          <Button :class="btn" @click="restart">
+          <Button class="btn" @click="restart">
             {{ t('import.again') }}
           </Button>
         </div>
@@ -425,7 +423,7 @@ const box = `${ring} grid size-4 place-items-center rounded border border-line-s
           </p>
           <div class="flex flex-wrap items-end gap-2">
             <MoneyInput v-model="bankCents" :label="t('accounts.availableToday')" name="bankCents" />
-            <Button type="submit" :class="btn" :disabled="pending || bankCents === null">
+            <Button type="submit" class="btn" :disabled="pending || bankCents === null">
               {{ t('import.align') }}
             </Button>
           </div>
@@ -467,10 +465,10 @@ const box = `${ring} grid size-4 place-items-center rounded border border-line-s
           {{ state.payload?.text }}
         </AlertDialogDescription>
         <div class="mt-3 flex justify-end gap-2">
-          <AlertDialogClose :class="btn">
+          <AlertDialogClose class="btn">
             {{ t('common.cancel') }}
           </AlertDialogClose>
-          <AlertDialogClose value="confirm" :class="primary">
+          <AlertDialogClose value="confirm" class="btn-primary">
             {{ t('import.undo') }}
           </AlertDialogClose>
         </div>

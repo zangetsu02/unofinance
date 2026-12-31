@@ -50,7 +50,7 @@ async function submit() {
       <p v-if="error" role="alert" class="flex items-center gap-1.5 text-warn">
         <CircleAlertIcon aria-hidden="true" class="size-3.5 shrink-0" />{{ error }}
       </p>
-      <Button type="submit" :disabled="pending" class="rounded-md bg-acc px-2.5 py-1.5 font-semibold text-on-acc outline-none focus-visible:ring-2 focus-visible:ring-acc focus-visible:ring-offset-2 focus-visible:ring-offset-panel disabled:opacity-60">
+      <Button type="submit" :disabled="pending" class="btn-primary py-1.5">
         {{ t('signIn.submit') }}
       </Button>
     </form>

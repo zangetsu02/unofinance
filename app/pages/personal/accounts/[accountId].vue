@@ -70,7 +70,6 @@ async function removeJar(jar: Jar) {
 }
 
 const ring = 'outline-none focus-visible:ring-2 focus-visible:ring-acc'
-const btn = `${ring} inline-flex items-center gap-1 rounded-md border border-line-strong bg-panel px-2 py-0.5 hover:bg-hover`
 const figure = 'flex min-w-0 flex-wrap items-baseline justify-between gap-x-3 px-4 py-3 sm:block sm:px-5 sm:py-4'
 const amount = 'text-section sm:mt-1 sm:text-card-lead'
 const heading = 'mb-3 text-section text-text'
@@ -80,7 +79,7 @@ const menuItem = 'flex cursor-default items-center gap-2 rounded-md px-2 py-1.5 
 <template>
   <div>
     <AppHeader :page="account!.name">
-      <Button :class="[btn, 'ml-auto py-1 font-semibold']" @click="accountOpen = true">
+      <Button class="btn ml-auto" @click="accountOpen = true">
         <PencilIcon aria-hidden="true" class="size-3.5" />{{ t('accounts.edit') }}
       </Button>
       <Button class="btn-primary" @click="openJar(null)">
@@ -128,7 +127,7 @@ const menuItem = 'flex cursor-default items-center gap-2 rounded-md px-2 py-1.5 
           {{ t('jars.deleteFailed') }}
         </p>
         <EmptyState v-if="!jars.length" class="card" :icon="PiggyBankIcon" :title="t('jars.empty')" :text="t('personalWidgets.noJarsHint')">
-          <Button :class="[btn, 'py-1 font-semibold text-text']" @click="openJar(null)">
+          <Button class="btn" @click="openJar(null)">
             {{ t('jars.new') }}
           </Button>
         </EmptyState>
@@ -178,7 +177,7 @@ const menuItem = 'flex cursor-default items-center gap-2 rounded-md px-2 py-1.5 
               <span class="text-meta text-muted">{{ j.targetOn ? t('jars.progress', { percent: percent(j), date: date(j.targetOn) }) : percent(j) }}</span>
             </template>
             <span v-else class="text-meta text-muted">{{ t('jars.noTarget') }}</span>
-            <Button :class="[btn, 'mt-auto justify-center py-1.5 font-medium']" @click="move(j, 'set')">
+            <Button class="btn mt-auto py-1.5 font-medium" @click="move(j, 'set')">
               <RefreshCwIcon aria-hidden="true" class="size-3.5" />{{ t('jars.set') }}
             </Button>
           </li>
