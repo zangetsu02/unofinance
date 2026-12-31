@@ -41,6 +41,9 @@ const reviewOn = computed(() => route.path === '/personal/transactions' && route
 // An account's detail page keeps Accounts highlighted; the review view is its own entry, not Movements.
 const isOn = (to: string) => (route.path === to || route.path.startsWith(`${to}/`)) && !(to === '/personal/transactions' && reviewOn.value)
 
+// aria-current for links that match one exact path.
+const page = (path: string) => (route.path === path ? 'page' : undefined)
+
 const ring = 'outline-none focus-visible:ring-2 focus-visible:ring-acc'
 const nav = 'outline-none focus-visible:ring-2 focus-visible:ring-acc flex items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-muted hover:bg-hover hover:text-text'
 const on = 'bg-hover !text-text font-medium'
@@ -62,10 +65,10 @@ const icon = 'size-4 shrink-0 stroke-[1.75]'
         <LayoutDashboardIcon aria-hidden="true" :class="icon" />{{ t('common.dashboard') }}
       </NuxtLink>
       <template v-if="projectTo">
-        <NuxtLink :to="`${projectTo}/clients`" :class="[nav, route.path === `${projectTo}/clients` && on]">
+        <NuxtLink :to="`${projectTo}/clients`" :class="[nav, route.path === `${projectTo}/clients` && on]" :aria-current="page(`${projectTo}/clients`)">
           <UsersIcon aria-hidden="true" :class="icon" />{{ t('nav.clients') }}
         </NuxtLink>
-        <NuxtLink :to="`${projectTo}/resources`" :class="[nav, route.path === `${projectTo}/resources` && on]">
+        <NuxtLink :to="`${projectTo}/resources`" :class="[nav, route.path === `${projectTo}/resources` && on]" :aria-current="page(`${projectTo}/resources`)">
           <ServerIcon aria-hidden="true" :class="icon" />{{ t('nav.resources') }}
         </NuxtLink>
       </template>
@@ -88,15 +91,18 @@ const icon = 'size-4 shrink-0 stroke-[1.75]'
         {{ t('nav.accounts') }}
         <MoneyAmount v-if="accounts.length > 1" :cents="total" class="ml-auto text-muted" />
       </div>
-      <NuxtLink
-        v-for="a in accounts"
-        :key="a.id"
-        :to="`/personal/accounts/${a.id}`"
-        :class="[nav, 'py-1', route.path === `/personal/accounts/${a.id}` && on]"
-      >
-        <span class="truncate">{{ a.name }}</span>
-        <MoneyAmount :cents="a.availableCents" tone="debt" class="ml-auto text-text" />
-      </NuxtLink>
+      <nav class="flex flex-col gap-0.5" :aria-label="t('nav.accounts')">
+        <NuxtLink
+          v-for="a in accounts"
+          :key="a.id"
+          :to="`/personal/accounts/${a.id}`"
+          :class="[nav, 'py-1', route.path === `/personal/accounts/${a.id}` && on]"
+          :aria-current="page(`/personal/accounts/${a.id}`)"
+        >
+          <span class="truncate">{{ a.name }}</span>
+          <MoneyAmount :cents="a.availableCents" tone="debt" class="ml-auto text-text" />
+        </NuxtLink>
+      </nav>
     </template>
 
     <template v-if="!projectTo">
@@ -111,7 +117,7 @@ const icon = 'size-4 shrink-0 stroke-[1.75]'
     </template>
 
     <div class="mt-auto flex flex-col gap-0.5 pt-4">
-      <NuxtLink to="/settings" :class="[nav, route.path === '/settings' && on]">
+      <NuxtLink to="/settings" :class="[nav, route.path === '/settings' && on]" :aria-current="page('/settings')">
         <SettingsIcon aria-hidden="true" :class="icon" />{{ t('common.settings') }}
       </NuxtLink>
       <div class="flex items-center gap-2 px-2.5 py-1.5 text-muted">
