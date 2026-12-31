@@ -12,7 +12,7 @@ const rows = computed(() => [...data.value.summary.year.clients].sort((a, b) => 
     <div v-else class="overflow-x-auto">
       <table class="w-full border-collapse">
       <thead>
-        <tr class="text-left text-meta text-faint">
+        <tr class="text-left text-meta whitespace-nowrap text-faint">
           <th class="px-4 py-1.5 font-medium">
             {{ t('projectWidgets.client') }}
           </th>
