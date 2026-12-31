@@ -5,7 +5,7 @@ const { t } = useI18n()
 const { isOpen } = useShortcutsHelp()
 const mac = useIsMac()
 const scopes = [...new Set(SHORTCUTS.map(s => s.scope))]
-const kbd = 'rounded border border-b-2 border-line-strong bg-panel px-1.5 py-0.5 text-micro leading-none text-muted'
+const kbd = 'keycap'
 </script>
 
 <template>

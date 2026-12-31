@@ -47,7 +47,7 @@ async function onAction(value: string) {
   else commands.value.find(c => c.value === value)?.run()
 }
 
-const kbd = 'rounded border border-b-2 border-line-strong bg-panel px-1.5 py-0.5 text-micro leading-none text-muted'
+const kbd = 'keycap'
 const row = 'flex items-center gap-2.5 px-4 py-2 text-muted outline-none data-highlighted:bg-hover data-highlighted:text-text'
 const group = 'px-4 pt-2.5 pb-1 text-micro font-medium text-faint'
 </script>
@@ -55,7 +55,7 @@ const group = 'px-4 pt-2.5 pb-1 text-micro font-medium text-faint'
 <template>
   <Dialog :open="isOpen" @open-change="(v: boolean) => (isOpen = v)">
     <DialogBackdrop class="fixed inset-0 bg-bg/60" />
-    <DialogContent class="fixed top-[15vh] left-1/2 w-155 max-w-[calc(100vw-2rem)] -translate-x-1/2 overflow-hidden rounded-[10px] border border-line-strong bg-panel text-sm text-text shadow-lg">
+    <DialogContent class="fixed top-[15vh] left-1/2 w-155 max-w-[calc(100vw-2rem)] -translate-x-1/2 overflow-hidden rounded-xl border border-line-strong bg-panel text-sm text-text shadow-lg">
       <DialogTitle class="sr-only">
         {{ t('palette.title') }}
       </DialogTitle>

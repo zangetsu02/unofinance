@@ -57,7 +57,7 @@ const icon = 'size-4 shrink-0 stroke-[1.75]'
     <button type="button" :class="[ring, 'mt-2 flex items-center gap-2 rounded-lg border border-line bg-bg px-2.5 py-1.5 text-left text-faint hover:border-line-strong']" @click="open">
       <SearchIcon aria-hidden="true" class="size-4 shrink-0" />
       <span class="truncate">{{ t('nav.search') }}</span>
-      <kbd class="ml-auto shrink-0 rounded border border-line-strong bg-panel px-1.5 py-0.5 text-micro leading-none whitespace-nowrap text-muted">{{ paletteHint }}</kbd>
+      <kbd class="keycap ml-auto shrink-0">{{ paletteHint }}</kbd>
     </button>
 
     <nav class="mt-3 flex flex-col gap-0.5" :aria-label="currentContext.label">
