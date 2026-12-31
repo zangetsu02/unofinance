@@ -9,32 +9,32 @@ const money = (cents: number) => formatMoney(cents, locale.value as AppLocale)
 </script>
 
 <template>
-  <section class="card">
+  <section class="card @container">
     <h2 class="sr-only">
       {{ t('widgets.project-kpis') }}
     </h2>
-    <dl class="grid divide-y divide-line sm:grid-cols-3 sm:divide-x sm:divide-y-0">
-      <div class="flex min-w-0 flex-wrap items-baseline justify-between gap-x-3 px-4 py-3 sm:block sm:px-5 sm:py-4">
+    <dl class="grid divide-y divide-line @xl:grid-cols-3 @xl:divide-x @xl:divide-y-0">
+      <div class="flex min-w-0 flex-wrap items-baseline justify-between gap-x-3 px-4 py-3 @xl:block @xl:px-5 @xl:py-4">
         <dt class="text-muted">
           {{ t('projectWidgets.revenueMonth') }}
         </dt>
-        <dd class="mt-1 text-card-lead sm:text-figure">
+        <dd class="mt-1 text-card-lead @xl:text-figure">
           <MoneyAmount :cents="month.revenueCents" tone="auto" />
         </dd>
       </div>
-      <div class="flex min-w-0 flex-wrap items-baseline justify-between gap-x-3 px-4 py-3 sm:block sm:px-5 sm:py-4">
+      <div class="flex min-w-0 flex-wrap items-baseline justify-between gap-x-3 px-4 py-3 @xl:block @xl:px-5 @xl:py-4">
         <dt class="text-muted">
           {{ t('projectWidgets.costMonth') }}
         </dt>
-        <dd class="mt-1 text-card-lead sm:text-figure">
+        <dd class="mt-1 text-card-lead @xl:text-figure">
           <MoneyAmount :cents="-month.costCents" tone="auto" />
         </dd>
       </div>
-      <div class="flex min-w-0 flex-wrap items-baseline justify-between gap-x-3 px-4 py-3 sm:block sm:px-5 sm:py-4">
+      <div class="flex min-w-0 flex-wrap items-baseline justify-between gap-x-3 px-4 py-3 @xl:block @xl:px-5 @xl:py-4">
         <dt class="text-muted">
           {{ t('projectWidgets.marginMonth') }}
         </dt>
-        <dd class="mt-1 text-card-lead sm:text-figure">
+        <dd class="mt-1 text-card-lead @xl:text-figure">
           <MoneyAmount :cents="month.marginCents" tone="auto" />
         </dd>
       </div>

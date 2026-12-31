@@ -96,13 +96,14 @@ async function move(i: number, by: -1 | 1) {
       {{ t('widgets.editHint') }}
     </p>
     <!-- Cards in a row share its height; short ones fill it (EmptyState grows) instead of leaving a hole below. -->
-    <div ref="grid" class="grid gap-4 md:grid-flow-dense md:grid-cols-2">
+    <!-- Two columns from lg: at md the sidebar leaves too little room for two cards side by side. -->
+    <div ref="grid" class="grid gap-4 lg:grid-flow-dense lg:grid-cols-2">
       <div
         v-for="(w, i) in shown"
         :key="w.id"
         :data-id="w.id"
         :tabindex="editing ? 0 : undefined"
-        :class="['flex min-w-0 flex-col rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-acc', info(w.id)?.wide && 'md:col-span-2']"
+        :class="['flex min-w-0 flex-col rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-acc', info(w.id)?.wide && 'lg:col-span-2']"
         @keydown.alt.up.prevent="editing && move(i, -1)"
         @keydown.alt.down.prevent="editing && move(i, 1)"
       >
