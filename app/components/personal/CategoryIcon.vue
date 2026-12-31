@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { BabyIcon, BanknoteIcon, BookOpenIcon, BriefcaseIcon, BusIcon, CarIcon, CoffeeIcon, CoinsIcon, DogIcon, DumbbellIcon, FilmIcon, FuelIcon, Gamepad2Icon, GiftIcon, GraduationCapIcon, HeartPulseIcon, HouseIcon, KeyRoundIcon, LandmarkIcon, MusicIcon, PiggyBankIcon, PillIcon, PlaneIcon, ReceiptIcon, RepeatIcon, ShieldIcon, ShirtIcon, ShoppingBagIcon, ShoppingCartIcon, SmartphoneIcon, SparklesIcon, TagIcon, UtensilsIcon, WifiIcon, WrenchIcon, ZapIcon } from '@lucide/vue'
+import { BabyIcon, BanknoteIcon, BookOpenIcon, BriefcaseIcon, BusIcon, CarIcon, CigaretteIcon, CoffeeIcon, CoinsIcon, DogIcon, DumbbellIcon, FilmIcon, FuelIcon, Gamepad2Icon, GiftIcon, GraduationCapIcon, HeartPulseIcon, HouseIcon, KeyRoundIcon, LandmarkIcon, MusicIcon, PiggyBankIcon, PillIcon, PlaneIcon, ReceiptIcon, RepeatIcon, ShieldIcon, ShirtIcon, ShoppingBagIcon, ShoppingCartIcon, SmartphoneIcon, SparklesIcon, TagIcon, UtensilsIcon, WifiIcon, WrenchIcon, ZapIcon } from '@lucide/vue'
 import type { Component } from 'vue'
 import type { CategoryIconName } from '#shared/category-style'
 
@@ -40,7 +40,8 @@ const icons: Record<CategoryIconName, Component> = {
   'banknote': BanknoteIcon,
   'briefcase': BriefcaseIcon,
   'coins': CoinsIcon,
-  'receipt': ReceiptIcon
+  'receipt': ReceiptIcon,
+  'cigarette': CigaretteIcon
 }
 </script>
 

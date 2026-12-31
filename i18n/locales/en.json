@@ -601,7 +601,8 @@
       "banknote": "Cash",
       "briefcase": "Work",
       "coins": "Coins",
-      "receipt": "Receipt"
+      "receipt": "Receipt",
+      "cigarette": "Cigarette"
     }
   },
   "transactions": {
