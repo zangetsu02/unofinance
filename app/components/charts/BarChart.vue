@@ -19,8 +19,8 @@ const money = (cents: number) => formatMoney(cents, locale.value as AppLocale)
   <div>
     <ul aria-hidden="true" class="flex flex-col">
       <li
-        v-for="(b, i) in bars"
-        :key="i"
+        v-for="b in bars"
+        :key="b.label"
         :title="`${b.label}: ${money(b.valueCents)}`"
         class="grid grid-cols-[minmax(0,10rem)_1fr_auto] items-center gap-3 px-4 py-2 hover:bg-hover"
       >
@@ -51,7 +51,7 @@ const money = (cents: number) => formatMoney(cents, locale.value as AppLocale)
         </tr>
       </thead>
       <tbody>
-        <tr v-for="(b, i) in bars" :key="i">
+        <tr v-for="b in bars" :key="b.label">
           <th scope="row">
             {{ b.label }}
           </th>
