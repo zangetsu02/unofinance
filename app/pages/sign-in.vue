@@ -32,7 +32,7 @@ async function submit() {
 <template>
   <main class="grid min-h-screen place-items-center px-4">
     <form class="flex w-full max-w-80 flex-col gap-3 card p-5" @submit.prevent="submit">
-      <h1 class="text-base font-semibold">
+      <h1 class="text-section">
         {{ t('signIn.title') }}
       </h1>
       <Field class="flex flex-col gap-1">
