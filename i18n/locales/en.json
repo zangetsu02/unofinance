@@ -569,7 +569,7 @@
     "deleteFailed": "Couldn’t delete the category, try again",
     "rules": "Rules",
     "noRules": "No rules. When you categorize a movement you can create one.",
-    "pattern": "Description contains",
+    "pattern": "Description or note contains",
     "direction": "Direction",
     "directions": {
       "out": "Outflows",

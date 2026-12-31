@@ -569,7 +569,7 @@
     "deleteFailed": "Impossibile eliminare la categoria, riprova",
     "rules": "Regole",
     "noRules": "Nessuna regola. Quando categorizzi un movimento puoi crearne una.",
-    "pattern": "La descrizione contiene",
+    "pattern": "Descrizione o nota contiene",
     "direction": "Verso",
     "directions": {
       "out": "Uscite",

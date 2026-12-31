@@ -21,18 +21,23 @@ export function markDuplicates(rows: ParsedRow[], existing: string[]): boolean[]
   })
 }
 
-/** Longest matching pattern wins, then the newest rule. */
-export function matchRule(t: { amountCents: number, description: string }, rules: Rule[]): Rule | null {
-  const text = norm(t.description)
+/**
+ * Longest matching pattern wins, then the newest rule. The description is tried first; the note only when nothing
+ * matches it, so a bank's generic line ("PAYPAL *PAGA IN 3 RATE") can still be told apart by what the note says.
+ */
+export function matchRule(t: { amountCents: number, description: string, note?: string | null }, rules: Rule[]): Rule | null {
   const direction = t.amountCents < 0 ? 'out' : 'in'
-  let best: Rule | null = null
-  for (const r of rules) {
-    const p = norm(r.pattern)
-    if (!p || r.direction !== direction || !text.includes(p)) continue
-    const bp = best ? norm(best.pattern).length : -1
-    if (p.length > bp || (p.length === bp && r.createdAt > best!.createdAt)) best = r
+  const best = (text: string) => {
+    let found: Rule | null = null
+    for (const r of rules) {
+      const p = norm(r.pattern)
+      if (!p || r.direction !== direction || !text.includes(p)) continue
+      const bp = found ? norm(found.pattern).length : -1
+      if (p.length > bp || (p.length === bp && r.createdAt > found!.createdAt)) found = r
+    }
+    return found
   }
-  return best
+  return best(norm(t.description)) ?? (t.note ? best(norm(t.note)) : null)
 }
 
 const dayGap = (a: string, b: string) => Math.abs(daysBetween(a, b))

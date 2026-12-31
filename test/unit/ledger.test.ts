@@ -48,6 +48,15 @@ describe('matchRule', () => {
     expect(matchRule({ amountCents: -500, description: 'esselunga' }, [out, newer])).toBe(newer)
     expect(matchRule({ amountCents: -500, description: 'esselunga' }, [newer, out])).toBe(newer)
   })
+
+  it('falls back to the note when the description matches nothing', () => {
+    const paga = rule('paga', 'paga in 3', 'out')
+    const paypal = rule('paypal', 'paypal', 'out')
+    expect(matchRule({ amountCents: -5864, description: 'Zalando', note: 'PAYPAL *PAGA IN 3 RATE MILAN' }, [paga])).toBe(paga)
+    // A description match wins over a longer note match.
+    expect(matchRule({ amountCents: -5864, description: 'Paypal', note: 'PAGA IN 3' }, [paga, paypal])).toBe(paypal)
+    expect(matchRule({ amountCents: -5864, description: 'Zalando', note: null }, [paga])).toBeNull()
+  })
 })
 
 describe('proposeTransfers', () => {
