@@ -142,7 +142,6 @@ const hints = [
 
 const ring = 'outline-none focus-visible:ring-2 focus-visible:ring-acc'
 const btn = `${ring} inline-flex items-center gap-1.5 rounded-lg border border-line-strong bg-panel px-2.5 py-1.5 font-medium hover:bg-hover`
-const iconBtn = 'icon-btn'
 const control = `${ring} inline-flex items-center gap-1.5 rounded-full border border-line-strong bg-panel px-3 py-1.5 hover:bg-hover`
 const popup = 'min-w-(--anchor-width) max-h-72 overflow-y-auto rounded-md border border-line-strong bg-panel p-1 text-sm text-text shadow-lg'
 const item = 'cursor-default rounded px-2 py-1 data-highlighted:bg-hover data-selected:font-semibold'
@@ -189,11 +188,11 @@ const kbd = 'rounded border border-line-strong px-1 text-micro leading-none'
 
       <div class="flex flex-wrap items-center gap-2">
         <div class="flex items-center gap-1 rounded-full border border-line-strong bg-panel p-0.5">
-          <Button :class="[iconBtn, 'rounded-full']" :aria-label="t('transactions.previousMonth')" @click="shiftMonth(-1)">
+          <Button class="icon-btn rounded-full" :aria-label="t('transactions.previousMonth')" @click="shiftMonth(-1)">
             <ChevronLeftIcon aria-hidden="true" class="size-4" />
           </Button>
           <span class="w-32 text-center font-medium capitalize">{{ monthLabel }}</span>
-          <Button :class="[iconBtn, 'rounded-full']" :aria-label="t('transactions.nextMonth')" @click="shiftMonth(1)">
+          <Button class="icon-btn rounded-full" :aria-label="t('transactions.nextMonth')" @click="shiftMonth(1)">
             <ChevronRightIcon aria-hidden="true" class="size-4" />
           </Button>
         </div>
@@ -315,7 +314,7 @@ const kbd = 'rounded border border-line-strong px-1 text-micro leading-none'
               <MoneyAmount :cents="x.amountCents" :tone="isConfirmedTransfer(x) ? 'none' : 'auto'" />
             </td>
             <td class="hidden w-0 border-t border-line py-2 pr-3 sm:table-cell">
-              <Button :class="[iconBtn, 'opacity-0 group-hover:opacity-100 group-data-highlighted:opacity-100 focus-visible:opacity-100']" :aria-label="t('transactions.edit')" :title="t('transactions.edit')" @click="openTxn(x)">
+              <Button class="icon-btn opacity-0 group-hover:opacity-100 group-data-highlighted:opacity-100 focus-visible:opacity-100" :aria-label="t('transactions.edit')" :title="t('transactions.edit')" @click="openTxn(x)">
                 <PencilIcon aria-hidden="true" class="size-3.5" />
               </Button>
             </td>
@@ -341,7 +340,7 @@ const kbd = 'rounded border border-line-strong px-1 text-micro leading-none'
       <Button :class="[btn, 'ml-auto']" @click="categorize">
         <TagIcon aria-hidden="true" class="size-4" />{{ t('transactions.category') }}<kbd :class="kbd">{{ CATEGORY_KEY }}</kbd>
       </Button>
-      <Button :class="iconBtn" :aria-label="t('transactions.clearSelection')" :title="t('transactions.clearSelection')" @click="selected = new Set()">
+      <Button class="icon-btn" :aria-label="t('transactions.clearSelection')" :title="t('transactions.clearSelection')" @click="selected = new Set()">
         <XIcon aria-hidden="true" class="size-4" />
       </Button>
     </div>

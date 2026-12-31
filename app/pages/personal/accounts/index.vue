@@ -47,9 +47,6 @@ const createKey = keyParts(shortcutKey('create')).join(' ')
 const { highlighted } = useListShortcuts({ onCreate: () => openDialog(null), items: accounts, onOpen: open, onEdit: edit })
 
 const ring = 'outline-none focus-visible:ring-2 focus-visible:ring-acc'
-const btn = 'btn'
-const iconBtn = 'icon-btn'
-const th = 'px-3.5 py-1.5 font-medium'
 </script>
 
 <template>
@@ -63,81 +60,48 @@ const th = 'px-3.5 py-1.5 font-medium'
 
     <div class="p-5">
       <EmptyState v-if="!accounts.length" class="card" :icon="LandmarkIcon" :title="t('accounts.empty')">
-        <Button :class="[btn, 'text-text']" @click="openDialog(null)">
+        <Button class="btn" @click="openDialog(null)">
           {{ t('accounts.new') }}
         </Button>
       </EmptyState>
-      <div v-else class="overflow-hidden card">
-        <table class="w-full border-collapse">
-          <thead>
-            <tr class="text-left text-meta text-faint">
-              <th :class="th">
-                {{ t('common.name') }}
-              </th>
-              <th :class="th">
-                {{ t('accounts.kind') }}
-              </th>
-              <th :class="[th, 'text-right']">
-                {{ t('accounts.balance') }}
-              </th>
-              <th :class="[th, 'text-right']">
-                {{ t('accounts.allocated') }}
-              </th>
-              <th :class="[th, 'text-right']">
-                {{ t('accounts.available') }}
-              </th>
-              <th :class="[th, 'w-0']">
-                <span class="sr-only">{{ t('accounts.actions') }}</span>
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr
-              v-for="(a, i) in accounts"
-              :key="a.id"
-              :data-highlighted="i === highlighted ? '' : undefined"
-              class="cursor-default border-t border-line hover:bg-hover data-highlighted:bg-acc-soft"
-              @mouseenter="highlighted = i"
-              @click="open(a.id)"
-            >
-              <td class="px-3.5 py-2">
-                <NuxtLink :to="`/personal/accounts/${a.id}`" :class="[ring, 'rounded font-medium']" @click.stop>
-                  {{ a.name }}
-                </NuxtLink>
-              </td>
-              <td class="px-3.5 py-2 text-muted">
-                <span class="inline-flex items-center gap-1.5">
-                  <component :is="icons[a.kind]" aria-hidden="true" class="size-4" />{{ t(`accounts.kinds.${a.kind}`) }}
-                </span>
-              </td>
-              <td class="px-3.5 py-2 text-right">
-                <MoneyAmount :cents="a.balanceCents" tone="debt" />
-              </td>
-              <td class="px-3.5 py-2 text-right">
-                <MoneyAmount :cents="a.allocatedCents" />
-              </td>
-              <td class="px-3.5 py-2 text-right">
-                <span class="inline-flex items-center gap-2">
-                  <span v-if="a.overAllocated" class="inline-flex items-center gap-1 rounded border border-warn/40 bg-warn/10 px-1.5 text-micro whitespace-nowrap text-warn">
-                    <CircleAlertIcon aria-hidden="true" class="size-3" />{{ t('accounts.overAllocated') }}
-                  </span>
-                  <MoneyAmount :cents="a.availableCents" />
-                </span>
-              </td>
-              <td class="px-2 py-1" @click.stop>
-                <div class="flex gap-0.5">
-                  <button type="button" :class="iconBtn" :aria-label="t('accounts.editOf', { name: a.name })" :title="t('accounts.edit')" @click="openDialog(a)">
-                    <PencilIcon aria-hidden="true" class="size-3.5" />
-                  </button>
-                  <button :id="`delete-${a.id}`" type="button" :class="iconBtn" :aria-label="t('accounts.deleteOf', { name: a.name })" :title="t('accounts.delete')" @click="startDelete(a.id)">
-                    <Trash2Icon aria-hidden="true" class="size-3.5" />
-                  </button>
-                </div>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+      <!-- A list, not a table: five columns did not fit a phone, and available is the figure that matters. -->
+      <ul v-else class="overflow-hidden card">
+        <li
+          v-for="(a, i) in accounts"
+          :key="a.id"
+          :data-highlighted="i === highlighted ? '' : undefined"
+          class="flex cursor-default items-center gap-3 border-t border-line px-4 py-3 first:border-t-0 hover:bg-hover data-highlighted:bg-acc-soft"
+          @mouseenter="highlighted = i"
+          @click="open(a.id)"
+        >
+          <span aria-hidden="true" class="grid size-9 shrink-0 place-items-center rounded-full border border-line bg-raise text-muted">
+            <component :is="icons[a.kind]" class="size-4" />
+          </span>
+          <span class="min-w-0 grow">
+            <NuxtLink :to="`/personal/accounts/${a.id}`" :class="[ring, 'block truncate rounded font-medium']" @click.stop>
+              {{ a.name }}
+            </NuxtLink>
+            <span class="block text-meta text-muted">
+              {{ t(`accounts.kinds.${a.kind}`) }} · {{ t('accounts.balance') }} <MoneyAmount :cents="a.balanceCents" tone="debt" /> · {{ t('accounts.allocated') }} <MoneyAmount :cents="a.allocatedCents" />
+            </span>
+            <span v-if="a.overAllocated" class="mt-1 inline-flex items-center gap-1 rounded border border-warn/40 bg-warn/10 px-1.5 text-micro whitespace-nowrap text-warn">
+              <CircleAlertIcon aria-hidden="true" class="size-3" />{{ t('accounts.overAllocated') }}
+            </span>
+          </span>
+          <span class="shrink-0 text-right">
+            <MoneyAmount :cents="a.availableCents" tone="debt" class="text-section" />
+            <span class="block text-meta text-muted">{{ t('accounts.available') }}</span>
+          </span>
+          <span class="flex shrink-0 gap-0.5" @click.stop>
+            <button type="button" class="icon-btn" :aria-label="t('accounts.editOf', { name: a.name })" :title="t('accounts.edit')" @click="openDialog(a)">
+              <PencilIcon aria-hidden="true" class="size-3.5" />
+            </button>
+            <button :id="`delete-${a.id}`" type="button" class="icon-btn" :aria-label="t('accounts.deleteOf', { name: a.name })" :title="t('accounts.delete')" @click="startDelete(a.id)">
+              <Trash2Icon aria-hidden="true" class="size-3.5" />
+            </button>
+          </span>
+        </li>
+      </ul>
     </div>
 
     <PersonalAccountDialog v-model:open="dialogOpen" :account="editing" @saved="refresh()" />
@@ -157,7 +121,7 @@ const th = 'px-3.5 py-1.5 font-medium'
           <CircleAlertIcon aria-hidden="true" class="size-3.5 shrink-0" />{{ deleteError }}
         </p>
         <div class="flex justify-end gap-2">
-          <AlertDialogClose :class="btn">
+          <AlertDialogClose class="btn">
             {{ t('common.cancel') }}
           </AlertDialogClose>
           <AlertDialogClose value="confirm" class="btn-primary" @action="confirmDelete">

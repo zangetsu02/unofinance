@@ -72,8 +72,6 @@ const createKey = keyParts(shortcutKey('create')).join(' ')
 const { highlighted } = useListShortcuts({ onCreate: openNew, items, onOpen: open, onEdit: startRename })
 
 const ring = 'outline-none focus-visible:ring-2 focus-visible:ring-acc'
-const btn = 'btn'
-const iconBtn = 'icon-btn'
 const dialog = 'dialog top-1/4 w-96 shadow-lg'
 </script>
 
@@ -132,10 +130,10 @@ const dialog = 'dialog top-1/4 w-96 shadow-lg'
               </td>
               <td class="px-2 py-1" @click.stop>
                 <div class="flex gap-0.5">
-                  <button type="button" :class="iconBtn" :aria-label="`${t('projectsPage.rename')} ${r.project.name}`" :title="t('projectsPage.rename')" @click="startRename(r.project.id)">
+                  <button type="button" class="icon-btn" :aria-label="`${t('projectsPage.rename')} ${r.project.name}`" :title="t('projectsPage.rename')" @click="startRename(r.project.id)">
                     <PencilIcon aria-hidden="true" class="size-3.5" />
                   </button>
-                  <button :id="`delete-${r.project.id}`" type="button" :class="iconBtn" :aria-label="`${t('projectsPage.delete')} ${r.project.name}`" :title="t('projectsPage.delete')" @click="startDelete(r.project.id)">
+                  <button :id="`delete-${r.project.id}`" type="button" class="icon-btn" :aria-label="`${t('projectsPage.delete')} ${r.project.name}`" :title="t('projectsPage.delete')" @click="startDelete(r.project.id)">
                     <Trash2Icon aria-hidden="true" class="size-3.5" />
                   </button>
                 </div>
@@ -163,7 +161,7 @@ const dialog = 'dialog top-1/4 w-96 shadow-lg'
             </FieldError>
           </Field>
           <div class="flex justify-end gap-2">
-            <DialogClose type="button" :class="btn">
+            <DialogClose type="button" class="btn">
               {{ t('common.cancel') }}
             </DialogClose>
             <Button type="submit" :disabled="pending" class="btn-primary">
@@ -189,7 +187,7 @@ const dialog = 'dialog top-1/4 w-96 shadow-lg'
           <CircleAlertIcon aria-hidden="true" class="size-3.5 shrink-0" />{{ deleteError }}
         </p>
         <div class="flex justify-end gap-2">
-          <AlertDialogClose :class="btn">
+          <AlertDialogClose class="btn">
             {{ t('common.cancel') }}
           </AlertDialogClose>
           <AlertDialogClose value="confirm" class="btn-primary" @action="confirmDelete">

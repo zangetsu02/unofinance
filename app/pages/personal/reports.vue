@@ -78,7 +78,6 @@ async function toggle(c: CategorySpending) {
 }
 
 const ring = 'outline-none focus-visible:ring-2 focus-visible:ring-acc'
-const iconBtn = 'icon-btn'
 const panel = 'overflow-hidden card'
 const heading = 'mb-3 text-section text-text'
 </script>
@@ -87,11 +86,11 @@ const heading = 'mb-3 text-section text-text'
   <div>
     <AppHeader :page="t('personalNav.reports')">
       <div class="ml-auto flex items-center gap-1">
-        <Button :class="iconBtn" :aria-label="t('reports.previousMonth')" :title="t('reports.previousMonth')" @click="shift(-1)">
+        <Button class="icon-btn" :aria-label="t('reports.previousMonth')" :title="t('reports.previousMonth')" @click="shift(-1)">
           <ChevronLeftIcon aria-hidden="true" class="size-4" />
         </Button>
         <span class="num min-w-32 text-center font-semibold first-letter:uppercase" aria-live="polite">{{ monthName }}</span>
-        <Button :class="iconBtn" :aria-label="t('reports.nextMonth')" :title="t('reports.nextMonth')" @click="shift(1)">
+        <Button class="icon-btn" :aria-label="t('reports.nextMonth')" :title="t('reports.nextMonth')" @click="shift(1)">
           <ChevronRightIcon aria-hidden="true" class="size-4" />
         </Button>
       </div>

@@ -73,7 +73,6 @@ async function removeJar(jar: Jar) {
 const createKey = keyParts(shortcutKey('create')).join(' ')
 const ring = 'outline-none focus-visible:ring-2 focus-visible:ring-acc'
 const btn = `${ring} inline-flex items-center gap-1 rounded-md border border-line-strong bg-panel px-2 py-0.5 hover:bg-hover`
-const iconBtn = 'icon-btn'
 const figure = 'flex min-w-0 flex-wrap items-baseline justify-between gap-x-3 px-4 py-3 sm:block sm:px-5 sm:py-4'
 const amount = 'text-base font-semibold sm:mt-1 sm:text-card-lead'
 const heading = 'mb-3 text-section text-text'
@@ -148,7 +147,7 @@ const menuItem = 'flex cursor-default items-center gap-2 rounded-md px-2 py-1.5 
                 {{ j.name }}
               </h3>
               <Menu @action="(a: string) => onJarAction(j, a)">
-                <MenuTrigger :class="iconBtn" :aria-label="t('jars.actions', { name: j.name })">
+                <MenuTrigger class="icon-btn" :aria-label="t('jars.actions', { name: j.name })">
                   <EllipsisIcon aria-hidden="true" class="size-4" />
                 </MenuTrigger>
                 <MenuContent align="end" class="min-w-44 rounded-lg border border-line-strong bg-panel p-1 text-sm text-text shadow-lg">

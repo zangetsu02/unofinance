@@ -68,7 +68,6 @@ async function applyRules() {
 const createKey = keyParts(shortcutKey('create')).join(' ')
 const ring = 'outline-none focus-visible:ring-2 focus-visible:ring-acc'
 const btn = `${ring} inline-flex items-center gap-1.5 rounded-md border border-line-strong bg-panel px-2.5 py-1 font-semibold hover:bg-hover`
-const iconBtn = 'icon-btn'
 const th = 'px-3.5 py-1.5 font-medium'
 const heading = 'text-section text-text'
 </script>
@@ -98,10 +97,10 @@ const heading = 'text-section text-text'
           <span :class="c.parentId && 'pl-6'"><PersonalCategoryBadge :category="c" /></span>
           <span v-if="!c.parentId" class="text-muted">{{ t(`categories.kinds.${c.kind}`) }}</span>
           <span class="ml-auto flex gap-0.5">
-            <button type="button" :class="iconBtn" :aria-label="t('categories.editOf', { name: c.name })" :title="t('categories.edit')" @click="openDialog(c)">
+            <button type="button" class="icon-btn" :aria-label="t('categories.editOf', { name: c.name })" :title="t('categories.edit')" @click="openDialog(c)">
               <PencilIcon aria-hidden="true" class="size-3.5" />
             </button>
-            <button type="button" :class="iconBtn" :aria-label="t('categories.deleteOf', { name: c.name })" :title="t('categories.delete')" @click="remove(c)">
+            <button type="button" class="icon-btn" :aria-label="t('categories.deleteOf', { name: c.name })" :title="t('categories.delete')" @click="remove(c)">
               <Trash2Icon aria-hidden="true" class="size-3.5" />
             </button>
           </span>
@@ -149,7 +148,7 @@ const heading = 'text-section text-text'
                   <PersonalCategoryBadge :category="byId.get(r.categoryId) ?? null" :label="fullName(r.categoryId)" />
                 </td>
                 <td class="px-2 py-1">
-                  <button type="button" :class="iconBtn" :aria-label="t('categories.deleteRuleOf', { pattern: r.pattern })" :title="t('categories.delete')" @click="removeRule(r.id)">
+                  <button type="button" class="icon-btn" :aria-label="t('categories.deleteRuleOf', { pattern: r.pattern })" :title="t('categories.delete')" @click="removeRule(r.id)">
                     <Trash2Icon aria-hidden="true" class="size-3.5" />
                   </button>
                 </td>
