@@ -40,7 +40,8 @@ useShortcuts({
         <AppSidebar />
       </DialogContent>
     </Dialog>
-    <main class="min-h-0 overflow-auto">
+    <!-- relative: absolutely positioned descendants (sr-only tables, hidden inputs) stay inside this scroller instead of stretching the document. -->
+    <main class="relative min-h-0 overflow-auto">
       <div class="mx-auto w-full max-w-[1280px] pb-10">
         <slot />
       </div>
