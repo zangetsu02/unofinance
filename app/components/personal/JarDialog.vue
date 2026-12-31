@@ -48,7 +48,6 @@ async function submit(e: Event) {
   }
 }
 
-const input = 'field'
 const warn = 'flex items-center gap-1.5 text-warn'
 </script>
 
@@ -58,7 +57,7 @@ const warn = 'flex items-center gap-1.5 text-warn'
     <DialogContent class="dialog top-[12%] w-md shadow-lg">
       <form class="flex flex-col gap-3" novalidate @submit.prevent="submit">
         <div class="flex flex-col gap-1">
-          <DialogTitle class="font-semibold">
+          <DialogTitle class="text-section">
             {{ t(jar ? 'jars.edit' : 'jars.new') }}
           </DialogTitle>
           <DialogDescription class="text-muted">
@@ -69,7 +68,7 @@ const warn = 'flex items-center gap-1.5 text-warn'
           <FieldLabel class="text-muted">
             {{ t('common.name') }}
           </FieldLabel>
-          <Input v-model="form.name" name="name" autocomplete="off" :class="input" />
+          <Input v-model="form.name" name="name" autocomplete="off" class="field" />
           <FieldError v-if="submitted && nameProblem" :match="true" :class="warn">
             <CircleAlertIcon aria-hidden="true" class="size-3.5 shrink-0" />{{ t(nameProblem) }}
           </FieldError>
@@ -85,7 +84,7 @@ const warn = 'flex items-center gap-1.5 text-warn'
             <FieldLabel class="text-muted">
               {{ t('jars.targetOn') }}
             </FieldLabel>
-            <Input v-model="form.targetOn" type="date" name="targetOn" :class="input" />
+            <Input v-model="form.targetOn" type="date" name="targetOn" class="field" />
           </Field>
         </div>
         <div v-if="!jar" class="flex flex-col gap-1">

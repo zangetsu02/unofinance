@@ -73,7 +73,7 @@ const heading = 'text-section text-text'
     <DialogBackdrop class="fixed inset-0 bg-bg/60" />
     <DialogContent class="dialog top-[12%] flex w-136 flex-col gap-3 shadow-lg">
       <div class="flex flex-col gap-1">
-        <DialogTitle class="font-semibold">
+        <DialogTitle class="text-section">
           {{ t('transactions.pairTitle') }}
         </DialogTitle>
         <DialogDescription class="text-muted">

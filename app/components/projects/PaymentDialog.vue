@@ -45,7 +45,7 @@ async function submit() {
     <DialogContent class="dialog top-1/4 w-md shadow-lg">
       <form class="flex flex-col gap-3" novalidate @submit.prevent="submit">
         <div class="flex flex-col gap-1">
-          <DialogTitle class="font-semibold">
+          <DialogTitle class="text-section">
             {{ t('resources.renewTitle', { name: resource?.name ?? '' }) }}
           </DialogTitle>
           <DialogDescription class="text-muted">

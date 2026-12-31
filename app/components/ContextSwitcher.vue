@@ -74,7 +74,7 @@ const item = 'flex cursor-default items-center gap-2 rounded-md px-2 py-1.5 text
     <DialogContent final-focus="#context-switcher" class="dialog top-1/4 w-96 shadow-lg">
       <form class="flex flex-col gap-3" novalidate @submit.prevent="submit">
         <div class="flex flex-col gap-1">
-          <DialogTitle class="font-semibold">
+          <DialogTitle class="text-section">
             {{ t('common.newProject') }}
           </DialogTitle>
           <DialogDescription class="text-muted">

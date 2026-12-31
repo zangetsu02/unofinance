@@ -85,12 +85,11 @@ async function submit(e: Event) {
   }
 }
 
-const input = 'field'
 const warn = 'flex items-center gap-1.5 text-warn'
 const label = 'text-muted'
 const seg = { ...segmented, item: 'rounded border border-transparent px-2.5 py-1 text-muted outline-none focus-visible:ring-2 focus-visible:ring-acc data-[checked]:border-line-strong data-[checked]:font-semibold data-[checked]:text-text' }
 const select = {
-  trigger: `${input} flex w-full items-center gap-2 text-left data-placeholder:text-muted`,
+  trigger: `field flex w-full items-center gap-2 text-left data-placeholder:text-muted`,
   content: 'max-h-(--available-height) min-w-(--anchor-width) overflow-auto rounded-md border border-line-strong bg-panel p-1 text-sm text-text shadow-lg',
   item: 'flex cursor-default items-center gap-2 rounded px-2 py-1 outline-none data-highlighted:bg-hover'
 }
@@ -102,7 +101,7 @@ const select = {
     <DialogContent class="dialog top-[6%] w-lg shadow-lg">
       <form class="flex flex-col gap-3" novalidate @submit.prevent="submit">
         <div class="flex flex-col gap-1">
-          <DialogTitle class="font-semibold">
+          <DialogTitle class="text-section">
             {{ t(bill ? 'bills.edit' : 'bills.new') }}
           </DialogTitle>
           <DialogDescription class="text-muted">
@@ -124,7 +123,7 @@ const select = {
           <FieldLabel :class="label">
             {{ t('common.name') }}
           </FieldLabel>
-          <Input v-model="form.name" name="name" autocomplete="off" :class="input" />
+          <Input v-model="form.name" name="name" autocomplete="off" class="field" />
           <FieldError v-if="shown('name')" :match="true" :class="warn">
             <CircleAlertIcon aria-hidden="true" class="size-3.5 shrink-0" />{{ t(shown('name')) }}
           </FieldError>
@@ -153,7 +152,7 @@ const select = {
             <FieldLabel :class="label">
               {{ t('bills.dueDay') }}
             </FieldLabel>
-            <Input v-model="form.dueDay" type="number" inputmode="numeric" min="1" max="31" step="1" name="dueDay" :class="[input, 'num']" />
+            <Input v-model="form.dueDay" type="number" inputmode="numeric" min="1" max="31" step="1" name="dueDay" class="field num" />
             <FieldError v-if="shown('dueDay')" :match="true" :class="warn">
               <CircleAlertIcon aria-hidden="true" class="size-3.5 shrink-0" />{{ t(shown('dueDay')) }}
             </FieldError>
@@ -162,7 +161,7 @@ const select = {
             <FieldLabel :class="label">
               {{ t('bills.startOn') }}
             </FieldLabel>
-            <Input v-model="form.startOn" type="date" name="startOn" :class="input" />
+            <Input v-model="form.startOn" type="date" name="startOn" class="field" />
             <FieldError v-if="shown('startOn')" :match="true" :class="warn">
               <CircleAlertIcon aria-hidden="true" class="size-3.5 shrink-0" />{{ t(shown('startOn')) }}
             </FieldError>
@@ -231,7 +230,7 @@ const select = {
           <FieldLabel :class="label">
             {{ t('bills.endOn') }}
           </FieldLabel>
-          <Input v-model="form.endOn" type="date" name="endOn" :class="[input, 'w-fit']" />
+          <Input v-model="form.endOn" type="date" name="endOn" class="field w-fit" />
           <FieldError v-if="shown('endOn')" :match="true" :class="warn">
             <CircleAlertIcon aria-hidden="true" class="size-3.5 shrink-0" />{{ t(shown('endOn')) }}
           </FieldError>
@@ -240,7 +239,7 @@ const select = {
           <FieldLabel :class="label">
             {{ t('bills.endCount') }}
           </FieldLabel>
-          <Input v-model="form.endCount" type="number" inputmode="numeric" min="1" max="1200" step="1" name="endCount" :class="[input, 'num w-28']" />
+          <Input v-model="form.endCount" type="number" inputmode="numeric" min="1" max="1200" step="1" name="endCount" class="field num w-28" />
           <FieldError v-if="shown('endCount')" :match="true" :class="warn">
             <CircleAlertIcon aria-hidden="true" class="size-3.5 shrink-0" />{{ t(shown('endCount')) }}
           </FieldError>

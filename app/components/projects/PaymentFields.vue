@@ -26,7 +26,6 @@ const monthsText = computed(() => (draft.value.months === null ? '' : String(dra
 const setMonths = (v: string) => (draft.value = { ...draft.value, months: /^\d{1,3}$/.test(v.trim()) ? Number(v.trim()) : null })
 
 const ring = 'outline-none focus-visible:ring-2 focus-visible:ring-acc'
-const input = 'field'
 const error = 'flex items-center gap-1.5 text-warn'
 </script>
 
@@ -44,7 +43,7 @@ const error = 'flex items-center gap-1.5 text-warn'
         <FieldLabel class="text-muted">
           {{ t('resources.paidOn') }}
         </FieldLabel>
-        <Input type="date" :value="draft.paidOn" name="paidOn" :class="input" @value-change="(v: string) => (draft = { ...draft, paidOn: v })" />
+        <Input type="date" :value="draft.paidOn" name="paidOn" class="field" @value-change="(v: string) => (draft = { ...draft, paidOn: v })" />
         <FieldError v-if="showErrors && problems.paidOn" :match="true" :class="error">
           <CircleAlertIcon aria-hidden="true" class="size-3.5 shrink-0" />{{ t('resources.dateRequired') }}
         </FieldError>
@@ -55,7 +54,7 @@ const error = 'flex items-center gap-1.5 text-warn'
         {{ t('resources.months') }}
       </FieldLabel>
       <div class="flex items-center gap-2">
-        <Input type="number" inputmode="numeric" min="1" max="120" step="1" :value="monthsText" name="months" :class="[input, 'num w-20']" @value-change="setMonths" />
+        <Input type="number" inputmode="numeric" min="1" max="120" step="1" :value="monthsText" name="months" class="field num w-20" @value-change="setMonths" />
         <Button
           v-for="n in [1, 12, 24]"
           :key="n"

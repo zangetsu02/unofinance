@@ -150,7 +150,7 @@ const dialog = 'dialog top-1/4 w-96 shadow-lg'
       <DialogBackdrop class="fixed inset-0 bg-bg/60" />
       <DialogContent :class="dialog">
         <form class="flex flex-col gap-3" novalidate @submit.prevent="submitRename">
-          <DialogTitle class="font-semibold">
+          <DialogTitle class="text-section">
             {{ t('projectsPage.renameTitle') }}
           </DialogTitle>
           <Field :invalid="!!renameError" class="flex flex-col gap-1">
@@ -178,7 +178,7 @@ const dialog = 'dialog top-1/4 w-96 shadow-lg'
       <AlertDialogBackdrop class="fixed inset-0 bg-bg/60" />
       <AlertDialogContent :final-focus="afterDelete" :class="[dialog, 'flex flex-col gap-3']">
         <div class="flex flex-col gap-1">
-          <AlertDialogTitle class="font-semibold">
+          <AlertDialogTitle class="text-section">
             {{ t('projectsPage.deleteTitle', { name: deleteId ? nameOf(deleteId) : '' }) }}
           </AlertDialogTitle>
           <AlertDialogDescription class="text-muted">

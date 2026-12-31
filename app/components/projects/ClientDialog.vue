@@ -79,7 +79,7 @@ const button = `${ring} rounded-md border border-line-strong bg-panel px-2.5 py-
     <DialogContent class="dialog top-[10%] w-lg shadow-lg">
       <form :key="generation" ref="formEl" class="flex flex-col gap-3" novalidate @submit.prevent="submit">
         <div class="flex flex-col gap-1">
-          <DialogTitle class="font-semibold">
+          <DialogTitle class="text-section">
             {{ client ? t('clients.edit') : t('clients.new') }}
           </DialogTitle>
           <DialogDescription class="text-muted">

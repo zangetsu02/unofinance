@@ -34,7 +34,7 @@ function pick(id: string | null) {
     <DialogBackdrop class="fixed inset-0 bg-bg/60" />
     <DialogContent class="dialog top-[14%] flex w-md flex-col gap-3 shadow-lg">
       <div class="flex flex-col gap-1">
-        <DialogTitle class="font-semibold">
+        <DialogTitle class="text-section">
           {{ t('transactions.pickerTitle') }}
         </DialogTitle>
         <DialogDescription class="text-muted">

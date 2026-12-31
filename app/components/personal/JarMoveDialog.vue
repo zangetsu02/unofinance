@@ -48,7 +48,6 @@ async function submit() {
   }
 }
 
-const input = 'field'
 const warn = 'flex items-center gap-1.5 text-warn'
 </script>
 
@@ -58,7 +57,7 @@ const warn = 'flex items-center gap-1.5 text-warn'
     <DialogContent class="dialog top-1/4 w-md shadow-lg">
       <form class="flex flex-col gap-3" novalidate @submit.prevent="submit">
         <div class="flex flex-col gap-1">
-          <DialogTitle class="font-semibold">
+          <DialogTitle class="text-section">
             {{ t(`jars.${direction}Title`, { name: jar?.name ?? '' }) }}
           </DialogTitle>
           <DialogDescription class="text-muted">
@@ -77,7 +76,7 @@ const warn = 'flex items-center gap-1.5 text-warn'
             <FieldLabel class="text-muted">
               {{ t('jars.date') }}
             </FieldLabel>
-            <Input v-model="form.movedOn" type="date" name="movedOn" :class="input" />
+            <Input v-model="form.movedOn" type="date" name="movedOn" class="field" />
             <FieldError v-if="submitted && dateProblem" :match="true" :class="warn">
               <CircleAlertIcon aria-hidden="true" class="size-3.5 shrink-0" />{{ t('jars.dateRequired') }}
             </FieldError>
@@ -87,7 +86,7 @@ const warn = 'flex items-center gap-1.5 text-warn'
           <FieldLabel class="text-muted">
             {{ t('jars.note') }}
           </FieldLabel>
-          <Input v-model="form.note" name="note" autocomplete="off" maxlength="500" :class="input" />
+          <Input v-model="form.note" name="note" autocomplete="off" maxlength="500" class="field" />
         </Field>
         <p v-if="error" role="alert" :class="warn">
           <CircleAlertIcon aria-hidden="true" class="size-3.5 shrink-0" />{{ error }}

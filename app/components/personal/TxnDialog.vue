@@ -61,7 +61,6 @@ async function submit(e: Event) {
   }
 }
 
-const input = 'field'
 const warn = 'flex items-center gap-1.5 text-warn'
 const seg = segmented
 </script>
@@ -72,7 +71,7 @@ const seg = segmented
     <DialogContent class="dialog top-[12%] w-md shadow-lg">
       <form class="flex flex-col gap-3" novalidate @submit.prevent="submit">
         <div class="flex flex-col gap-1">
-          <DialogTitle class="font-semibold">
+          <DialogTitle class="text-section">
             {{ t(txn ? 'transactions.edit' : 'transactions.new') }}
           </DialogTitle>
           <DialogDescription class="text-muted">
@@ -100,7 +99,7 @@ const seg = segmented
             <FieldLabel class="text-muted">
               {{ t('transactions.date') }}
             </FieldLabel>
-            <Input v-model="form.bookedOn" type="date" name="bookedOn" :class="input" />
+            <Input v-model="form.bookedOn" type="date" name="bookedOn" class="field" />
             <FieldError v-if="submitted && problems.date" :match="true" :class="warn">
               <CircleAlertIcon aria-hidden="true" class="size-3.5 shrink-0" />{{ t('transactions.dateRequired') }}
             </FieldError>
@@ -110,7 +109,7 @@ const seg = segmented
           <FieldLabel class="text-muted">
             {{ t('transactions.description') }}
           </FieldLabel>
-          <Input v-model="form.description" name="description" autocomplete="off" maxlength="500" :class="input" />
+          <Input v-model="form.description" name="description" autocomplete="off" maxlength="500" class="field" />
           <FieldError v-if="submitted && problems.description" :match="true" :class="warn">
             <CircleAlertIcon aria-hidden="true" class="size-3.5 shrink-0" />{{ t('transactions.descriptionRequired') }}
           </FieldError>
@@ -119,7 +118,7 @@ const seg = segmented
           <FieldLabel class="text-muted">
             {{ t('transactions.note') }}
           </FieldLabel>
-          <Input v-model="form.note" name="note" autocomplete="off" maxlength="500" :class="input" />
+          <Input v-model="form.note" name="note" autocomplete="off" maxlength="500" class="field" />
         </Field>
         <p v-if="error" role="alert" :class="warn">
           <CircleAlertIcon aria-hidden="true" class="size-3.5 shrink-0" />{{ error }}

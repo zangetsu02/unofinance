@@ -165,7 +165,7 @@ const heading = 'text-section text-text'
     <AlertDialog :controller="confirm.controller">
       <AlertDialogBackdrop class="fixed inset-0 bg-bg/60" />
       <ConfirmContent v-slot="{ state }" class="fixed top-1/4 left-1/2 w-96 -translate-x-1/2 rounded-lg border border-line-strong bg-panel p-4 text-sm text-text shadow-lg">
-        <AlertDialogTitle class="font-semibold">
+        <AlertDialogTitle class="text-section">
           {{ state.payload?.title }}
         </AlertDialogTitle>
         <AlertDialogDescription class="mt-1 text-muted">

@@ -70,7 +70,7 @@ const seg = segmented
     <DialogContent class="dialog top-[12%] w-md shadow-lg">
       <form class="flex flex-col gap-3" novalidate @submit.prevent="submit">
         <div class="flex flex-col gap-1">
-          <DialogTitle class="font-semibold">
+          <DialogTitle class="text-section">
             {{ t(category ? 'categories.edit' : 'categories.new') }}
           </DialogTitle>
           <DialogDescription class="text-muted">

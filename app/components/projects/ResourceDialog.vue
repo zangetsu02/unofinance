@@ -57,7 +57,6 @@ async function submit() {
 }
 
 const ring = 'outline-none focus-visible:ring-2 focus-visible:ring-acc'
-const input = 'field'
 const warn = 'flex items-center gap-1.5 text-warn'
 const seg = segmented
 </script>
@@ -68,7 +67,7 @@ const seg = segmented
     <DialogContent class="dialog top-[12%] w-md shadow-lg">
       <form class="flex flex-col gap-3" novalidate @submit.prevent="submit">
         <div class="flex flex-col gap-1">
-          <DialogTitle class="font-semibold">
+          <DialogTitle class="text-section">
             {{ t(resource ? 'resources.editTitle' : 'resources.new') }}
           </DialogTitle>
           <DialogDescription class="text-muted">
@@ -90,7 +89,7 @@ const seg = segmented
           <FieldLabel class="text-muted">
             {{ t('common.name') }}
           </FieldLabel>
-          <Input v-model="form.name" name="name" autocomplete="off" :class="input" />
+          <Input v-model="form.name" name="name" autocomplete="off" class="field" />
           <FieldError v-if="submitted && nameProblem" :match="true" :class="warn">
             <CircleAlertIcon aria-hidden="true" class="size-3.5 shrink-0" />{{ t(nameProblem) }}
           </FieldError>
@@ -99,7 +98,7 @@ const seg = segmented
           <FieldLabel class="text-muted">
             {{ t('resources.provider') }}
           </FieldLabel>
-          <Input v-model="form.provider" name="provider" autocomplete="off" :class="input" />
+          <Input v-model="form.provider" name="provider" autocomplete="off" class="field" />
           <FieldError v-if="providerProblem" :match="true" :class="warn">
             <CircleAlertIcon aria-hidden="true" class="size-3.5 shrink-0" />{{ t('resources.providerTooLong') }}
           </FieldError>

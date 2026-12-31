@@ -12,7 +12,7 @@ const kbd = 'keycap'
   <Dialog :open="isOpen" @open-change="(v: boolean) => (isOpen = v)">
     <DialogBackdrop class="fixed inset-0 bg-bg/60" />
     <DialogContent class="dialog top-1/4 w-96 shadow-lg">
-      <DialogTitle class="mb-3 font-semibold">
+      <DialogTitle class="mb-3 text-section">
         {{ t('shortcuts.title') }}
       </DialogTitle>
       <DialogDescription class="sr-only">

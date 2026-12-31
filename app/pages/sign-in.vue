@@ -27,7 +27,6 @@ async function submit() {
   }
 }
 
-const input = 'rounded-md border border-line-strong bg-bg px-2 py-1.5 outline-none focus-visible:ring-2 focus-visible:ring-acc'
 </script>
 
 <template>
@@ -40,13 +39,13 @@ const input = 'rounded-md border border-line-strong bg-bg px-2 py-1.5 outline-no
         <FieldLabel class="text-muted">
           {{ t('signIn.email') }}
         </FieldLabel>
-        <Input v-model="email" type="email" name="email" autocomplete="username" required :class="input" />
+        <Input v-model="email" type="email" name="email" autocomplete="username" required class="field" />
       </Field>
       <Field class="flex flex-col gap-1">
         <FieldLabel class="text-muted">
           {{ t('signIn.password') }}
         </FieldLabel>
-        <Input v-model="password" type="password" name="password" autocomplete="current-password" required :class="input" />
+        <Input v-model="password" type="password" name="password" autocomplete="current-password" required class="field" />
       </Field>
       <p v-if="error" role="alert" class="flex items-center gap-1.5 text-warn">
         <CircleAlertIcon aria-hidden="true" class="size-3.5 shrink-0" />{{ error }}
