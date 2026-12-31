@@ -459,7 +459,7 @@ const box = `${ring} grid size-4 place-items-center rounded border border-line-s
 
     <AlertDialog :controller="confirm.controller">
       <AlertDialogBackdrop class="fixed inset-0 bg-bg/60" />
-      <ConfirmContent v-slot="{ state }" class="fixed top-1/4 left-1/2 w-96 -translate-x-1/2 rounded-lg border border-line-strong bg-panel p-4 text-sm text-text shadow-lg">
+      <ConfirmContent v-slot="{ state }" class="dialog top-1/4 w-96 shadow-lg">
         <AlertDialogTitle class="text-section">
           {{ state.payload?.title }}
         </AlertDialogTitle>

@@ -122,7 +122,7 @@ const seg = { ...segmented, item: 'rounded border border-transparent px-2 py-0.5
 
     <AlertDialog :controller="confirm.controller">
       <AlertDialogBackdrop class="fixed inset-0 bg-bg/60" />
-      <ConfirmContent v-slot="{ state }" class="fixed top-1/4 left-1/2 w-96 -translate-x-1/2 rounded-lg border border-line-strong bg-panel p-4 text-sm text-text shadow-lg">
+      <ConfirmContent v-slot="{ state }" class="dialog top-1/4 w-96 shadow-lg">
         <AlertDialogTitle class="text-section">
           {{ t('transfers.unlinkTitle') }}
         </AlertDialogTitle>
