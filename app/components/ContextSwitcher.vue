@@ -44,7 +44,7 @@ async function submit() {
 }
 
 const ring = 'outline-none focus-visible:ring-2 focus-visible:ring-acc'
-const item = 'flex cursor-default items-center gap-2 rounded-md px-2 py-1.5 text-muted outline-none data-highlighted:bg-hover data-highlighted:text-text data-highlighted:ring-1 data-highlighted:ring-line-strong'
+const item = 'option text-muted data-highlighted:text-text'
 </script>
 
 <template>
@@ -54,7 +54,7 @@ const item = 'flex cursor-default items-center gap-2 rounded-md px-2 py-1.5 text
       <span class="truncate">{{ currentLabel }}</span>
       <ChevronsUpDownIcon aria-hidden="true" class="ml-auto size-3.5 text-faint" />
     </MenuTrigger>
-    <MenuContent align="start" class="min-w-52 rounded-lg border border-line-strong bg-panel p-1 text-sm text-text shadow-lg">
+    <MenuContent align="start" class="min-w-52 popup">
       <MenuItem v-for="c in contexts" :key="c.id" :value="c.to" :class="item">
         {{ c.label }}
       </MenuItem>

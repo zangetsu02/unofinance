@@ -46,14 +46,7 @@ function versusAverage(c: CategorySpending) {
 }
 const trendShown = computed(() => fromFirstMovement(trend.value))
 const series = computed(() => trendSeries(trendShown.value, { income: t('reports.income'), spending: t('reports.spending') }))
-// Parents first, each followed by its children.
-const trendItems = computed(() => [
-  { value: '', label: t('reports.allCategories') },
-  ...categories.value.filter(c => c.parentId === null).flatMap(p => [
-    { value: p.id, label: p.name },
-    ...categories.value.filter(c => c.parentId === p.id).map(c => ({ value: c.id, label: `${p.name} › ${c.name}` }))
-  ])
-])
+const trendItems = computed(() => [{ value: '', label: t('reports.allCategories') }, ...categorySelectItems(categories.value)])
 
 // Expanded rows show the category's subcategories and its movements, fetched once per month and category.
 const open = ref(new Set<string>())
@@ -106,7 +99,7 @@ const heading = 'mb-3 text-section text-text'
           </h2>
           <EmptyState v-if="!report?.categories.length" :class="panel" :icon="ChartPieIcon" :title="t('reports.noSpending')" />
           <ul v-else :class="panel">
-            <li v-for="c in report.categories" :key="rowKey(c)" class="border-t border-line first:border-t-0">
+            <li v-for="(c, index) in report.categories" :key="rowKey(c)" class="border-t border-line first:border-t-0">
               <Button :class="[ring, 'flex w-full flex-col gap-1 px-4 py-2.5 text-left hover:bg-hover']" :aria-expanded="open.has(rowKey(c))" @click="toggle(c)">
                 <span class="flex w-full items-center gap-2">
                   <ChevronRightIcon aria-hidden="true" :class="['size-3.5 shrink-0 text-muted transition-transform', open.has(rowKey(c)) && 'rotate-90']" />
@@ -115,7 +108,7 @@ const heading = 'mb-3 text-section text-text'
                 </span>
                 <span class="flex w-full items-center gap-3 pl-5.5">
                   <span aria-hidden="true" class="h-1.5 grow overflow-hidden rounded-full bg-raise">
-                    <span :data-hue="hueOf(c.categoryId)" class="block h-full rounded-full bg-(--hue-fg)" :style="{ width: `${Math.min(100, share(c.spendingCents) * 100)}%` }" />
+                    <span :data-hue="hueOf(c.categoryId)" class="bar-grow block h-full origin-left rounded-full bg-(--hue-fg)" :style="{ width: `${Math.min(100, share(c.spendingCents) * 100)}%`, '--i': Math.min(index, 8), '--grow-from': '0 1' }" />
                   </span>
                   <span class="num w-24 shrink-0 text-right text-meta text-muted">{{ t('reports.shareOfSpending', { share: percent(c.spendingCents) }) }}</span>
                 </span>
@@ -163,15 +156,19 @@ const heading = 'mb-3 text-section text-text'
             <SelectLabel class="ml-auto text-meta text-faint">
               {{ t('reports.category') }}
             </SelectLabel>
-            <SelectTrigger :class="[ring, 'flex min-w-44 items-center justify-between gap-2 rounded-md border border-line-strong bg-panel px-2 py-0.5 hover:bg-hover']">
+            <SelectTrigger class="select-trigger max-w-64 min-w-44 bg-panel py-1">
               <SelectValue class="truncate" />
-              <ChevronDownIcon aria-hidden="true" class="size-3.5 text-muted" />
+              <ChevronDownIcon aria-hidden="true" class="size-3.5 shrink-0 text-muted" />
             </SelectTrigger>
-            <SelectContent class="max-h-(--available-height) min-w-(--anchor-width) overflow-y-auto rounded-md border border-line-strong bg-panel p-1 text-sm text-text shadow-lg">
-              <SelectItem v-for="i in trendItems" :key="i.value" :value="i.value" class="flex cursor-default items-center justify-between gap-3 rounded px-2 py-1 data-highlighted:bg-hover">
-                {{ i.label }}
-                <SelectItemIndicator><CheckIcon aria-hidden="true" class="size-3.5" /></SelectItemIndicator>
+            <SelectContent class="popup min-w-(--anchor-width)">
+              <SelectItem value="" class="option">
+                {{ t('reports.allCategories') }}
+                <SelectItemIndicator class="ml-auto pl-2">
+                  <CheckIcon aria-hidden="true" class="size-3.5" />
+                </SelectItemIndicator>
               </SelectItem>
+              <SelectSeparator class="my-1 h-px bg-line" />
+              <PersonalCategoryOptions :categories="categories" />
             </SelectContent>
           </Select>
         </div>

@@ -5,7 +5,7 @@
  */
 import { CheckIcon, ChevronDownIcon, CircleAlertIcon, XIcon } from '@lucide/vue'
 import { Select, SelectClear, SelectContent, SelectItem, SelectItemIndicator, SelectTrigger, SelectValue } from '@ui-sdk/vue/select'
-import { categoryLabels, merchantKey, norm } from '#shared/ledger'
+import { merchantKey, norm } from '#shared/ledger'
 import { BILL_KINDS, type Account, type Bill, type Category } from '#shared/personal-types'
 
 const props = defineProps<{ bill: Bill | null, accounts: Account[], categories: Category[], today: string }>()
@@ -39,8 +39,7 @@ const accountItems = computed(() => props.accounts.map(a => ({ value: a.id, labe
 // Only categories of the bill's direction; a child reads "Parent › Child".
 const categoryItems = computed(() => {
   const kind = form.value.kind === 'income' ? 'income' : 'expense'
-  const labels = categoryLabels(props.categories)
-  return props.categories.filter(c => c.kind === kind).map(c => ({ value: c.id, label: labels.get(c.id)! }))
+  return categorySelectItems(props.categories.filter(c => c.kind === kind))
 })
 watch(categoryItems, items => !items.some(i => i.value === form.value.categoryId) && (form.value.categoryId = null))
 
@@ -88,11 +87,7 @@ async function submit(e: Event) {
 const warn = 'flex items-center gap-1.5 text-warn'
 const label = 'text-muted'
 const seg = { ...segmented, item: 'rounded border border-transparent px-2.5 py-1 text-muted outline-none focus-visible:ring-2 focus-visible:ring-acc data-[checked]:border-line-strong data-[checked]:font-semibold data-[checked]:text-text' }
-const select = {
-  trigger: `field flex w-full items-center gap-2 text-left data-placeholder:text-muted`,
-  content: 'max-h-(--available-height) min-w-(--anchor-width) overflow-auto rounded-md border border-line-strong bg-panel p-1 text-sm text-text shadow-lg',
-  item: 'flex cursor-default items-center gap-2 rounded px-2 py-1 outline-none data-highlighted:bg-hover'
-}
+const select = { trigger: 'select-trigger w-full', content: 'popup min-w-(--anchor-width)' }
 </script>
 
 <template>
@@ -178,9 +173,9 @@ const select = {
                 <ChevronDownIcon aria-hidden="true" class="ml-auto size-3.5 shrink-0 text-muted" />
               </SelectTrigger>
               <SelectContent :class="select.content">
-                <SelectItem v-for="a in accountItems" :key="a.value" :value="a.value" :class="select.item">
-                  {{ a.label }}
-                  <SelectItemIndicator class="ml-auto">
+                <SelectItem v-for="a in accountItems" :key="a.value" :value="a.value" class="option">
+                  <span class="truncate">{{ a.label }}</span>
+                  <SelectItemIndicator class="ml-auto pl-2">
                     <CheckIcon aria-hidden="true" class="size-3.5" />
                   </SelectItemIndicator>
                 </SelectItem>
@@ -205,12 +200,7 @@ const select = {
                 </SelectClear>
               </div>
               <SelectContent :class="select.content">
-                <SelectItem v-for="c in categoryItems" :key="c.value" :value="c.value" :class="select.item">
-                  {{ c.label }}
-                  <SelectItemIndicator class="ml-auto">
-                    <CheckIcon aria-hidden="true" class="size-3.5" />
-                  </SelectItemIndicator>
-                </SelectItem>
+                <PersonalCategoryOptions :categories="categories.filter(c => c.kind === (form.kind === 'income' ? 'income' : 'expense'))" />
               </SelectContent>
             </Select>
           </Field>

@@ -19,7 +19,7 @@ const money = (cents: number) => formatMoney(cents, locale.value as AppLocale)
   <div>
     <ul aria-hidden="true" class="flex flex-col">
       <li
-        v-for="b in bars"
+        v-for="(b, index) in bars"
         :key="b.label"
         :title="`${b.label}: ${money(b.valueCents)}`"
         class="grid grid-cols-[minmax(0,10rem)_1fr_auto] items-center gap-3 px-4 py-2 hover:bg-hover"
@@ -31,8 +31,10 @@ const money = (cents: number) => formatMoney(cents, locale.value as AppLocale)
         <!-- The inner svg clips the bar: rounded at the value end, square at the baseline. -->
         <svg class="h-2 w-full">
           <svg v-if="pct(b.valueCents) > 0" :width="`${pct(b.valueCents)}%`" height="8" :data-hue="b.hue ?? undefined">
-            <rect width="100%" height="8" rx="4" :class="b.hue ? 'fill-(--hue-fg)' : fill[b.tone]" />
-            <rect width="4" height="8" :class="b.hue ? 'fill-(--hue-fg)' : fill[b.tone]" />
+            <g class="bar-grow" :style="{ '--i': Math.min(index, 8), '--grow-from': '0 1', transformOrigin: 'left center' }">
+              <rect width="100%" height="8" rx="4" :class="b.hue ? 'fill-(--hue-fg)' : fill[b.tone]" />
+              <rect width="4" height="8" :class="b.hue ? 'fill-(--hue-fg)' : fill[b.tone]" />
+            </g>
           </svg>
         </svg>
         <MoneyAmount :cents="b.valueCents" class="text-right font-medium" />
