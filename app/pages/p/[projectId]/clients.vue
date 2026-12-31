@@ -85,7 +85,7 @@ const cell = 'border-b border-line px-3 py-2'
             v-for="(c, i) in clients"
             :key="c.id"
             :data-highlighted="i === highlighted || undefined"
-            :class="['cursor-pointer hover:bg-hover data-highlighted:bg-hover data-highlighted:shadow-[inset_2px_0_0_var(--acc)]', ended(c) && 'text-faint']"
+            :class="['cursor-pointer hover:bg-hover data-highlighted:bg-hover', ended(c) && 'text-faint']"
             @click="highlighted = i; edit(c.id)"
           >
             <td :class="cell">

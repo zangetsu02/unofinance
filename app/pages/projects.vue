@@ -113,7 +113,7 @@ const dialog = 'fixed top-1/4 left-1/2 w-96 -translate-x-1/2 rounded-lg border b
               v-for="(r, i) in rows"
               :key="r.project.id"
               :data-highlighted="i === highlighted ? '' : undefined"
-              class="cursor-default border-t border-line hover:bg-hover data-highlighted:bg-acc-soft data-highlighted:shadow-[inset_2px_0_0_var(--acc)]"
+              class="cursor-default border-t border-line hover:bg-hover data-highlighted:bg-acc-soft"
               @mouseenter="highlighted = i"
               @click="open(r.project.id)"
             >

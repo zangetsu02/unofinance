@@ -92,7 +92,7 @@ const heading = 'text-section text-text'
           v-for="(c, i) in ordered"
           :key="c.id"
           :data-highlighted="i === highlighted ? '' : undefined"
-          class="flex items-center gap-3 border-t border-line px-3.5 py-1.5 first:border-t-0 hover:bg-hover data-highlighted:bg-acc-soft data-highlighted:shadow-[inset_2px_0_0_var(--acc)]"
+          class="flex items-center gap-3 border-t border-line px-3.5 py-1.5 first:border-t-0 hover:bg-hover data-highlighted:bg-acc-soft"
           @mouseenter="highlighted = i"
         >
           <span :class="c.parentId && 'pl-6'"><PersonalCategoryBadge :category="c" /></span>

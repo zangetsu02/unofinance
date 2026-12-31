@@ -84,7 +84,7 @@ const seg = {
               v-for="(x, i) in pending"
               :key="x.id"
               :data-highlighted="i === highlighted ? '' : undefined"
-              :class="[item, 'hover:bg-hover data-highlighted:bg-acc-soft data-highlighted:shadow-[inset_2px_0_0_var(--acc)]']"
+              :class="[item, 'hover:bg-hover data-highlighted:bg-acc-soft']"
               @mouseenter="highlighted = i"
             >
               <PersonalTransferPair :from="x.out" :to="x.in" :from-account="accountName(x.out.accountId)" :to-account="accountName(x.in.accountId)" />

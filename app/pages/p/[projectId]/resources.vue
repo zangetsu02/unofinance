@@ -130,7 +130,7 @@ const pillWarn = `${pill} border-warn/40 bg-warn/10 text-warn`
             <template v-for="(r, i) in rows" :key="r.id">
               <tr
                 :data-highlighted="highlighted === i || undefined"
-                :class="['border-b border-line last:border-b-0 hover:bg-hover data-highlighted:bg-acc-soft data-highlighted:shadow-[inset_2px_0_0_var(--acc)]', r.inactive && 'text-faint']"
+                :class="['border-b border-line last:border-b-0 hover:bg-hover data-highlighted:bg-acc-soft', r.inactive && 'text-faint']"
                 @click="highlighted = i"
               >
                 <td class="px-2 py-1.5">

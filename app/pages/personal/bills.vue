@@ -154,7 +154,7 @@ const pillWarn = 'rounded-full border border-warn/40 bg-warn/10 px-1.5 text-[11p
               v-for="r in s.rows"
               :key="r.id"
               :data-highlighted="rows.indexOf(r) === highlighted ? '' : undefined"
-              :class="[item, 'hover:bg-hover data-highlighted:bg-acc-soft data-highlighted:shadow-[inset_2px_0_0_var(--acc)]']"
+              :class="[item, 'hover:bg-hover data-highlighted:bg-acc-soft']"
               @mouseenter="highlighted = rows.indexOf(r)"
             >
               <span class="flex min-w-0 grow flex-col">

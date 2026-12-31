@@ -97,7 +97,7 @@ const th = 'px-3.5 py-1.5 font-medium'
               v-for="(a, i) in accounts"
               :key="a.id"
               :data-highlighted="i === highlighted ? '' : undefined"
-              class="cursor-default border-t border-line hover:bg-hover data-highlighted:bg-acc-soft data-highlighted:shadow-[inset_2px_0_0_var(--acc)]"
+              class="cursor-default border-t border-line hover:bg-hover data-highlighted:bg-acc-soft"
               @mouseenter="highlighted = i"
               @click="open(a.id)"
             >
