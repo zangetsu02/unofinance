@@ -229,11 +229,10 @@
     }
   },
   "projectsPage": {
-    "title": "Elenco",
+    "title": "Progetti",
     "name": "Progetto",
     "margin": "Margine del mese",
     "nextRenewal": "Prossimo rinnovo",
-    "noRenewal": "Nessuno",
     "empty": "Nessun progetto. Creane uno per tenere traccia di clienti e risorse.",
     "rename": "Rinomina",
     "renameTitle": "Rinomina progetto",
@@ -243,7 +242,8 @@
     "deleteTitle": "Eliminare «{name}»?",
     "deleteText": "Clienti, risorse, pagamenti e dashboard del progetto vengono eliminati. Non si può annullare.",
     "deleteFailed": "Impossibile eliminare il progetto, riprova",
-    "actions": "Azioni"
+    "actions": "Azioni",
+    "noRenewalPlanned": "Nessun rinnovo in programma"
   },
   "personalNav": {
     "transactions": "Movimenti",

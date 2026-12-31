@@ -229,11 +229,10 @@
     }
   },
   "projectsPage": {
-    "title": "List",
+    "title": "Projects",
     "name": "Project",
     "margin": "Margin this month",
     "nextRenewal": "Next renewal",
-    "noRenewal": "None",
     "empty": "No projects yet. Create one to track its clients and resources.",
     "rename": "Rename",
     "renameTitle": "Rename project",
@@ -243,7 +242,8 @@
     "deleteTitle": "Delete “{name}”?",
     "deleteText": "Its clients, resources, payments and dashboard are deleted. This cannot be undone.",
     "deleteFailed": "Could not delete the project, please try again",
-    "actions": "Actions"
+    "actions": "Actions",
+    "noRenewalPlanned": "No renewal coming up"
   },
   "personalNav": {
     "transactions": "Movements",

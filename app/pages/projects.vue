@@ -85,63 +85,48 @@ const dialog = 'dialog top-1/4 w-96 shadow-lg'
     </AppHeader>
 
     <div class="p-5">
-      <EmptyState v-if="!rows.length" class="card" :icon="FolderIcon" :title="t('projectsPage.empty')" />
-      <div v-else class="overflow-hidden card">
-        <table class="w-full border-collapse">
-          <thead>
-            <tr class="text-left text-meta text-faint">
-              <th class="px-3.5 py-1.5 font-medium">
-                {{ t('projectsPage.name') }}
-              </th>
-              <th class="px-3.5 py-1.5 text-right font-medium">
-                {{ t('projectsPage.margin') }}
-              </th>
-              <th class="px-3.5 py-1.5 font-medium">
+      <EmptyState v-if="!rows.length" class="card" :icon="FolderIcon" :title="t('projectsPage.empty')">
+        <Button class="btn" @click="openNew">
+          {{ t('common.newProject') }}
+        </Button>
+      </EmptyState>
+      <!-- A list, not a table: the columns squeezed project names on a phone. -->
+      <ul v-else class="overflow-hidden card">
+        <li
+          v-for="(r, i) in rows"
+          :key="r.project.id"
+          :data-highlighted="i === highlighted ? '' : undefined"
+          class="flex cursor-default items-center gap-3 border-t border-line px-4 py-3 first:border-t-0 hover:bg-hover data-highlighted:bg-acc-soft"
+          @mouseenter="highlighted = i"
+          @click="open(r.project.id)"
+        >
+          <span class="min-w-0 grow">
+            <NuxtLink :to="`/p/${r.project.id}`" :class="[ring, 'block truncate rounded font-medium']" @click.stop>
+              {{ r.project.name }}
+            </NuxtLink>
+            <span class="flex flex-wrap items-center gap-x-2 text-meta text-muted">
+              <template v-if="r.nextRenewal">
                 {{ t('projectsPage.nextRenewal') }}
-              </th>
-              <th class="w-0 px-3.5 py-1.5 font-medium">
-                <span class="sr-only">{{ t('projectsPage.actions') }}</span>
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr
-              v-for="(r, i) in rows"
-              :key="r.project.id"
-              :data-highlighted="i === highlighted ? '' : undefined"
-              class="cursor-default border-t border-line hover:bg-hover data-highlighted:bg-acc-soft"
-              @mouseenter="highlighted = i"
-              @click="open(r.project.id)"
-            >
-              <td class="px-3.5 py-2">
-                <NuxtLink :to="`/p/${r.project.id}`" :class="[ring, 'rounded font-medium']" @click.stop>
-                  {{ r.project.name }}
-                </NuxtLink>
-              </td>
-              <td class="px-3.5 py-2 text-right">
-                <MoneyAmount :cents="r.month.marginCents" tone="auto" />
-              </td>
-              <td class="px-3.5 py-2">
-                <span v-if="r.nextRenewal" class="flex items-center gap-2">
-                  <span class="num text-muted">{{ formatDate(r.nextRenewal.dueOn, locale as AppLocale) }}</span>
-                  <span v-if="r.nextRenewal.status !== 'ok'" class="rounded border border-warn/40 bg-warn/10 px-1.5 text-micro text-warn">{{ t(`projectWidgets.status.${r.nextRenewal.status}`) }}</span>
-                </span>
-                <span v-else class="text-faint">{{ t('projectsPage.noRenewal') }}</span>
-              </td>
-              <td class="px-2 py-1" @click.stop>
-                <div class="flex gap-0.5">
-                  <button type="button" class="icon-btn" :aria-label="`${t('projectsPage.rename')} ${r.project.name}`" :title="t('projectsPage.rename')" @click="startRename(r.project.id)">
-                    <PencilIcon aria-hidden="true" class="size-3.5" />
-                  </button>
-                  <button :id="`delete-${r.project.id}`" type="button" class="icon-btn" :aria-label="`${t('projectsPage.delete')} ${r.project.name}`" :title="t('projectsPage.delete')" @click="startDelete(r.project.id)">
-                    <Trash2Icon aria-hidden="true" class="size-3.5" />
-                  </button>
-                </div>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+                <span class="num">{{ formatDate(r.nextRenewal.dueOn, locale as AppLocale) }}</span>
+                <span v-if="r.nextRenewal.status !== 'ok'" class="rounded border border-warn/40 bg-warn/10 px-1.5 text-micro text-warn">{{ t(`projectWidgets.status.${r.nextRenewal.status}`) }}</span>
+              </template>
+              <span v-else>{{ t('projectsPage.noRenewalPlanned') }}</span>
+            </span>
+          </span>
+          <span class="shrink-0 text-right">
+            <MoneyAmount :cents="r.month.marginCents" tone="auto" class="text-section" />
+            <span class="block text-meta text-muted">{{ t('projectsPage.margin') }}</span>
+          </span>
+          <span class="flex shrink-0 gap-0.5" @click.stop>
+            <button type="button" class="icon-btn" :aria-label="`${t('projectsPage.rename')} ${r.project.name}`" :title="t('projectsPage.rename')" @click="startRename(r.project.id)">
+              <PencilIcon aria-hidden="true" class="size-3.5" />
+            </button>
+            <button :id="`delete-${r.project.id}`" type="button" class="icon-btn" :aria-label="`${t('projectsPage.delete')} ${r.project.name}`" :title="t('projectsPage.delete')" @click="startDelete(r.project.id)">
+              <Trash2Icon aria-hidden="true" class="size-3.5" />
+            </button>
+          </span>
+        </li>
+      </ul>
     </div>
 
     <Dialog v-model:open="renameOpen">
