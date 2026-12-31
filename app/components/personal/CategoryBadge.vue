@@ -18,7 +18,7 @@ const { t } = useI18n()
     <PersonalCategoryIcon :name="category.icon" class="size-3.5 shrink-0 stroke-2" />
     <span class="truncate">{{ label ?? category.name }}</span>
   </span>
-  <span v-else class="inline-flex items-center gap-1.5 rounded-full border border-dashed border-warn/70 py-0.5 pr-2.5 pl-2 text-meta font-medium text-warn">
+  <span v-else class="inline-flex items-center gap-1.5 rounded-full border whitespace-nowrap border-dashed border-warn/70 py-0.5 pr-2.5 pl-2 text-meta font-medium text-warn">
     {{ t('transactions.uncategorized') }}
   </span>
 </template>
