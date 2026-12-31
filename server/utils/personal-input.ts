@@ -101,6 +101,8 @@ export async function readCsvInput<S extends z.ZodType>(event: Parameters<typeof
 const positiveCents = z.number().int().min(1).max(100_000_000)
 
 export const jarInput = z.object({ accountId: z.uuid(), name, targetCents: positiveCents.nullable().default(null), targetOn: isoDate.nullable().default(null) })
+/** On create only: money the bank already keeps in a box, outside both its statement and the account's opening balance. */
+export const jarCreateInput = jarInput.extend({ inBoxCents: z.number().int().min(0).max(100_000_000).default(0), movedOn: isoDate.optional() })
 
 // The account is fixed after creation: its moves were checked against that account's balance.
 export const jarPatchInput = z.object({ name, targetCents: positiveCents.nullable(), targetOn: isoDate.nullable() }).partial()

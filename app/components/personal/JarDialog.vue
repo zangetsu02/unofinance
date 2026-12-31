@@ -1,5 +1,8 @@
 <script setup lang="ts">
-/** Creates a jar in `accountId` (`jar` null) or edits name, target and target date of one. Emits `saved` after the server accepted it. */
+/**
+ * Creates a jar in `accountId` (`jar` null), optionally with money already in a bank box, or edits name, target and
+ * target date of one. Emits `saved` after the server accepted it.
+ */
 import { CircleAlertIcon } from '@lucide/vue'
 import type { Jar } from '#shared/personal-types'
 
@@ -8,14 +11,14 @@ const open = defineModel<boolean>('open', { required: true })
 const emit = defineEmits<{ saved: [] }>()
 const { t } = useI18n()
 
-const form = ref({ name: '', targetCents: null as number | null, targetOn: '' })
+const form = ref({ name: '', targetCents: null as number | null, targetOn: '', inBoxCents: null as number | null })
 const submitted = ref(false)
 const error = ref('')
 const pending = ref(false)
 
 watch(open, (v) => {
   if (!v) return
-  form.value = { name: props.jar?.name ?? '', targetCents: props.jar?.targetCents ?? null, targetOn: props.jar?.targetOn ?? '' }
+  form.value = { name: props.jar?.name ?? '', targetCents: props.jar?.targetCents ?? null, targetOn: props.jar?.targetOn ?? '', inBoxCents: null }
   submitted.value = false
   error.value = ''
 }, { immediate: true })
@@ -35,7 +38,7 @@ async function submit(e: Event) {
   const body = { name: form.value.name.trim(), targetCents: form.value.targetCents, targetOn: form.value.targetOn || null }
   try {
     if (props.jar) await $fetch(`/api/jars/${props.jar.id}`, { method: 'PATCH', body })
-    else await $fetch('/api/jars', { method: 'POST', body: { ...body, accountId: props.accountId } })
+    else await $fetch('/api/jars', { method: 'POST', body: { ...body, accountId: props.accountId, inBoxCents: Math.max(0, form.value.inBoxCents ?? 0) } })
     open.value = false
     emit('saved')
   } catch (err) {
@@ -85,6 +88,12 @@ const warn = 'flex items-center gap-1.5 text-warn'
             </FieldLabel>
             <Input v-model="form.targetOn" type="date" name="targetOn" :class="input" />
           </Field>
+        </div>
+        <div v-if="!jar" class="flex flex-col gap-1">
+          <MoneyInput v-model="form.inBoxCents" :label="t('jars.inBox')" name="inBoxCents" />
+          <p class="text-meta text-muted">
+            {{ t('jars.inBoxHint') }}
+          </p>
         </div>
         <p v-if="error" role="alert" :class="warn">
           <CircleAlertIcon aria-hidden="true" class="size-3.5 shrink-0" />{{ error }}

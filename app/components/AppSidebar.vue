@@ -29,7 +29,8 @@ const managePages = PERSONAL_PAGES.filter(p => p.group === 'manage')
 
 // `accounts` is the key the pages refresh after a change, so balances here stay current.
 const { data: accounts } = useFetch<Account[]>('/api/accounts', { key: 'accounts', default: () => [] })
-const total = computed(() => accounts.value.reduce((s, a) => s + a.balanceCents, 0))
+// Available, not balance: it is the figure the bank app shows, with savings boxes set aside.
+const total = computed(() => accounts.value.reduce((s, a) => s + a.availableCents, 0))
 const reviewQuery = computed(() => ({ month: monthOf(today.value), uncategorized: '1' }))
 const { data: review, refresh: refreshReview } = useFetch<Txn[]>('/api/transactions', { key: 'needs-review', query: reviewQuery, default: () => [] })
 // Rows in a confirmed transfer have no category by design: they are not waiting for one.
@@ -87,7 +88,7 @@ const icon = 'size-4 shrink-0 stroke-[1.75]'
     <template v-if="!projectTo && accounts.length">
       <div :class="[section, 'flex items-baseline']">
         {{ t('nav.accounts') }}
-        <MoneyAmount :cents="total" class="ml-auto text-muted" />
+        <MoneyAmount v-if="accounts.length > 1" :cents="total" class="ml-auto text-muted" />
       </div>
       <NuxtLink
         v-for="a in accounts"
@@ -96,7 +97,7 @@ const icon = 'size-4 shrink-0 stroke-[1.75]'
         :class="[nav, 'py-1', route.path === `/personal/accounts/${a.id}` && on]"
       >
         <span class="truncate">{{ a.name }}</span>
-        <MoneyAmount :cents="a.balanceCents" class="ml-auto text-text" />
+        <MoneyAmount :cents="a.availableCents" tone="debt" class="ml-auto text-text" />
       </NuxtLink>
     </template>
 

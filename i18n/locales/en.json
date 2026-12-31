@@ -285,10 +285,7 @@
     "notFound": "Account not found",
     "recent": "Recent movements",
     "noRecent": "No movements this month or last month.",
-    "allMovements": "All movements of the account",
-    "date": "Date",
-    "description": "Description",
-    "amount": "Amount"
+    "allMovements": "All movements of the account"
   },
   "jars": {
     "title": "Jars",
@@ -325,7 +322,15 @@
     "nameRequired": "Enter a name",
     "nameTooLong": "The name can be at most 60 characters",
     "invalid": "Invalid data, check the fields",
-    "saveFailed": "Couldn’t save, try again"
+    "saveFailed": "Couldn’t save, try again",
+    "set": "Update amount",
+    "setTitle": "Update «{name}»",
+    "setAmount": "Amount in the box",
+    "setDescription": "Enter what the bank shows in the box now: the difference is recorded as one jar move.",
+    "inBox": "Already in the bank box (optional)",
+    "inBoxHint": "Money the bank already keeps aside: the account balance rises by this amount and available stays the same.",
+    "actions": "Actions for {name}",
+    "progress": "{percent} · by {date}"
   },
   "transfers": {
     "pending": "To confirm",

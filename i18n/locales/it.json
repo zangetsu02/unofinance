@@ -285,10 +285,7 @@
     "notFound": "Conto non trovato",
     "recent": "Ultimi movimenti",
     "noRecent": "Nessun movimento in questo mese e nel precedente.",
-    "allMovements": "Tutti i movimenti del conto",
-    "date": "Data",
-    "description": "Descrizione",
-    "amount": "Importo"
+    "allMovements": "Tutti i movimenti del conto"
   },
   "jars": {
     "title": "Salvadanai",
@@ -325,7 +322,15 @@
     "nameRequired": "Inserisci un nome",
     "nameTooLong": "Il nome può avere al massimo 60 caratteri",
     "invalid": "Dati non validi, controlla i campi",
-    "saveFailed": "Impossibile salvare, riprova"
+    "saveFailed": "Impossibile salvare, riprova",
+    "set": "Aggiorna importo",
+    "setTitle": "Aggiorna «{name}»",
+    "setAmount": "Importo nella box",
+    "setDescription": "Scrivi quanto c’è ora nella box secondo la banca: la differenza viene registrata come un movimento del salvadanaio.",
+    "inBox": "Già nella box della banca (facoltativo)",
+    "inBoxHint": "Soldi che la banca tiene già da parte: il saldo del conto sale di questa cifra e il disponibile resta uguale.",
+    "actions": "Azioni per {name}",
+    "progress": "{percent} · entro il {date}"
   },
   "transfers": {
     "pending": "Da confermare",

@@ -63,6 +63,14 @@ describe('personal jars and bills', async () => {
     expect((await send(`/api/jars/${j.id}/moves`, 'POST', { amountCents: 1, movedOn: today })).status).toBe(404)
   })
 
+  it('creates a jar with money already in a bank box without changing what is available', async () => {
+    const acc = await post<Account>('/api/accounts', { name: 'Box', kind: 'checking', openingCents: 10000 })
+    const j = await post<Jar>('/api/jars', { accountId: acc.id, name: 'Box', inBoxCents: 250000 })
+    expect(j.balanceCents).toBe(250000)
+    expect(await account(acc.id)).toMatchObject({ openingCents: 260000, balanceCents: 260000, allocatedCents: 250000, availableCents: 10000 })
+    expect((await send('/api/jars', 'POST', { accountId: acc.id, name: 'X', inBoxCents: -1 })).status).toBe(400)
+  })
+
   it('refuses deleting a move that would break the jar', async () => {
     const acc = await post<Account>('/api/accounts', { name: 'Mosse', kind: 'deposit', openingCents: 1000 })
     const j = await post<Jar>('/api/jars', { accountId: acc.id, name: 'J' })

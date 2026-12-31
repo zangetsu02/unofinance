@@ -1,9 +1,12 @@
 <script setup lang="ts">
-/** Sets money aside in `jar` (`direction` deposit) or takes it back (withdraw), dated `today` by default. Emits `saved`. */
+/**
+ * Sets money aside in `jar` (`direction` deposit), takes it back (withdraw), or brings it to the amount the bank shows
+ * for the box (set: the difference is recorded as one move). Dated `today` by default. Emits `saved`.
+ */
 import { CircleAlertIcon } from '@lucide/vue'
 import { JAR_REFUSALS, type Jar } from '#shared/personal-types'
 
-const props = defineProps<{ jar: Jar | null, direction: 'deposit' | 'withdraw', today: string }>()
+const props = defineProps<{ jar: Jar | null, direction: 'deposit' | 'withdraw' | 'set', today: string }>()
 const open = defineModel<boolean>('open', { required: true })
 const emit = defineEmits<{ saved: [] }>()
 const { t } = useI18n()
@@ -18,12 +21,13 @@ const pending = ref(false)
 
 watch(open, (v) => {
   if (!v) return
-  form.value = { amountCents: null, movedOn: props.today, note: '' }
+  form.value = { amountCents: props.direction === 'set' ? props.jar?.balanceCents ?? null : null, movedOn: props.today, note: '' }
   submitted.value = false
   error.value = ''
 }, { immediate: true })
 
-const amountProblem = computed(() => !form.value.amountCents)
+// Zero is a valid box amount (emptied), never a valid deposit or withdrawal.
+const amountProblem = computed(() => (props.direction === 'set' ? form.value.amountCents === null || form.value.amountCents < 0 : !form.value.amountCents))
 const dateProblem = computed(() => !/^\d{4}-\d{2}-\d{2}$/.test(form.value.movedOn))
 
 async function submit() {
@@ -32,7 +36,8 @@ async function submit() {
   pending.value = true
   const { amountCents, movedOn, note } = form.value
   try {
-    await $fetch(`/api/jars/${props.jar.id}/moves`, { method: 'POST', body: { amountCents: amountCents! * (props.direction === 'withdraw' ? -1 : 1), movedOn, note: note.trim() } })
+    const delta = props.direction === 'set' ? amountCents! - props.jar.balanceCents : amountCents! * (props.direction === 'withdraw' ? -1 : 1)
+    if (delta) await $fetch(`/api/jars/${props.jar.id}/moves`, { method: 'POST', body: { amountCents: delta, movedOn, note: note.trim() } })
     open.value = false
     emit('saved')
   } catch (e) {
@@ -55,15 +60,15 @@ const warn = 'flex items-center gap-1.5 text-warn'
       <form class="flex flex-col gap-3" novalidate @submit.prevent="submit">
         <div class="flex flex-col gap-1">
           <DialogTitle class="font-semibold">
-            {{ t(direction === 'deposit' ? 'jars.depositTitle' : 'jars.withdrawTitle', { name: jar?.name ?? '' }) }}
+            {{ t(`jars.${direction}Title`, { name: jar?.name ?? '' }) }}
           </DialogTitle>
           <DialogDescription class="text-muted">
-            {{ t('jars.moveDescription') }}
+            {{ t(direction === 'set' ? 'jars.setDescription' : 'jars.moveDescription') }}
           </DialogDescription>
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div class="flex flex-col gap-1">
-            <MoneyInput v-model="form.amountCents" :label="t('jars.amount')" name="amountCents" />
+            <MoneyInput v-model="form.amountCents" :label="t(direction === 'set' ? 'jars.setAmount' : 'jars.amount')" name="amountCents" />
             <!-- MoneyInput flags text that isn't an amount; an empty or zero one is only wrong here. -->
             <p v-if="submitted && amountProblem" :class="warn">
               <CircleAlertIcon aria-hidden="true" class="size-3.5 shrink-0" />{{ t('jars.amountRequired') }}
@@ -93,7 +98,7 @@ const warn = 'flex items-center gap-1.5 text-warn'
             {{ t('common.cancel') }}
           </DialogClose>
           <Button type="submit" :disabled="pending" :class="[ring, 'rounded-md bg-acc px-2.5 py-1 font-semibold text-on-acc focus-visible:ring-offset-2 focus-visible:ring-offset-panel disabled:opacity-60']">
-            {{ t(direction === 'deposit' ? 'jars.deposit' : 'jars.withdraw') }}
+            {{ t(`jars.${direction}`) }}
           </Button>
         </div>
       </form>

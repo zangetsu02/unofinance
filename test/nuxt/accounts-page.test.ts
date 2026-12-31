@@ -43,6 +43,7 @@ const plain = (s: string | null | undefined) => s?.replace(/[\u00a0\u202f]/g, ' 
 const row = (name: string) => [...document.querySelectorAll<HTMLElement>('main tbody tr, main li')].find(r => r.textContent?.includes(name))!
 const button = (label: string, root: ParentNode = document) =>
   [...root.querySelectorAll<HTMLButtonElement>('button')].find(b => plain(b.textContent) === label || b.getAttribute('aria-label') === label)!
+const menuItem = (label: string) => [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')].find(m => plain(m.textContent) === label)!
 const dialog = () => document.querySelector<HTMLElement>('[role="dialog"][data-open]')
 const field = (label: string) => {
   const l = [...dialog()!.querySelectorAll('label')].find(l => plain(l.textContent) === label)!
@@ -93,12 +94,26 @@ describe('accounts page', () => {
   it('shows the reason when a jar deposit is refused and keeps the dialog open', async () => {
     const w = await mount(`/personal/accounts/${CHK}`, 'Vacanze')
     expect(plain(row('Vacanze').textContent)).toContain('30%')
-    button('Accantona', row('Vacanze')).click()
+    button('Azioni per Vacanze').click()
+    await vi.waitFor(() => expect(menuItem('Accantona')).toBeTruthy())
+    menuItem('Accantona').click()
     await vi.waitFor(() => expect(dialog()).toBeTruthy())
     await type(field('Importo'), '1.000')
     button('Accantona', dialog()!).click()
     await vi.waitFor(() => expect(plain(dialog()?.querySelector('[role="alert"]')?.textContent)).toBe('L’importo supera il disponibile del conto'))
     expect(sent[0]).toMatchObject({ method: 'POST', path: `/api/jars/${JAR}/moves`, body: { amountCents: 100000, movedOn: '2026-12-27', note: '' } })
+    w.unmount()
+  })
+
+  it('updates a jar to the amount the bank shows by posting only the difference', async () => {
+    const w = await mount(`/personal/accounts/${CHK}`, 'Vacanze')
+    button('Aggiorna importo', row('Vacanze')).click()
+    await vi.waitFor(() => expect(dialog()).toBeTruthy())
+    expect(plain(field('Importo nella box').value)).toBe('300,00 €')
+    await type(field('Importo nella box'), '325,50')
+    button('Aggiorna importo', dialog()!).click()
+    await vi.waitFor(() => expect(sent).toHaveLength(1))
+    expect(sent[0]).toMatchObject({ method: 'POST', path: `/api/jars/${JAR}/moves`, body: { amountCents: 2550, movedOn: '2026-12-27' } })
     w.unmount()
   })
 })
