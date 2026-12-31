@@ -46,14 +46,19 @@ const { highlighted } = useListShortcuts({ onCreate: () => openDialog(null), ite
 
 const failed = ref(false)
 const detectedNone = ref(false)
+const busy = ref(false)
 async function run(request: () => Promise<unknown>) {
+  if (busy.value) return
   failed.value = false
   detectedNone.value = false
+  busy.value = true
   try {
     await request()
     await refresh()
   } catch {
     failed.value = true
+  } finally {
+    busy.value = false
   }
 }
 const setStatus = (bill: Bill, status: 'active' | 'dismissed') => run(() => $fetch(`/api/bills/${bill.id}`, { method: 'PATCH', body: { status } }))
@@ -71,20 +76,16 @@ async function remove(bill: Bill) {
 const signed = (bill: Bill) => (bill.kind === 'income' ? bill.amountCents : -bill.amountCents)
 
 const createKey = keyParts(shortcutKey('create')).join(' ')
-const ring = 'outline-none focus-visible:ring-2 focus-visible:ring-acc'
-const btn = `${ring} inline-flex items-center gap-1 rounded-md border border-line-strong bg-panel px-2 py-0.5 hover:bg-hover`
-const primary = `${ring} rounded-md bg-acc px-2 py-0.5 font-semibold text-on-acc focus-visible:ring-offset-2 focus-visible:ring-offset-panel`
 const heading = 'mb-3 text-section text-text'
 const list = 'overflow-hidden card'
 const item = 'flex items-center gap-4 border-t border-line px-3.5 py-2 first:border-t-0'
-const card = 'flex flex-col gap-1 card px-4 py-3'
 const pillWarn = 'rounded-full border border-warn/40 bg-warn/10 px-1.5 text-micro whitespace-nowrap text-warn'
 </script>
 
 <template>
   <div>
     <AppHeader :page="t('personalNav.bills')">
-      <Button :class="[btn, 'ml-auto py-1 font-semibold']" @click="detect">
+      <Button class="btn ml-auto" :disabled="busy" @click="detect">
         <ScanSearchIcon aria-hidden="true" class="size-3.5" />{{ t('bills.detect') }}
       </Button>
       <Button class="btn-primary" @click="openDialog(null)">
@@ -101,16 +102,25 @@ const pillWarn = 'rounded-full border border-warn/40 bg-warn/10 px-1.5 text-micr
         {{ t('bills.detectNone') }}
       </p>
 
-      <section data-totals class="grid grid-cols-2 gap-3 sm:max-w-xl">
-        <div :class="card">
-          <span class="text-muted">{{ t('bills.subscriptionsMonthly') }}</span>
-          <MoneyAmount :cents="view.subscriptionsMonthlyCents" class="text-xl font-semibold" />
+      <!-- Only once there are bills: two zeros say nothing. -->
+      <dl v-if="!nothing" data-totals class="card grid grid-cols-2 divide-x divide-line sm:max-w-xl">
+        <div class="flex flex-col gap-1 px-4 py-3">
+          <dt class="text-muted">
+            {{ t('bills.subscriptionsMonthly') }}
+          </dt>
+          <dd class="text-card-lead">
+            <MoneyAmount :cents="view.subscriptionsMonthlyCents" />
+          </dd>
         </div>
-        <div :class="card">
-          <span class="text-muted">{{ t('bills.subscriptionsYearly') }}</span>
-          <MoneyAmount :cents="view.subscriptionsYearlyCents" class="text-xl font-semibold" />
+        <div class="flex flex-col gap-1 px-4 py-3">
+          <dt class="text-muted">
+            {{ t('bills.subscriptionsYearly') }}
+          </dt>
+          <dd class="text-card-lead">
+            <MoneyAmount :cents="view.subscriptionsYearlyCents" />
+          </dd>
         </div>
-      </section>
+      </dl>
 
       <section v-if="view.proposed.length" aria-labelledby="bills-proposed">
         <h2 id="bills-proposed" :class="heading">
@@ -127,17 +137,22 @@ const pillWarn = 'rounded-full border border-warn/40 bg-warn/10 px-1.5 text-micr
             </span>
             <MoneyAmount :cents="signed(b)" tone="auto" />
             <span class="flex gap-1.5">
-              <Button :class="primary" @click="setStatus(b, 'active')">{{ t('bills.confirm') }}</Button>
-              <Button :class="btn" @click="setStatus(b, 'dismissed')">{{ t('bills.dismiss') }}</Button>
+              <Button class="btn-primary" :disabled="busy" @click="setStatus(b, 'active')">{{ t('bills.confirm') }}</Button>
+              <Button class="btn" :disabled="busy" @click="setStatus(b, 'dismissed')">{{ t('bills.dismiss') }}</Button>
             </span>
           </li>
         </ul>
       </section>
 
       <EmptyState v-if="nothing" class="card" :icon="ReceiptTextIcon" :title="t('bills.empty')">
-        <Button :class="[btn, 'py-1 font-semibold text-text']" @click="openDialog(null)">
-          {{ t('bills.new') }}
-        </Button>
+        <span class="flex flex-wrap justify-center gap-2">
+          <Button class="btn-primary" :disabled="busy" @click="detect">
+            <ScanSearchIcon aria-hidden="true" class="size-3.5" />{{ t('bills.detect') }}
+          </Button>
+          <Button class="btn" @click="openDialog(null)">
+            {{ t('bills.new') }}
+          </Button>
+        </span>
       </EmptyState>
       <template v-else>
         <section v-for="s in sections" :key="s.key" :aria-labelledby="`bills-${s.key}`">
