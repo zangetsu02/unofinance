@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowDownToLineIcon, ArrowRightIcon, ArrowUpFromLineIcon, CircleAlertIcon, EllipsisIcon, PencilIcon, PlusIcon, RefreshCwIcon, Trash2Icon } from '@lucide/vue'
+import { ArrowDownToLineIcon, ArrowRightIcon, ArrowUpFromLineIcon, CircleAlertIcon, EllipsisIcon, ListIcon, PencilIcon, PiggyBankIcon, PlusIcon, RefreshCwIcon, Trash2Icon } from '@lucide/vue'
 import { AlertDialog, AlertDialogBackdrop, AlertDialogClose, AlertDialogContent, AlertDialogDescription, AlertDialogTitle, createConfirm } from '@ui-sdk/vue/alert-dialog'
 import { addMonths, monthOf } from '#shared/project-math'
 import { formatDate, type AppLocale } from '#shared/format'
@@ -130,12 +130,11 @@ const menuItem = 'flex cursor-default items-center gap-2 rounded-md px-2 py-1.5 
         <p v-if="failed" role="alert" class="mb-2 text-warn">
           {{ t('jars.deleteFailed') }}
         </p>
-        <div v-if="!jars.length" class="flex flex-col items-start gap-3 card p-5 text-muted">
-          <p>{{ t('jars.empty') }}</p>
+        <EmptyState v-if="!jars.length" class="card" :icon="PiggyBankIcon" :title="t('jars.empty')" :text="t('personalWidgets.noJarsHint')">
           <Button :class="[btn, 'py-1 font-semibold text-text']" @click="openJar(null)">
             {{ t('jars.new') }}
           </Button>
-        </div>
+        </EmptyState>
         <ul v-else class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
           <li
             v-for="(j, i) in jars"
@@ -198,9 +197,7 @@ const menuItem = 'flex cursor-default items-center gap-2 rounded-md px-2 py-1.5 
             {{ t('accounts.allMovements') }}<ArrowRightIcon aria-hidden="true" class="size-3.5" />
           </NuxtLink>
         </div>
-        <p v-if="!recent.length" class="card p-5 text-muted">
-          {{ t('accounts.noRecent') }}
-        </p>
+        <EmptyState v-if="!recent.length" class="card" :icon="ListIcon" :title="t('accounts.noRecent')" :text="t('accounts.noRecentHint')" />
         <ul v-else class="card overflow-hidden">
           <PersonalMovementRow v-for="x in recent" :key="x.id" :txn="x" :category="x.categoryId ? categoryById.get(x.categoryId) ?? null : null" />
         </ul>

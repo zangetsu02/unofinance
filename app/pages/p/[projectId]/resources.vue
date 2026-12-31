@@ -88,14 +88,11 @@ const pillWarn = `${pill} border-warn/40 bg-warn/10 text-warn`
       <p v-if="failed" role="alert" class="mb-3 text-warn">
         {{ t('resources.saveFailed') }}
       </p>
-      <div v-if="!rows.length" class="flex flex-col items-start gap-2 card p-6">
-        <p class="text-muted">
-          {{ t('resources.empty') }}
-        </p>
+      <EmptyState v-if="!rows.length" class="card" :icon="ServerIcon" :title="t('resources.empty')">
         <Button :class="btn" @click="openResource(null)">
           <PlusIcon aria-hidden="true" class="size-3.5" />{{ t('resources.new') }}
         </Button>
-      </div>
+      </EmptyState>
       <div v-else class="overflow-x-auto card">
         <table class="w-full border-collapse">
           <thead class="text-left text-meta text-faint">

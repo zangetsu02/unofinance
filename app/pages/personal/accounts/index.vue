@@ -62,12 +62,11 @@ const th = 'px-3.5 py-1.5 font-medium'
     </AppHeader>
 
     <div class="p-5">
-      <div v-if="!accounts.length" class="flex flex-col items-start gap-3 card p-5 text-muted">
-        <p>{{ t('accounts.empty') }}</p>
+      <EmptyState v-if="!accounts.length" class="card" :icon="LandmarkIcon" :title="t('accounts.empty')">
         <Button :class="[btn, 'text-text']" @click="openDialog(null)">
           {{ t('accounts.new') }}
         </Button>
-      </div>
+      </EmptyState>
       <div v-else class="overflow-hidden card">
         <table class="w-full border-collapse">
           <thead>

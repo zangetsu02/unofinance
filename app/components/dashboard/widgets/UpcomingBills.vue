@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { ReceiptTextIcon } from '@lucide/vue'
 import { billDueOn } from '#shared/bills'
 import { formatDate, formatMoney, type AppLocale } from '#shared/format'
 import { monthOf } from '#shared/project-math'
@@ -17,9 +18,7 @@ const money = (cents: number) => formatMoney(cents, locale.value as AppLocale)
 
 <template>
   <DashboardWidgetCard :title="t('widgets.upcoming-bills')" to="/personal/bills" :link-label="t('personalWidgets.allBills')">
-    <p v-if="!rows.length" class="px-4 py-3 text-muted">
-      {{ t('personalWidgets.noBills') }}
-    </p>
+    <EmptyState v-if="!rows.length" :icon="ReceiptTextIcon" :title="t('personalWidgets.noBills')" :text="t('personalWidgets.noBillsHint')" />
     <ul v-else>
       <li v-for="r in rows" :key="r.bill.id" class="flex items-center gap-2.5 border-t border-line px-4 py-2.5 first:border-t-0">
         <span class="min-w-0 flex-1 truncate">{{ r.bill.name }}</span>

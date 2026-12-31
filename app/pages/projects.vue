@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { CircleAlertIcon, PencilIcon, PlusIcon, Trash2Icon } from '@lucide/vue'
+import { CircleAlertIcon, FolderIcon, PencilIcon, PlusIcon, Trash2Icon } from '@lucide/vue'
 import { formatDate, type AppLocale } from '#shared/format'
 import { keyParts, shortcutKey } from '#shared/shortcuts'
 import type { MonthFigures, Project, Renewal } from '#shared/types'
@@ -87,9 +87,7 @@ const dialog = 'fixed top-1/4 left-1/2 w-96 -translate-x-1/2 rounded-lg border b
     </AppHeader>
 
     <div class="p-5">
-      <p v-if="!rows.length" class="text-muted">
-        {{ t('projectsPage.empty') }}
-      </p>
+      <EmptyState v-if="!rows.length" class="card" :icon="FolderIcon" :title="t('projectsPage.empty')" />
       <div v-else class="overflow-hidden card">
         <table class="w-full border-collapse">
           <thead>

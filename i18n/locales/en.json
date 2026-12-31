@@ -94,8 +94,7 @@
     "create": "Create a new item in the list"
   },
   "widgets": {
-    "edit": "Widgets",
-    "listLabel": "Dashboard widgets",
+    "edit": "Customise",
     "moveUp": "Move up",
     "moveDown": "Move down",
     "saveFailed": "Could not save the dashboard. Please try again.",
@@ -108,7 +107,11 @@
     "project-kpis": "Fees, costs, margin",
     "clients-table": "Clients",
     "resources": "Resources",
-    "renewals": "Renewals"
+    "renewals": "Renewals",
+    "done": "Done",
+    "hidden": "hidden",
+    "show": "Show {name}",
+    "editHint": "Pick which widgets to see with the eye and move them with the arrows (or Alt+↑/↓). Changes save on their own."
   },
   "money": {
     "invalid": "Invalid amount: use a number like 1,234.56"
@@ -294,7 +297,8 @@
     "availableToday": "Available at the bank today",
     "availableTodayHint": "What the bank app shows right now, boxes excluded: the opening balance is worked out from it.",
     "openingHint": "The balance before the first imported movement.",
-    "negative": "Negative amount (debt)"
+    "negative": "Negative amount (debt)",
+    "noRecentHint": "Imported or hand-added movements show up here."
   },
   "jars": {
     "title": "Jars",
@@ -747,7 +751,10 @@
     "overdue": "Overdue",
     "subscriptions": "Subscriptions: {monthly} a month · {yearly} a year",
     "available": "Available",
-    "availableHint": "across {n} account, after savings jars | across {n} accounts, after savings jars"
+    "availableHint": "across {n} account, after savings jars | across {n} accounts, after savings jars",
+    "noBillsHint": "Add recurring payments on the Bills page and they show up here before they are due.",
+    "noSpendingHint": "Import this month’s movements to see where the money goes.",
+    "noJarsHint": "Create a jar from an account page to set an amount aside."
   },
   "onboarding": {
     "title": "Let’s get started",

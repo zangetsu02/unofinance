@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { CircleAlertIcon, PencilIcon, PlusIcon, ScanSearchIcon, Trash2Icon } from '@lucide/vue'
+import { CircleAlertIcon, PencilIcon, PlusIcon, ReceiptTextIcon, ScanSearchIcon, Trash2Icon } from '@lucide/vue'
 import { AlertDialog, AlertDialogBackdrop, AlertDialogClose, AlertDialogContent, AlertDialogDescription, AlertDialogTitle, createConfirm } from '@ui-sdk/vue/alert-dialog'
 import { billDueOn, type billsView } from '#shared/bills'
 import { addMonths, monthOf } from '#shared/project-math'
@@ -135,20 +135,17 @@ const pillWarn = 'rounded-full border border-warn/40 bg-warn/10 px-1.5 text-[11p
         </ul>
       </section>
 
-      <div v-if="nothing" class="flex flex-col items-start gap-3 card p-5 text-muted">
-        <p>{{ t('bills.empty') }}</p>
+      <EmptyState v-if="nothing" class="card" :icon="ReceiptTextIcon" :title="t('bills.empty')">
         <Button :class="[btn, 'py-1 font-semibold text-text']" @click="openDialog(null)">
           {{ t('bills.new') }}
         </Button>
-      </div>
+      </EmptyState>
       <template v-else>
         <section v-for="s in sections" :key="s.key" :aria-labelledby="`bills-${s.key}`">
           <h2 :id="`bills-${s.key}`" :class="heading">
             {{ t(`bills.${s.key}`) }}
           </h2>
-          <p v-if="!s.rows.length" class="card p-5 text-muted">
-            {{ t('bills.emptySection') }}
-          </p>
+          <EmptyState v-if="!s.rows.length" class="card" :icon="ReceiptTextIcon" :title="t('bills.emptySection')" />
           <ul v-else :class="list">
             <li
               v-for="r in s.rows"

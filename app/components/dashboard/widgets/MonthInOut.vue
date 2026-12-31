@@ -10,7 +10,7 @@ const available = computed(() => data.value.accounts.reduce((sum, a) => sum + a.
 </script>
 
 <template>
-  <section class="card grid md:col-span-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+  <section class="card grid lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
     <h2 class="sr-only">
       {{ t('widgets.month-in-out') }}
     </h2>

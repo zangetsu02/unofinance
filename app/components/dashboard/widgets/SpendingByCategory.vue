@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { ChartPieIcon } from '@lucide/vue'
 import type { ChartBar } from '~/utils/charts'
 import type { Category } from '#shared/personal-types'
 
@@ -18,9 +19,7 @@ const bars = computed<ChartBar[]>(() => {
 
 <template>
   <DashboardWidgetCard :title="t('widgets.spending-by-category')" to="/personal/reports" :link-label="t('personalWidgets.openReports')">
-    <p v-if="!bars.length" class="px-4 py-3 text-muted">
-      {{ t('reports.noSpending') }}
-    </p>
+    <EmptyState v-if="!bars.length" :icon="ChartPieIcon" :title="t('reports.noSpending')" :text="t('personalWidgets.noSpendingHint')" />
     <ChartsBarChart v-else :bars="bars" :caption="t('widgets.spending-by-category')" class="py-1.5" />
   </DashboardWidgetCard>
 </template>

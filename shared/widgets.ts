@@ -1,17 +1,18 @@
 export type WidgetKind = 'personal' | 'project'
 export type WidgetLayout = { id: string, visible: boolean }[]
 
-export const WIDGETS: Record<WidgetKind, { id: string, labelKey: string }[]> = {
+// `wide` widgets take the whole row of the two-column dashboard grid.
+export const WIDGETS: Record<WidgetKind, { id: string, labelKey: string, wide?: true }[]> = {
   personal: [
-    { id: 'month-in-out', labelKey: 'widgets.month-in-out' },
+    { id: 'month-in-out', labelKey: 'widgets.month-in-out', wide: true },
     { id: 'spending-by-category', labelKey: 'widgets.spending-by-category' },
     { id: 'upcoming-bills', labelKey: 'widgets.upcoming-bills' },
-    { id: 'trend-6m', labelKey: 'widgets.trend-6m' },
+    { id: 'trend-6m', labelKey: 'widgets.trend-6m', wide: true },
     { id: 'account-balances', labelKey: 'widgets.account-balances' },
     { id: 'savings-jars', labelKey: 'widgets.savings-jars' }
   ],
   project: [
-    { id: 'project-kpis', labelKey: 'widgets.project-kpis' },
+    { id: 'project-kpis', labelKey: 'widgets.project-kpis', wide: true },
     { id: 'clients-table', labelKey: 'widgets.clients-table' },
     { id: 'resources', labelKey: 'widgets.resources' },
     { id: 'renewals', labelKey: 'widgets.renewals' }

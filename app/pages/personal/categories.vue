@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { CircleAlertIcon, PencilIcon, PlusIcon, Trash2Icon } from '@lucide/vue'
+import { CircleAlertIcon, PencilIcon, PlusIcon, Trash2Icon, WandSparklesIcon } from '@lucide/vue'
 import { AlertDialog, AlertDialogBackdrop, AlertDialogClose, AlertDialogContent, AlertDialogDescription, AlertDialogTitle, createConfirm } from '@ui-sdk/vue/alert-dialog'
 import { keyParts, shortcutKey } from '#shared/shortcuts'
 import type { Category, Rule } from '#shared/personal-types'
@@ -118,9 +118,7 @@ const heading = 'text-section text-text'
             {{ t('categories.apply') }}
           </Button>
         </div>
-        <p v-if="!rules.length" class="text-muted">
-          {{ t('categories.noRules') }}
-        </p>
+        <EmptyState v-if="!rules.length" class="card" :icon="WandSparklesIcon" :title="t('categories.noRules')" />
         <div v-else class="overflow-hidden card">
           <table class="w-full border-collapse">
             <thead>

@@ -55,6 +55,22 @@ describe('DashboardGrid widgets', () => {
   })
 })
 
+describe('DashboardGrid customising', () => {
+  it('hides a widget in place, faded, and saves it as not visible', async () => {
+    const w = await mountGrid()
+    state.outcomes.push('ok')
+    const eye = document.querySelector<HTMLElement>('button[aria-label="Mostra Salvadanai"]')!
+    expect(eye.getAttribute('aria-pressed')).toBe('true')
+    eye.click()
+    await release()
+    expect(state.puts[0]).toEqual([{ id: 'account-balances', visible: true }, { id: 'savings-jars', visible: false }, { id: 'month-in-out', visible: true }])
+    expect(titles()).toEqual(['Saldo per conto', 'Salvadanai', 'Entrate/uscite del mese'])
+    expect(eye.getAttribute('aria-pressed')).toBe('false')
+    expect(document.querySelector('[data-id="savings-jars"] > section')!.classList).toContain('opacity-40')
+    w.unmount()
+  })
+})
+
 describe('DashboardGrid saving', () => {
   it('reverts to the last confirmed layout and warns when the PUT fails', async () => {
     const w = await mountGrid()

@@ -12,6 +12,12 @@ export const trendSeries = (points: TrendPoint[], labels: { income: string, spen
   { label: labels.spending, tone: 'neg', points: points.map(p => ({ month: p.month, cents: p.spendingCents })) }
 ]
 
+/** Months before the first movement are empty, not zero: a trend starts where the data does. */
+export function fromFirstMovement(points: TrendPoint[]) {
+  const first = points.findIndex(p => p.incomeCents || p.spendingCents)
+  return first < 0 ? [] : points.slice(first)
+}
+
 /** The smallest 1/2/2.5/5 × 10ⁿ at or above `v`, so axis ticks land on round amounts. */
 export function niceCeil(v: number) {
   if (v <= 0) return 0

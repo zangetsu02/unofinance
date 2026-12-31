@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { CircleAlertIcon, UnlinkIcon } from '@lucide/vue'
+import { ArrowLeftRightIcon, CircleAlertIcon, UnlinkIcon } from '@lucide/vue'
 import { AlertDialog, AlertDialogBackdrop, AlertDialogClose, AlertDialogContent, AlertDialogDescription, AlertDialogTitle, createConfirm } from '@ui-sdk/vue/alert-dialog'
 import type { Account, Transfer, TransferKind } from '#shared/personal-types'
 
@@ -50,7 +50,6 @@ const primary = `${ring} rounded-md bg-acc px-2 py-0.5 font-semibold text-on-acc
 const heading = 'mb-3 text-section text-text'
 const list = 'overflow-hidden card'
 const item = 'flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-line px-3.5 py-2.5 first:border-t-0'
-const empty = 'card p-5 text-muted'
 const pillWarn = 'rounded-full border border-warn/40 bg-warn/10 px-1.5 text-[11px] whitespace-nowrap text-warn'
 const seg = {
   root: 'relative inline-flex w-fit isolate rounded-md border border-line bg-panel p-0.5',
@@ -72,9 +71,7 @@ const seg = {
         <h2 id="transfers-pending" :class="heading">
           {{ t('transfers.pending') }}
         </h2>
-        <p v-if="!pending.length" :class="empty">
-          {{ t('transfers.emptyPending') }}
-        </p>
+        <EmptyState v-if="!pending.length" class="card" :icon="ArrowLeftRightIcon" :title="t('transfers.emptyPending')" />
         <template v-else>
           <p class="mb-2 text-muted">
             {{ t('transfers.pendingHint') }}
@@ -111,9 +108,7 @@ const seg = {
         <h2 id="transfers-confirmed" :class="heading">
           {{ t('transfers.confirmed') }}
         </h2>
-        <p v-if="!confirmed.length" :class="empty">
-          {{ t('transfers.emptyConfirmed') }}
-        </p>
+        <EmptyState v-if="!confirmed.length" class="card" :icon="ArrowLeftRightIcon" :title="t('transfers.emptyConfirmed')" />
         <ul v-else :class="list">
           <li v-for="x in confirmed" :key="x.id" :class="item">
             <PersonalTransferPair :from="x.out" :to="x.in" :from-account="accountName(x.out.accountId)" :to-account="accountName(x.in.accountId)" />

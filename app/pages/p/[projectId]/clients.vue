@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { PlusIcon } from '@lucide/vue'
+import { PlusIcon, UsersIcon } from '@lucide/vue'
 import { formatDate, type AppLocale } from '#shared/format'
 import { keyParts, shortcutKey } from '#shared/shortcuts'
 import type { Client, ProjectSummary } from '#shared/types'
@@ -51,12 +51,11 @@ const cell = 'border-b border-line px-3 py-2'
     </AppHeader>
 
     <div class="p-5">
-      <div v-if="!clients.length" class="flex flex-col items-start gap-3 card p-5 text-muted">
-        <p>{{ t('clients.empty') }}</p>
+      <EmptyState v-if="!clients.length" class="card" :icon="UsersIcon" :title="t('clients.empty')">
         <Button :class="[ring, 'rounded-md border border-line-strong px-2.5 py-1 font-semibold text-text hover:bg-hover']" @click="openDialog(null)">
           {{ t('clients.new') }}
         </Button>
-      </div>
+      </EmptyState>
       <table v-else class="w-full border-separate border-spacing-0 card">
         <thead class="text-left text-[11px] font-semibold text-faint">
           <tr>

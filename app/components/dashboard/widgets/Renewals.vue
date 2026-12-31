@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { CalendarCheckIcon } from '@lucide/vue'
 import { formatDate, type AppLocale } from '#shared/format'
 
 const { t, locale } = useI18n()
@@ -10,7 +11,8 @@ const rows = computed(() => (urgent.value.length ? urgent.value : data.value.sum
 
 <template>
   <DashboardWidgetCard :title="t('widgets.renewals')" :to="`/p/${data.projectId}/resources`" :link-label="t('projectWidgets.allResources')">
-    <p v-if="!urgent.length" class="px-4 py-3 text-muted">
+    <EmptyState v-if="!rows.length" :icon="CalendarCheckIcon" :title="t('projectWidgets.noRenewals')" />
+    <p v-else-if="!urgent.length" class="px-4 py-3 text-muted">
       {{ t('projectWidgets.noRenewals') }}
     </p>
     <ul v-if="rows.length">

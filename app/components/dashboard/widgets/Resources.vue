@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { ServerIcon } from '@lucide/vue'
 import { isActive, monthOf, resourceCostIn } from '#shared/project-math'
 
 const { t } = useI18n()
@@ -13,9 +14,7 @@ const rows = computed(() => {
 
 <template>
   <DashboardWidgetCard :title="`${t('widgets.resources')} · ${t('projectWidgets.perMonth')}`" :to="`/p/${data.projectId}/resources`" :link-label="t('projectWidgets.allResources')">
-    <p v-if="!rows.length" class="px-4 py-3 text-muted">
-      {{ t('projectWidgets.noResources') }}
-    </p>
+    <EmptyState v-if="!rows.length" :icon="ServerIcon" :title="t('projectWidgets.noResources')" />
     <ul v-else>
       <li v-for="r in rows" :key="r.id" class="flex items-center gap-2.5 border-t border-line px-4 py-2.5 first:border-t-0">
         <div class="min-w-0 flex-1">

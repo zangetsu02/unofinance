@@ -94,8 +94,7 @@
     "create": "Crea un nuovo elemento nell’elenco"
   },
   "widgets": {
-    "edit": "Widget",
-    "listLabel": "Widget della dashboard",
+    "edit": "Personalizza",
     "moveUp": "Sposta su",
     "moveDown": "Sposta giù",
     "saveFailed": "Impossibile salvare la dashboard. Riprova.",
@@ -108,7 +107,11 @@
     "project-kpis": "Canoni, costi, margine",
     "clients-table": "Clienti",
     "resources": "Risorse",
-    "renewals": "Scadenze"
+    "renewals": "Scadenze",
+    "done": "Fine",
+    "hidden": "nascosto",
+    "show": "Mostra {name}",
+    "editHint": "Scegli quali widget vedere con l’occhio e spostali con le frecce (o Alt+↑/↓). Le modifiche si salvano da sole."
   },
   "money": {
     "invalid": "Importo non valido: usa un numero come 1.234,56"
@@ -294,7 +297,8 @@
     "availableToday": "Disponibile in banca oggi",
     "availableTodayHint": "Quello che l’app di banca mostra adesso, box escluse: il saldo iniziale viene calcolato da qui.",
     "openingHint": "Il saldo prima del primo movimento importato.",
-    "negative": "Importo negativo (debito)"
+    "negative": "Importo negativo (debito)",
+    "noRecentHint": "I movimenti importati o aggiunti a mano compaiono qui."
   },
   "jars": {
     "title": "Salvadanai",
@@ -747,7 +751,10 @@
     "overdue": "Scaduta",
     "subscriptions": "Abbonamenti: {monthly} al mese · {yearly} all’anno",
     "available": "Disponibile",
-    "availableHint": "su {n} conto, al netto dei salvadanai | su {n} conti, al netto dei salvadanai"
+    "availableHint": "su {n} conto, al netto dei salvadanai | su {n} conti, al netto dei salvadanai",
+    "noBillsHint": "Aggiungi le spese ricorrenti nella pagina Bollette e le vedrai qui prima della scadenza.",
+    "noSpendingHint": "Importa i movimenti del mese per vedere dove vanno i soldi.",
+    "noJarsHint": "Crea un salvadanaio dalla pagina del conto per mettere da parte una cifra."
   },
   "onboarding": {
     "title": "Iniziamo",

@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { CheckIcon, ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon } from '@lucide/vue'
+import { ChartColumnIcon, ChartPieIcon, CheckIcon, ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon, ShoppingBagIcon } from '@lucide/vue'
 import { Select, SelectContent, SelectItem, SelectItemIndicator, SelectLabel, SelectTrigger, SelectValue } from '@ui-sdk/vue/select'
 import { formatMoney, formatMonth, type AppLocale } from '#shared/format'
 import { isReported } from '#shared/ledger'
 import { MONTH_PATTERN, addMonths, monthOf } from '#shared/project-math'
 import type { Category, CategorySpending, MonthReport, TrendPoint, Txn } from '#shared/personal-types'
-import { trendSeries } from '~/utils/charts'
+import { fromFirstMovement, trendSeries } from '~/utils/charts'
 
 
 useLastContext().value = '/personal'
@@ -44,8 +44,7 @@ function versusAverage(c: CategorySpending) {
   const diff = c.spendingCents - c.avg3Cents
   return t(diff > 0 ? 'reports.aboveAverage' : 'reports.belowAverage', { amount: money(Math.abs(diff)) })
 }
-// Months before the first movement are empty, not zero: the chart starts where the data does.
-const trendShown = computed(() => trend.value.slice(Math.max(0, trend.value.findIndex(p => p.incomeCents || p.spendingCents))))
+const trendShown = computed(() => fromFirstMovement(trend.value))
 const series = computed(() => trendSeries(trendShown.value, { income: t('reports.income'), spending: t('reports.spending') }))
 // Parents first, each followed by its children.
 const trendItems = computed(() => [
@@ -106,9 +105,7 @@ const heading = 'mb-3 text-section text-text'
           <h2 :class="heading">
             {{ t('reports.byCategory') }}
           </h2>
-          <p v-if="!report?.categories.length" :class="[panel, 'p-5 text-muted']">
-            {{ t('reports.noSpending') }}
-          </p>
+          <EmptyState v-if="!report?.categories.length" :class="panel" :icon="ChartPieIcon" :title="t('reports.noSpending')" />
           <ul v-else :class="panel">
             <li v-for="c in report.categories" :key="rowKey(c)" class="border-t border-line first:border-t-0">
               <Button :class="[ring, 'flex w-full flex-col gap-1 px-4 py-2.5 text-left hover:bg-hover']" :aria-expanded="open.has(rowKey(c))" @click="toggle(c)">
@@ -151,9 +148,7 @@ const heading = 'mb-3 text-section text-text'
           <h2 :class="heading">
             {{ t('reports.top') }}
           </h2>
-          <p v-if="!top.length" :class="[panel, 'p-5 text-muted']">
-            {{ t('reports.noTop') }}
-          </p>
+          <EmptyState v-if="!top.length" :class="panel" :icon="ShoppingBagIcon" :title="t('reports.noTop')" />
           <ul v-else :class="panel" :aria-label="t('reports.top')">
             <PersonalMovementRow v-for="x in top" :key="x.id" :txn="x" :category="categoryOf(x.categoryId)" />
           </ul>
@@ -182,9 +177,7 @@ const heading = 'mb-3 text-section text-text'
           </Select>
         </div>
         <ChartsColumnChart v-if="trendShown.length > 1" :series="series" :caption="t('widgets.trend-6m')" />
-        <p v-else class="p-5 text-muted">
-          {{ t('reports.trendSoon') }}
-        </p>
+        <EmptyState v-else :icon="ChartColumnIcon" :title="t('reports.trendSoon')" />
       </section>
     </div>
   </div>

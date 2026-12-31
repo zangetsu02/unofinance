@@ -9,7 +9,7 @@ const money = (cents: number) => formatMoney(cents, locale.value as AppLocale)
 </script>
 
 <template>
-  <section class="card md:col-span-2">
+  <section class="card">
     <h2 class="sr-only">
       {{ t('widgets.project-kpis') }}
     </h2>

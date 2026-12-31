@@ -6,7 +6,7 @@ defineProps<{ title: string, to?: string, linkLabel?: string }>()
 </script>
 
 <template>
-  <section class="card overflow-hidden">
+  <section class="card flex flex-col overflow-hidden">
     <div class="flex items-center gap-2 px-4 pt-3.5 pb-2.5">
       <h2 class="text-section text-text">
         {{ title }}

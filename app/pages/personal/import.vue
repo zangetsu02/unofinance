@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { CheckIcon, CircleAlertIcon, MinusIcon, Undo2Icon, UploadIcon } from '@lucide/vue'
+import { CheckIcon, CircleAlertIcon, HistoryIcon, MinusIcon, Undo2Icon, UploadIcon } from '@lucide/vue'
 import { AlertDialog, AlertDialogBackdrop, AlertDialogClose, AlertDialogContent, AlertDialogDescription, AlertDialogTitle, createConfirm } from '@ui-sdk/vue/alert-dialog'
 import { Checkbox, CheckboxGroup, CheckboxIndicator } from '@ui-sdk/vue/checkbox'
 import { decodeCsv, guessOptions, mapRows } from '#shared/csv'
@@ -446,9 +446,7 @@ const box = `${ring} grid size-4 place-items-center rounded border border-line-s
         <p v-if="undoFailed" role="alert" :class="warn">
           <CircleAlertIcon aria-hidden="true" class="size-3.5 shrink-0" />{{ t('import.undoFailed') }}
         </p>
-        <p v-if="!history.length" class="text-muted">
-          {{ t('import.noHistory') }}
-        </p>
+        <EmptyState v-if="!history.length" class="card" :icon="HistoryIcon" :title="t('import.noHistory')" />
         <ul v-else class="overflow-hidden card">
           <li v-for="h in history" :key="h.id" class="flex items-center gap-3 border-t border-line px-3.5 py-2 first:border-t-0">
             <span class="font-medium">{{ h.fileName }}</span>

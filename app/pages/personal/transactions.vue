@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { CheckIcon, ChevronLeftIcon, ChevronRightIcon, CircleAlertIcon, CircleCheckIcon, PencilIcon, PlusIcon, TagIcon, XIcon } from '@lucide/vue'
+import { CheckIcon, ChevronLeftIcon, ChevronRightIcon, CircleAlertIcon, CircleCheckIcon, ListIcon, PencilIcon, PlusIcon, TagIcon, XIcon } from '@lucide/vue'
 import { MONTH_PATTERN, addMonths, monthOf } from '#shared/project-math'
 import { formatDate, formatMonth, type AppLocale } from '#shared/format'
 import { categoryLabels, merchantKey, showsCategory, txnTitle } from '#shared/ledger'
@@ -233,15 +233,8 @@ const badge = 'inline-flex items-center rounded-full border px-2 py-0.5 text-met
         <CircleAlertIcon aria-hidden="true" class="size-3.5 shrink-0" />{{ t('transactions.categorizeFailed') }}
       </p>
 
-      <div v-if="!txns.length" class="card flex flex-col items-center gap-2 px-5 py-12 text-center">
-        <CircleCheckIcon v-if="reviewing" aria-hidden="true" class="size-8 text-pos" />
-        <p class="text-section">
-          {{ t(reviewing ? 'transactions.allReviewed' : 'transactions.empty') }}
-        </p>
-        <p v-if="reviewing" class="text-muted">
-          {{ t('transactions.allReviewedHint') }}
-        </p>
-      </div>
+      <EmptyState v-if="!txns.length && reviewing" class="card" tone="pos" :icon="CircleCheckIcon" :title="t('transactions.allReviewed')" :text="t('transactions.allReviewedHint')" />
+      <EmptyState v-else-if="!txns.length" class="card" :icon="ListIcon" :title="t('transactions.empty')" />
       <table v-else class="card w-full border-separate border-spacing-0 overflow-hidden">
         <thead class="sr-only sm:not-sr-only">
           <tr class="text-left text-meta text-faint">

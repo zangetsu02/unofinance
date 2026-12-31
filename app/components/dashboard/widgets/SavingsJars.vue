@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { PiggyBankIcon } from '@lucide/vue'
 const { t, locale } = useI18n()
 const data = usePersonalData()
 const jars = computed(() => data.value.jars)
@@ -7,9 +8,7 @@ const accountName = (id: string) => data.value.accounts.find(a => a.id === id)?.
 
 <template>
   <DashboardWidgetCard :title="t('widgets.savings-jars')" to="/personal/accounts" :link-label="t('personalWidgets.allAccounts')">
-    <p v-if="!jars.length" class="px-4 py-3 text-muted">
-      {{ t('personalWidgets.noJars') }}
-    </p>
+    <EmptyState v-if="!jars.length" :icon="PiggyBankIcon" :title="t('personalWidgets.noJars')" :text="t('personalWidgets.noJarsHint')" />
     <ul v-else>
       <li v-for="j in jars" :key="j.id" class="flex flex-col gap-1.5 border-t border-line px-4 py-2.5 first:border-t-0">
         <div class="flex items-baseline gap-2">

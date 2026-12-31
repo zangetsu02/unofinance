@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { UsersIcon } from '@lucide/vue'
 const { t } = useI18n()
 const data = useProjectData()
 const rows = computed(() => [...data.value.summary.year.clients].sort((a, b) => b.totalCents - a.totalCents))
@@ -6,9 +7,7 @@ const rows = computed(() => [...data.value.summary.year.clients].sort((a, b) => 
 
 <template>
   <DashboardWidgetCard :title="t('widgets.clients-table')" :to="`/p/${data.projectId}/clients`" :link-label="t('projectWidgets.allClients')">
-    <p v-if="!rows.length" class="px-4 py-3 text-muted">
-      {{ t('projectWidgets.noClients') }}
-    </p>
+    <EmptyState v-if="!rows.length" :icon="UsersIcon" :title="t('projectWidgets.noClients')" />
     <table v-else class="w-full border-collapse">
       <thead>
         <tr class="text-left text-meta text-faint">
