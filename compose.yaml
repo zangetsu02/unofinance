@@ -1,0 +1,13 @@
+services:
+  app:
+    build: .
+    ports:
+      - '3000:3000'
+    # NUXT_BETTER_AUTH_SECRET and NUXT_PUBLIC_BASE_URL (see .env.example).
+    env_file: .env
+    volumes:
+      - unofinance_data:/data
+    restart: unless-stopped
+
+volumes:
+  unofinance_data:
