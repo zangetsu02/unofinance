@@ -26,7 +26,7 @@ const monthsText = computed(() => (draft.value.months === null ? '' : String(dra
 const setMonths = (v: string) => (draft.value = { ...draft.value, months: /^\d{1,3}$/.test(v.trim()) ? Number(v.trim()) : null })
 
 const ring = 'outline-none focus-visible:ring-2 focus-visible:ring-acc'
-const input = `${ring} rounded-md border border-line-strong bg-bg px-2 py-1.5 data-invalid:border-warn`
+const input = 'field'
 const error = 'flex items-center gap-1.5 text-warn'
 </script>
 

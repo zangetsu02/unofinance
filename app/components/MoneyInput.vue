@@ -33,7 +33,6 @@ function reformat() {
 watch(model, v => v !== parseMoney(text.value) && (text.value = format(v)))
 watch(locale, reformat)
 
-const ring = 'outline-none focus-visible:ring-2 focus-visible:ring-acc'
 </script>
 
 <template>
@@ -46,7 +45,7 @@ const ring = 'outline-none focus-visible:ring-2 focus-visible:ring-acc'
       inputmode="decimal"
       autocomplete="off"
       v-bind="$attrs"
-      :class="[ring, 'num rounded-md border border-line-strong bg-bg px-2 py-1.5 data-invalid:border-warn']"
+      class="field num"
       @value-change="onInput"
       @blur="reformat"
     />

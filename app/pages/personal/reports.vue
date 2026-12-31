@@ -78,7 +78,7 @@ async function toggle(c: CategorySpending) {
 }
 
 const ring = 'outline-none focus-visible:ring-2 focus-visible:ring-acc'
-const iconBtn = `${ring} grid size-7 place-items-center rounded-md text-muted hover:bg-hover hover:text-text`
+const iconBtn = 'icon-btn'
 const panel = 'overflow-hidden card'
 const heading = 'mb-3 text-section text-text'
 </script>

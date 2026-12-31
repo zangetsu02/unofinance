@@ -73,7 +73,7 @@ const signed = (bill: Bill) => (bill.kind === 'income' ? bill.amountCents : -bil
 const createKey = keyParts(shortcutKey('create')).join(' ')
 const ring = 'outline-none focus-visible:ring-2 focus-visible:ring-acc'
 const btn = `${ring} inline-flex items-center gap-1 rounded-md border border-line-strong bg-panel px-2 py-0.5 hover:bg-hover`
-const iconBtn = `${ring} grid size-7 place-items-center rounded-md text-muted hover:bg-hover hover:text-text`
+const iconBtn = 'icon-btn'
 const primary = `${ring} rounded-md bg-acc px-2 py-0.5 font-semibold text-on-acc focus-visible:ring-offset-2 focus-visible:ring-offset-panel`
 const heading = 'mb-3 text-section text-text'
 const list = 'overflow-hidden card'
@@ -88,7 +88,7 @@ const pillWarn = 'rounded-full border border-warn/40 bg-warn/10 px-1.5 text-micr
       <Button :class="[btn, 'ml-auto py-1 font-semibold']" @click="detect">
         <ScanSearchIcon aria-hidden="true" class="size-3.5" />{{ t('bills.detect') }}
       </Button>
-      <Button :class="[ring, 'flex items-center gap-2 rounded-md bg-acc px-2.5 py-1 font-semibold text-on-acc focus-visible:ring-offset-2 focus-visible:ring-offset-bg']" @click="openDialog(null)">
+      <Button class="btn-primary" @click="openDialog(null)">
         <PlusIcon aria-hidden="true" class="size-3.5" />{{ t('bills.new') }}
         <kbd class="rounded border border-current/35 px-1 text-micro leading-none opacity-80">{{ createKey }}</kbd>
       </Button>
@@ -187,10 +187,10 @@ const pillWarn = 'rounded-full border border-warn/40 bg-warn/10 px-1.5 text-micr
           {{ t('bills.deleteText') }}
         </AlertDialogDescription>
         <div class="mt-3 flex justify-end gap-2">
-          <AlertDialogClose :class="[ring, 'rounded-md border border-line-strong bg-panel px-2.5 py-1 font-semibold hover:bg-hover']">
+          <AlertDialogClose class="btn">
             {{ t('common.cancel') }}
           </AlertDialogClose>
-          <AlertDialogClose value="confirm" :class="[ring, 'rounded-md bg-acc px-2.5 py-1 font-semibold text-on-acc']">
+          <AlertDialogClose value="confirm" class="btn-primary">
             {{ t('bills.delete') }}
           </AlertDialogClose>
         </div>

@@ -85,16 +85,16 @@ const item = 'flex cursor-default items-center gap-2 rounded-md px-2 py-1.5 text
           <FieldLabel class="text-muted">
             {{ t('common.name') }}
           </FieldLabel>
-          <Input v-model="name" name="name" autocomplete="off" :class="[ring, 'rounded-md border border-line-strong bg-bg px-2 py-1.5']" @value-change="error = ''" />
+          <Input v-model="name" name="name" autocomplete="off" class="field" @value-change="error = ''" />
           <FieldError v-if="error" :match="true" class="flex items-center gap-1.5 text-warn">
             <CircleAlertIcon aria-hidden="true" class="size-3.5 shrink-0" />{{ error }}
           </FieldError>
         </Field>
         <div class="flex justify-end gap-2">
-          <DialogClose type="button" :class="[ring, 'rounded-md border border-line-strong bg-panel px-2.5 py-1 font-semibold hover:bg-hover']">
+          <DialogClose type="button" class="btn">
             {{ t('common.cancel') }}
           </DialogClose>
-          <Button type="submit" :disabled="pending" :class="[ring, 'rounded-md bg-acc px-2.5 py-1 font-semibold text-on-acc focus-visible:ring-offset-2 focus-visible:ring-offset-panel disabled:opacity-60']">
+          <Button type="submit" :disabled="pending" class="btn-primary">
             {{ t('common.create') }}
           </Button>
         </div>

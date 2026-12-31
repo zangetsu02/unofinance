@@ -11,11 +11,7 @@ const { theme, accent, themeState, accentState, resolvedTheme } = usePreferences
 const themeValues: ThemeChoice[] = ['system', 'dark', 'light']
 const accentValues = ACCENTS
 const languages = computed(() => locales.value.map(l => ({ value: l.code, label: l.name ?? l.code })))
-const seg = {
-  root: 'relative inline-flex w-fit isolate rounded-md border border-line bg-panel p-0.5',
-  indicator: 'absolute -z-10 rounded bg-hover top-(--segmented-control-indicator-top) left-(--segmented-control-indicator-left) w-(--segmented-control-indicator-width) h-(--segmented-control-indicator-height)',
-  item: 'rounded border border-transparent px-3 py-1 text-muted outline-none focus-visible:ring-2 focus-visible:ring-acc data-[checked]:border-line-strong data-[checked]:font-semibold data-[checked]:text-text'
-}
+const seg = segmented
 </script>
 
 <template>

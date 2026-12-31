@@ -80,7 +80,7 @@ const pillWarn = `${pill} border-warn/40 bg-warn/10 text-warn`
 <template>
   <div>
     <AppHeader :page="t('nav.resources')">
-      <Button :class="[ring, 'ml-auto inline-flex items-center gap-1.5 rounded-md bg-acc px-2.5 py-1 font-semibold text-on-acc focus-visible:ring-offset-2 focus-visible:ring-offset-bg']" @click="openResource(null)">
+      <Button class="btn-primary ml-auto" @click="openResource(null)">
         <PlusIcon aria-hidden="true" class="size-3.5" />{{ t('resources.new') }}<kbd class="rounded border border-on-acc/30 px-1 text-micro leading-none">C</kbd>
       </Button>
     </AppHeader>
@@ -225,13 +225,13 @@ const pillWarn = `${pill} border-warn/40 bg-warn/10 text-warn`
             <FieldLabel class="text-muted">
               {{ t('resources.deactivatedOnLabel') }}
             </FieldLabel>
-            <Input v-model="deactivateOn" type="date" name="deactivatedOn" required :class="[ring, 'rounded-md border border-line-strong bg-bg px-2 py-1.5']" />
+            <Input v-model="deactivateOn" type="date" name="deactivatedOn" required class="field" />
           </Field>
           <div class="flex justify-end gap-2">
-            <DialogClose type="button" :class="[ring, 'rounded-md border border-line-strong bg-panel px-2.5 py-1 font-semibold hover:bg-hover']">
+            <DialogClose type="button" class="btn">
               {{ t('common.cancel') }}
             </DialogClose>
-            <Button type="submit" :class="[ring, 'rounded-md bg-acc px-2.5 py-1 font-semibold text-on-acc focus-visible:ring-offset-2 focus-visible:ring-offset-panel']">
+            <Button type="submit" class="btn-primary">
               {{ t('resources.deactivate') }}
             </Button>
           </div>
@@ -249,10 +249,10 @@ const pillWarn = `${pill} border-warn/40 bg-warn/10 text-warn`
           {{ t('resources.deleteDescription') }}
         </AlertDialogDescription>
         <div class="mt-3 flex justify-end gap-2">
-          <AlertDialogClose :class="[ring, 'rounded-md border border-line-strong bg-panel px-2.5 py-1 font-semibold hover:bg-hover']">
+          <AlertDialogClose class="btn">
             {{ t('common.cancel') }}
           </AlertDialogClose>
-          <AlertDialogClose value="confirm" :class="[ring, 'rounded-md bg-acc px-2.5 py-1 font-semibold text-on-acc']">
+          <AlertDialogClose value="confirm" class="btn-primary">
             {{ t('resources.confirmDelete') }}
           </AlertDialogClose>
         </div>

@@ -20,7 +20,7 @@ useHead({ title: () => (notFound.value ? t('error.notFoundTitle') : t('error.pag
       <p class="text-muted">
         {{ notFound ? t('error.notFoundText') : t('error.genericText') }}
       </p>
-      <button type="button" class="mt-2 outline-none focus-visible:ring-2 focus-visible:ring-acc rounded-md border border-line-strong bg-panel px-2.5 py-1 font-semibold hover:bg-hover" @click="clearError({ redirect: '/' })">
+      <button type="button" class="btn mt-2" @click="clearError({ redirect: '/' })">
         {{ t('error.home') }}
       </button>
     </div>

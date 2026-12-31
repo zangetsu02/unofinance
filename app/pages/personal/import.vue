@@ -183,11 +183,7 @@ const primary = `${ring} inline-flex items-center gap-1.5 rounded-md bg-acc px-2
 const card = 'flex flex-col gap-4 card p-4'
 const th = 'px-3 py-1.5 font-medium'
 const warn = 'flex items-center gap-1.5 text-warn'
-const seg = {
-  root: 'relative inline-flex w-fit isolate rounded-md border border-line bg-panel p-0.5',
-  indicator: 'absolute -z-10 rounded bg-hover top-(--segmented-control-indicator-top) left-(--segmented-control-indicator-left) w-(--segmented-control-indicator-width) h-(--segmented-control-indicator-height)',
-  item: 'rounded border border-transparent px-3 py-1 text-muted outline-none focus-visible:ring-2 focus-visible:ring-acc data-[checked]:border-line-strong data-[checked]:font-semibold data-[checked]:text-text'
-}
+const seg = segmented
 const box = `${ring} grid size-4 place-items-center rounded border border-line-strong bg-bg data-checked:border-acc data-checked:bg-acc data-indeterminate:border-acc data-indeterminate:bg-acc text-on-acc`
 </script>
 
@@ -264,7 +260,7 @@ const box = `${ring} grid size-4 place-items-center rounded border border-line-s
             <FieldLabel class="text-muted">
               {{ t('import.templateName') }}
             </FieldLabel>
-            <Input v-model="templateName" autocomplete="off" maxlength="60" :class="[ring, 'rounded-md border border-line-strong bg-bg px-2 py-1.5']" />
+            <Input v-model="templateName" autocomplete="off" maxlength="60" class="field" />
           </Field>
           <Button type="submit" :class="btn" :disabled="pending || !templateName.trim()">
             {{ t('import.saveTemplate') }}

@@ -50,11 +50,7 @@ function setSplit(on: boolean) {
 }
 
 const ring = 'outline-none focus-visible:ring-2 focus-visible:ring-acc'
-const seg = {
-  root: 'relative inline-flex w-fit isolate rounded-md border border-line bg-panel p-0.5',
-  indicator: 'absolute -z-10 rounded bg-hover top-(--segmented-control-indicator-top) left-(--segmented-control-indicator-left) w-(--segmented-control-indicator-width) h-(--segmented-control-indicator-height)',
-  item: 'min-w-8 rounded border border-transparent px-3 py-1 text-muted outline-none focus-visible:ring-2 focus-visible:ring-acc data-[checked]:border-line-strong data-[checked]:font-semibold data-[checked]:text-text'
-}
+const seg = { ...segmented, item: 'min-w-8 rounded border border-transparent px-3 py-1 text-muted outline-none focus-visible:ring-2 focus-visible:ring-acc data-[checked]:border-line-strong data-[checked]:font-semibold data-[checked]:text-text' }
 const segments = computed(() => [
   { key: 'delimiter', value: options.value.delimiter, items: [{ value: ';', label: ';' }, { value: ',', label: ',' }] },
   { key: 'numberFormat', value: options.value.numberFormat, items: (['comma', 'dot'] as const).map(v => ({ value: v, label: t(`import.numberFormats.${v}`) })) },

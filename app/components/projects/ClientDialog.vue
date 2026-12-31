@@ -147,7 +147,7 @@ const button = `${ring} rounded-md border border-line-strong bg-panel px-2.5 py-
           <DialogClose type="button" :class="[button, 'ml-auto']">
             {{ t('common.cancel') }}
           </DialogClose>
-          <Button type="submit" :disabled="pending" :class="[ring, 'rounded-md bg-acc px-2.5 py-1 font-semibold text-on-acc focus-visible:ring-offset-2 focus-visible:ring-offset-panel disabled:opacity-60']">
+          <Button type="submit" :disabled="pending" class="btn-primary">
             {{ client ? t('clients.save') : t('common.create') }}
           </Button>
         </div>

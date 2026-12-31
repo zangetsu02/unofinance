@@ -73,7 +73,7 @@ async function removeJar(jar: Jar) {
 const createKey = keyParts(shortcutKey('create')).join(' ')
 const ring = 'outline-none focus-visible:ring-2 focus-visible:ring-acc'
 const btn = `${ring} inline-flex items-center gap-1 rounded-md border border-line-strong bg-panel px-2 py-0.5 hover:bg-hover`
-const iconBtn = `${ring} grid size-7 place-items-center rounded-md text-muted hover:bg-hover hover:text-text`
+const iconBtn = 'icon-btn'
 const figure = 'flex min-w-0 flex-wrap items-baseline justify-between gap-x-3 px-4 py-3 sm:block sm:px-5 sm:py-4'
 const amount = 'text-base font-semibold sm:mt-1 sm:text-card-lead'
 const heading = 'mb-3 text-section text-text'
@@ -86,7 +86,7 @@ const menuItem = 'flex cursor-default items-center gap-2 rounded-md px-2 py-1.5 
       <Button :class="[btn, 'ml-auto py-1 font-semibold']" @click="accountOpen = true">
         <PencilIcon aria-hidden="true" class="size-3.5" />{{ t('accounts.edit') }}
       </Button>
-      <Button :class="[ring, 'flex items-center gap-2 rounded-md bg-acc px-2.5 py-1 font-semibold text-on-acc focus-visible:ring-offset-2 focus-visible:ring-offset-bg']" @click="openJar(null)">
+      <Button class="btn-primary" @click="openJar(null)">
         <PlusIcon aria-hidden="true" class="size-3.5" />{{ t('jars.new') }}
         <kbd class="rounded border border-current/35 px-1 text-micro leading-none opacity-80">{{ createKey }}</kbd>
       </Button>
@@ -218,10 +218,10 @@ const menuItem = 'flex cursor-default items-center gap-2 rounded-md px-2 py-1.5 
             {{ t('jars.deleteText') }}
           </AlertDialogDescription>
           <div class="mt-3 flex justify-end gap-2">
-            <AlertDialogClose :class="[ring, 'rounded-md border border-line-strong bg-panel px-2.5 py-1 font-semibold hover:bg-hover']">
+            <AlertDialogClose class="btn">
               {{ t('common.cancel') }}
             </AlertDialogClose>
-            <AlertDialogClose value="confirm" :class="[ring, 'rounded-md bg-acc px-2.5 py-1 font-semibold text-on-acc']">
+            <AlertDialogClose value="confirm" class="btn-primary">
               {{ t('jars.delete') }}
             </AlertDialogClose>
           </div>

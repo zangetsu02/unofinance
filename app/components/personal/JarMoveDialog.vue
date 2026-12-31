@@ -48,8 +48,7 @@ async function submit() {
   }
 }
 
-const ring = 'outline-none focus-visible:ring-2 focus-visible:ring-acc'
-const input = `${ring} rounded-md border border-line-strong bg-bg px-2 py-1.5 data-invalid:border-warn`
+const input = 'field'
 const warn = 'flex items-center gap-1.5 text-warn'
 </script>
 
@@ -94,10 +93,10 @@ const warn = 'flex items-center gap-1.5 text-warn'
           <CircleAlertIcon aria-hidden="true" class="size-3.5 shrink-0" />{{ error }}
         </p>
         <div class="flex justify-end gap-2">
-          <DialogClose type="button" :class="[ring, 'rounded-md border border-line-strong bg-panel px-2.5 py-1 font-semibold hover:bg-hover']">
+          <DialogClose type="button" class="btn">
             {{ t('common.cancel') }}
           </DialogClose>
-          <Button type="submit" :disabled="pending" :class="[ring, 'rounded-md bg-acc px-2.5 py-1 font-semibold text-on-acc focus-visible:ring-offset-2 focus-visible:ring-offset-panel disabled:opacity-60']">
+          <Button type="submit" :disabled="pending" class="btn-primary">
             {{ t(`jars.${direction}`) }}
           </Button>
         </div>

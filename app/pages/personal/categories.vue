@@ -68,7 +68,7 @@ async function applyRules() {
 const createKey = keyParts(shortcutKey('create')).join(' ')
 const ring = 'outline-none focus-visible:ring-2 focus-visible:ring-acc'
 const btn = `${ring} inline-flex items-center gap-1.5 rounded-md border border-line-strong bg-panel px-2.5 py-1 font-semibold hover:bg-hover`
-const iconBtn = `${ring} grid size-7 place-items-center rounded-md text-muted hover:bg-hover hover:text-text`
+const iconBtn = 'icon-btn'
 const th = 'px-3.5 py-1.5 font-medium'
 const heading = 'text-section text-text'
 </script>
@@ -76,7 +76,7 @@ const heading = 'text-section text-text'
 <template>
   <div>
     <AppHeader :page="t('personalNav.categories')">
-      <button id="categories-new" type="button" :class="[ring, 'ml-auto flex items-center gap-2 rounded-md bg-acc px-2.5 py-1 font-semibold text-on-acc focus-visible:ring-offset-2 focus-visible:ring-offset-bg']" @click="openDialog(null)">
+      <button id="categories-new" type="button" class="btn-primary ml-auto" @click="openDialog(null)">
         <PlusIcon aria-hidden="true" class="size-3.5" />{{ t('categories.new') }}
         <kbd class="rounded border border-current/35 px-1 text-micro leading-none opacity-80">{{ createKey }}</kbd>
       </button>
@@ -175,7 +175,7 @@ const heading = 'text-section text-text'
           <AlertDialogClose :class="btn">
             {{ t('common.cancel') }}
           </AlertDialogClose>
-          <AlertDialogClose value="confirm" :class="[ring, 'rounded-md bg-acc px-2.5 py-1 font-semibold text-on-acc']">
+          <AlertDialogClose value="confirm" class="btn-primary">
             {{ t('categories.delete') }}
           </AlertDialogClose>
         </div>

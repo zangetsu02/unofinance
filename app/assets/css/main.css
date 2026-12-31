@@ -59,6 +59,32 @@
 @utility text-page { font-size: 26px; line-height: 32px; font-weight: 600; letter-spacing: -0.02em; }
 @utility text-lead { font-size: 40px; line-height: 44px; font-weight: 600; letter-spacing: -0.03em; }
 
+/* Controls. One focus style that reads on any surface (outline + offset) and one disabled/sending state. */
+@utility btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; border-radius: 6px; border: 1px solid var(--line-strong);
+  background: var(--panel); padding: 4px 10px; font-weight: 600; color: var(--text); white-space: nowrap;
+  &:hover { background: var(--hover); }
+  &:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+  &:disabled, &[data-pending] { opacity: 0.6; cursor: default; }
+}
+@utility btn-primary {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; border-radius: 6px; border: 1px solid transparent;
+  background: var(--acc); padding: 4px 10px; font-weight: 600; color: var(--on-acc); white-space: nowrap;
+  &:hover { background: color-mix(in oklab, var(--acc) 88%, var(--text)); }
+  &:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+  &:disabled, &[data-pending] { opacity: 0.6; cursor: default; }
+}
+@utility icon-btn {
+  display: grid; place-items: center; width: 28px; height: 28px; border-radius: 6px; color: var(--muted);
+  &:hover { background: var(--hover); color: var(--text); }
+  &:focus-visible { outline: 2px solid var(--acc); outline-offset: 0; }
+  &:disabled { opacity: 0.3; background: transparent; }
+}
+@utility field {
+  border-radius: 6px; border: 1px solid var(--line-strong); background: var(--bg); padding: 6px 8px;
+  &:focus-visible { outline: 2px solid var(--acc); outline-offset: 0; }
+  &[data-invalid], &[aria-invalid=true] { border-color: var(--warn); }
+}
 /* A key as shown in shortcut hints. */
 @utility keycap {
   border: 1px solid var(--line-strong); border-bottom-width: 2px; border-radius: 4px; background: var(--panel);

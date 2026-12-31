@@ -44,7 +44,7 @@ const cell = 'border-b border-line px-3 py-2'
           {{ y }}
         </SegmentedControlItem>
       </SegmentedControl>
-      <Button :class="[ring, 'flex items-center gap-2 rounded-md bg-acc px-2.5 py-1 font-semibold text-on-acc focus-visible:ring-offset-2 focus-visible:ring-offset-bg']" @click="openDialog(null)">
+      <Button class="btn-primary" @click="openDialog(null)">
         <PlusIcon aria-hidden="true" class="size-3.5" />{{ t('clients.new') }}
         <kbd class="rounded border border-current/35 px-1 text-micro leading-none opacity-80">{{ createKey }}</kbd>
       </Button>

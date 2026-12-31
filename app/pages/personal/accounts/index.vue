@@ -47,15 +47,15 @@ const createKey = keyParts(shortcutKey('create')).join(' ')
 const { highlighted } = useListShortcuts({ onCreate: () => openDialog(null), items: accounts, onOpen: open, onEdit: edit })
 
 const ring = 'outline-none focus-visible:ring-2 focus-visible:ring-acc'
-const btn = `${ring} rounded-md border border-line-strong bg-panel px-2.5 py-1 font-semibold hover:bg-hover`
-const iconBtn = `${ring} grid size-7 place-items-center rounded-md text-muted hover:bg-hover hover:text-text`
+const btn = 'btn'
+const iconBtn = 'icon-btn'
 const th = 'px-3.5 py-1.5 font-medium'
 </script>
 
 <template>
   <div>
     <AppHeader :page="t('personalNav.accounts')">
-      <button id="accounts-new" type="button" :class="[ring, 'ml-auto flex items-center gap-2 rounded-md bg-acc px-2.5 py-1 font-semibold text-on-acc focus-visible:ring-offset-2 focus-visible:ring-offset-bg']" @click="openDialog(null)">
+      <button id="accounts-new" type="button" class="btn-primary ml-auto" @click="openDialog(null)">
         <PlusIcon aria-hidden="true" class="size-3.5" />{{ t('accounts.new') }}
         <kbd class="rounded border border-current/35 px-1 text-micro leading-none opacity-80">{{ createKey }}</kbd>
       </button>
@@ -160,7 +160,7 @@ const th = 'px-3.5 py-1.5 font-medium'
           <AlertDialogClose :class="btn">
             {{ t('common.cancel') }}
           </AlertDialogClose>
-          <AlertDialogClose value="confirm" :class="[ring, 'rounded-md bg-acc px-2.5 py-1 font-semibold text-on-acc focus-visible:ring-offset-2 focus-visible:ring-offset-panel data-pending:opacity-60']" @action="confirmDelete">
+          <AlertDialogClose value="confirm" class="btn-primary" @action="confirmDelete">
             {{ t('accounts.delete') }}
           </AlertDialogClose>
         </div>

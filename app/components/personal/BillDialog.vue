@@ -85,15 +85,10 @@ async function submit(e: Event) {
   }
 }
 
-const ring = 'outline-none focus-visible:ring-2 focus-visible:ring-acc'
-const input = `${ring} rounded-md border border-line-strong bg-bg px-2 py-1.5 data-invalid:border-warn`
+const input = 'field'
 const warn = 'flex items-center gap-1.5 text-warn'
 const label = 'text-muted'
-const seg = {
-  root: 'relative inline-flex w-fit isolate rounded-md border border-line bg-panel p-0.5',
-  indicator: 'absolute -z-10 rounded bg-hover top-(--segmented-control-indicator-top) left-(--segmented-control-indicator-left) w-(--segmented-control-indicator-width) h-(--segmented-control-indicator-height)',
-  item: 'rounded border border-transparent px-2.5 py-1 text-muted outline-none focus-visible:ring-2 focus-visible:ring-acc data-[checked]:border-line-strong data-[checked]:font-semibold data-[checked]:text-text'
-}
+const seg = { ...segmented, item: 'rounded border border-transparent px-2.5 py-1 text-muted outline-none focus-visible:ring-2 focus-visible:ring-acc data-[checked]:border-line-strong data-[checked]:font-semibold data-[checked]:text-text' }
 const select = {
   trigger: `${input} flex w-full items-center gap-2 text-left data-placeholder:text-muted`,
   content: 'max-h-(--available-height) min-w-(--anchor-width) overflow-auto rounded-md border border-line-strong bg-panel p-1 text-sm text-text shadow-lg',
@@ -206,7 +201,7 @@ const select = {
                   <SelectValue class="truncate" />
                   <ChevronDownIcon aria-hidden="true" class="ml-auto size-3.5 shrink-0 text-muted" />
                 </SelectTrigger>
-                <SelectClear :aria-label="t('bills.noCategory')" :class="[ring, 'grid size-7 shrink-0 place-items-center rounded-md text-muted hover:bg-hover hover:text-text']">
+                <SelectClear :aria-label="t('bills.noCategory')" class="icon-btn shrink-0">
                   <XIcon aria-hidden="true" class="size-3.5" />
                 </SelectClear>
               </div>
@@ -254,10 +249,10 @@ const select = {
           <CircleAlertIcon aria-hidden="true" class="size-3.5 shrink-0" />{{ error }}
         </p>
         <div class="flex justify-end gap-2">
-          <DialogClose type="button" :class="[ring, 'rounded-md border border-line-strong bg-panel px-2.5 py-1 font-semibold hover:bg-hover']">
+          <DialogClose type="button" class="btn">
             {{ t('common.cancel') }}
           </DialogClose>
-          <Button type="submit" :disabled="pending" :class="[ring, 'rounded-md bg-acc px-2.5 py-1 font-semibold text-on-acc focus-visible:ring-offset-2 focus-visible:ring-offset-panel disabled:opacity-60']">
+          <Button type="submit" :disabled="pending" class="btn-primary">
             {{ t(bill ? 'bills.save' : 'common.create') }}
           </Button>
         </div>

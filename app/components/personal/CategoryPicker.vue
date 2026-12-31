@@ -27,7 +27,6 @@ function pick(id: string | null) {
   emit('pick', id)
 }
 
-const ring = 'outline-none focus-visible:ring-2 focus-visible:ring-acc'
 </script>
 
 <template>
@@ -43,7 +42,7 @@ const ring = 'outline-none focus-visible:ring-2 focus-visible:ring-acc'
         </DialogDescription>
       </div>
       <Combobox default-open auto-highlight :modal="false" @value-change="(v: string | null) => pick(v)">
-        <ComboboxInput autofocus :aria-label="t('transactions.searchCategory')" :placeholder="t('transactions.searchCategory')" :class="[ring, 'w-full rounded-md border border-line-strong bg-bg px-2 py-1.5']" />
+        <ComboboxInput autofocus :aria-label="t('transactions.searchCategory')" :placeholder="t('transactions.searchCategory')" class="field w-full" />
         <ComboboxContent :side-offset="4" class="max-h-72 w-(--anchor-width) overflow-y-auto rounded-md border border-line-strong bg-panel p-1 text-sm text-text shadow-lg">
           <ComboboxEmpty class="px-2 py-1.5 text-muted">
             {{ t('transactions.noCategories') }}

@@ -103,7 +103,7 @@ const heading = 'text-section text-text'
         <CircleAlertIcon aria-hidden="true" class="size-3.5 shrink-0" />{{ error }}
       </p>
       <div class="flex justify-end">
-        <DialogClose type="button" :class="[ring, 'rounded-md border border-line-strong bg-panel px-2.5 py-1 font-semibold hover:bg-hover']">
+        <DialogClose type="button" class="btn">
           {{ t('common.cancel') }}
         </DialogClose>
       </div>

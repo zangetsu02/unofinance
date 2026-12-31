@@ -140,7 +140,7 @@ const hints = [
 
 const ring = 'outline-none focus-visible:ring-2 focus-visible:ring-acc'
 const btn = `${ring} inline-flex items-center gap-1.5 rounded-lg border border-line-strong bg-panel px-2.5 py-1.5 font-medium hover:bg-hover`
-const iconBtn = `${ring} grid size-7 place-items-center rounded-md text-muted hover:bg-hover hover:text-text`
+const iconBtn = 'icon-btn'
 const control = `${ring} inline-flex items-center gap-1.5 rounded-full border border-line-strong bg-panel px-3 py-1.5 hover:bg-hover`
 const popup = 'min-w-(--anchor-width) max-h-72 overflow-y-auto rounded-md border border-line-strong bg-panel p-1 text-sm text-text shadow-lg'
 const item = 'cursor-default rounded px-2 py-1 data-highlighted:bg-hover data-selected:font-semibold'
