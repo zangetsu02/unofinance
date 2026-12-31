@@ -14,4 +14,13 @@ pnpm dev
 
 Tests: `pnpm test` (lint + unit, Nuxt and e2e projects). Without `NUXT_DATABASE_URL` the app uses a local PGlite database in `.data/db`.
 
+## Docker
+
+```sh
+cp .env.example .env   # set NUXT_BETTER_AUTH_SECRET and NUXT_PUBLIC_BASE_URL
+docker compose up -d --build
+```
+
+The database lives in the `unofinance_data` volume (`/data/db` in the container); migrations run on start.
+
 See [AGENTS.md](AGENTS.md) for conventions, commands and architecture notes.
