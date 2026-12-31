@@ -70,9 +70,6 @@ async function removeResource(r: Resource) {
   if (await confirm({ title: t('resources.deleteTitle', { name: r.name }) })) await run(() => $fetch(`${base.value}/${r.id}`, { method: 'DELETE' }))
 }
 
-const ring = 'outline-none focus-visible:ring-2 focus-visible:ring-acc'
-const btn = `${ring} inline-flex items-center gap-1 rounded-md border border-line-strong bg-panel px-2 py-0.5 hover:bg-hover`
-const iconBtn = `${ring} rounded p-1 text-muted hover:bg-hover hover:text-text`
 const pill = 'rounded-full border px-1.5 text-micro whitespace-nowrap'
 const pillWarn = `${pill} border-warn/40 bg-warn/10 text-warn`
 </script>
@@ -89,30 +86,30 @@ const pillWarn = `${pill} border-warn/40 bg-warn/10 text-warn`
         {{ t('resources.saveFailed') }}
       </p>
       <EmptyState v-if="!rows.length" class="card" :icon="ServerIcon" :title="t('resources.empty')">
-        <Button :class="btn" @click="openResource(null)">
+        <Button class="btn" @click="openResource(null)">
           <PlusIcon aria-hidden="true" class="size-3.5" />{{ t('resources.new') }}
         </Button>
       </EmptyState>
       <div v-else class="overflow-x-auto card">
         <table class="w-full border-collapse">
-          <thead class="text-left text-meta text-faint">
+          <thead class="text-left text-meta whitespace-nowrap text-faint">
             <tr class="border-b border-line">
               <th class="w-8 px-2 py-2">
                 <span class="sr-only">{{ t('resources.history') }}</span>
               </th>
               <th class="px-3 py-2 font-medium">
-                {{ t('resources.kind') }}
+                <span class="max-sm:sr-only">{{ t('resources.kind') }}</span>
               </th>
               <th class="px-3 py-2 font-medium">
                 {{ t('common.name') }}
               </th>
-              <th class="px-3 py-2 font-medium">
+              <th class="hidden px-3 py-2 font-medium md:table-cell">
                 {{ t('resources.provider') }}
               </th>
               <th class="px-3 py-2 text-right font-medium">
                 {{ t('resources.monthlyCost') }}
               </th>
-              <th class="px-3 py-2 font-medium">
+              <th class="hidden px-3 py-2 font-medium lg:table-cell">
                 {{ t('resources.lastPayment') }}
               </th>
               <th class="px-3 py-2 font-medium">
@@ -131,13 +128,13 @@ const pillWarn = `${pill} border-warn/40 bg-warn/10 text-warn`
                 @click="highlighted = i"
               >
                 <td class="px-2 py-1.5">
-                  <Button :class="iconBtn" :aria-expanded="expanded === r.id" :aria-controls="`history-${r.id}`" :aria-label="t('resources.historyOf', { name: r.name })" @click="toggle(r.id)">
+                  <Button class="icon-btn" :aria-expanded="expanded === r.id" :aria-controls="`history-${r.id}`" :aria-label="t('resources.historyOf', { name: r.name })" @click="toggle(r.id)">
                     <ChevronRightIcon aria-hidden="true" :class="['size-4 transition-transform', expanded === r.id && 'rotate-90']" />
                   </Button>
                 </td>
                 <td class="px-3 py-1.5">
                   <span class="inline-flex items-center gap-1.5">
-                    <component :is="icons[r.kind]" aria-hidden="true" class="size-4 text-muted" />{{ t(`resources.kinds.${r.kind}`) }}
+                    <component :is="icons[r.kind]" aria-hidden="true" class="size-4 text-muted" /><span class="max-sm:sr-only">{{ t(`resources.kinds.${r.kind}`) }}</span>
                   </span>
                 </td>
                 <td class="px-3 py-1.5">
@@ -146,13 +143,13 @@ const pillWarn = `${pill} border-warn/40 bg-warn/10 text-warn`
                     <span v-if="r.deactivatedOn" :class="[pill, 'border-line-strong text-muted']">{{ t('resources.deactivatedOn', { date: date(r.deactivatedOn) }) }}</span>
                   </span>
                 </td>
-                <td class="px-3 py-1.5 text-muted">
+                <td class="hidden px-3 py-1.5 text-muted md:table-cell">
                   {{ r.provider || dash }}
                 </td>
                 <td class="num px-3 py-1.5">
                   <MoneyAmount :cents="r.cost" />
                 </td>
-                <td class="px-3 py-1.5 whitespace-nowrap">
+                <td class="hidden px-3 py-1.5 whitespace-nowrap lg:table-cell">
                   <template v-if="r.last">
                     <MoneyAmount :cents="r.last.amountCents" /><span class="text-muted"> · {{ t('resources.monthsCount', r.last.months) }} · {{ date(r.last.paidOn) }}</span>
                   </template>
@@ -167,10 +164,10 @@ const pillWarn = `${pill} border-warn/40 bg-warn/10 text-warn`
                 </td>
                 <td class="px-3 py-1.5">
                   <span class="flex justify-end gap-1.5">
-                    <Button :class="btn" @click="renew(r)">{{ t('resources.renew') }}</Button>
-                    <Button v-if="r.deactivatedOn" :class="btn" @click="run(() => patch(r, null))">{{ t('resources.reactivate') }}</Button>
-                    <Button v-else :class="btn" @click="deactivate(r)">{{ t('resources.deactivate') }}</Button>
-                    <Button :class="iconBtn" :aria-label="t('resources.editOf', { name: r.name })" @click="openResource(r)">
+                    <Button class="btn" @click="renew(r)">{{ t('resources.renew') }}</Button>
+                    <Button v-if="r.deactivatedOn" class="btn" @click="run(() => patch(r, null))">{{ t('resources.reactivate') }}</Button>
+                    <Button v-else class="btn" @click="deactivate(r)">{{ t('resources.deactivate') }}</Button>
+                    <Button class="icon-btn" :aria-label="t('resources.editOf', { name: r.name })" @click="openResource(r)">
                       <PencilIcon aria-hidden="true" class="size-3.5" />
                     </Button>
                   </span>
@@ -190,12 +187,12 @@ const pillWarn = `${pill} border-warn/40 bg-warn/10 text-warn`
                       <span class="w-24">{{ date(p.paidOn) }}</span>
                       <MoneyAmount :cents="p.amountCents" class="w-24" />
                       <span class="text-muted">{{ t('resources.covers', { months: t('resources.monthsCount', p.months), until: date(addMonths(p.paidOn, p.months)) }) }}</span>
-                      <Button :class="iconBtn" :aria-label="t('resources.deletePayment', { date: date(p.paidOn) })" @click="removePayment(r, p.id, p.paidOn)">
+                      <Button class="icon-btn" :aria-label="t('resources.deletePayment', { date: date(p.paidOn) })" @click="removePayment(r, p.id, p.paidOn)">
                         <Trash2Icon aria-hidden="true" class="size-3.5" />
                       </Button>
                     </li>
                   </ul>
-                  <Button :class="[btn, 'mt-2 text-muted']" @click="removeResource(r)">
+                  <Button class="btn mt-2 text-muted" @click="removeResource(r)">
                     <Trash2Icon aria-hidden="true" class="size-3.5" />{{ t('resources.delete') }}
                   </Button>
                 </td>
