@@ -33,8 +33,6 @@ const { data: accounts } = useFetch<Account[]>('/api/accounts', { key: 'accounts
 const total = computed(() => accounts.value.reduce((s, a) => s + a.availableCents, 0))
 const reviewQuery = computed(() => ({ month: monthOf(today.value), uncategorized: '1' }))
 const { data: review, refresh: refreshReview } = useFetch<Txn[]>('/api/transactions', { key: 'needs-review', query: reviewQuery, default: () => [] })
-// Rows in a confirmed transfer have no category by design: they are not waiting for one.
-const reviewCount = computed(() => review.value.filter(x => x.transfer?.status !== 'confirmed').length)
 // Pages that change categories also refresh 'needs-review' themselves.
 watch(() => route.path, () => refreshReview())
 const reviewTo = computed(() => ({ path: '/personal/transactions', query: { uncategorized: '1' } }))
@@ -77,7 +75,7 @@ const icon = 'size-4 shrink-0 stroke-[1.75]'
         </NuxtLink>
         <NuxtLink :to="reviewTo" :class="[nav, reviewOn && on]" :aria-current="reviewOn ? 'page' : undefined">
           <InboxIcon aria-hidden="true" :class="icon" />{{ t('nav.needsReview') }}
-          <span v-if="reviewCount" class="ml-auto min-w-5 rounded-full bg-acc px-1.5 text-center text-meta font-semibold text-on-acc">{{ reviewCount }}</span>
+          <span v-if="review.length" class="ml-auto min-w-5 rounded-full bg-acc px-1.5 text-center text-meta font-semibold text-on-acc">{{ review.length }}</span>
         </NuxtLink>
         <NuxtLink v-for="p in mainPages" :key="p.to" :to="p.to" :class="[nav, isOn(p.to) && on]" :aria-current="isOn(p.to) ? 'page' : undefined">
           <component :is="personalIcons[p.to]" aria-hidden="true" :class="icon" />{{ t(p.labelKey) }}

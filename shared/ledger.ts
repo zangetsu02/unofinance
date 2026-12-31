@@ -111,6 +111,11 @@ export function matchPaypal(rows: ParsedRow[], txns: Txn[], maxDays = 4): { matc
   return { matched, unmatched }
 }
 
+// Some banks leave the description empty and put the merchant in the note.
+export const txnTitle = (t: { description: string, note?: string | null }) => t.description.trim() || t.note?.trim() || ''
+// A movement in a transfer waits on the transfer, not on a category: it shows one only when it already has it.
+export const showsCategory = (t: { categoryId: string | null, transfer: { status: string } | null }) => !t.transfer || (t.transfer.status === 'pending' && t.categoryId !== null)
+
 export const isReported = (t: { transfer: { status: string } | null }) => t.transfer?.status !== 'confirmed'
 
 // Where a reported transaction counts: the top-level category kind decides, uncategorized goes by sign.

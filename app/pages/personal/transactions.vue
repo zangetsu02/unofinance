@@ -2,7 +2,7 @@
 import { CheckIcon, ChevronLeftIcon, ChevronRightIcon, CircleAlertIcon, CircleCheckIcon, PencilIcon, PlusIcon, TagIcon, XIcon } from '@lucide/vue'
 import { MONTH_PATTERN, addMonths, monthOf } from '#shared/project-math'
 import { formatDate, formatMonth, type AppLocale } from '#shared/format'
-import { categoryLabels, merchantKey } from '#shared/ledger'
+import { categoryLabels, merchantKey, showsCategory, txnTitle } from '#shared/ledger'
 import { keyParts, shortcutKey } from '#shared/shortcuts'
 import type { Account, Category, Txn } from '#shared/personal-types'
 import type { RuleDraft } from '~/components/personal/RuleSuggestion.vue'
@@ -293,11 +293,11 @@ const badge = 'inline-flex items-center rounded-full border px-2 py-0.5 text-met
             </td>
             <td class="w-full max-w-0 border-t border-line px-4 py-2" :title="x.note || x.description">
               <span class="flex items-center gap-3">
-                <PersonalMerchantAvatar :text="x.description" :hue="x.categoryId ? categoryById.get(x.categoryId)?.color : null" />
+                <PersonalMerchantAvatar :text="txnTitle(x)" :hue="x.categoryId ? categoryById.get(x.categoryId)?.color : null" />
                 <span class="min-w-0">
-                  <span class="block truncate font-medium">{{ x.description }}</span>
-                  <span class="block truncate text-meta text-muted">{{ accountName.get(x.accountId) }}<template v-if="x.note"> · {{ x.note }}</template></span>
-                  <PersonalCategoryBadge v-if="!isConfirmedTransfer(x)" class="mt-1 md:hidden" :category="x.categoryId ? categoryById.get(x.categoryId) ?? null : null" />
+                  <span class="block truncate font-medium">{{ txnTitle(x) }}</span>
+                  <span class="block truncate text-meta text-muted">{{ accountName.get(x.accountId) }}<template v-if="x.description.trim() && x.note"> · {{ x.note }}</template></span>
+                  <PersonalCategoryBadge v-if="showsCategory(x)" class="mt-1 md:hidden" :category="x.categoryId ? categoryById.get(x.categoryId) ?? null : null" />
                 </span>
               </span>
             </td>
@@ -305,7 +305,7 @@ const badge = 'inline-flex items-center rounded-full border px-2 py-0.5 text-met
               <span class="inline-flex flex-wrap items-center gap-1.5">
                 <span v-if="isConfirmedTransfer(x)" :class="[badge, 'border-line-strong text-muted']">{{ t(`transactions.transferKinds.${x.transfer!.kind}`) }}</span>
                 <template v-else>
-                  <button type="button" :class="[ring, 'rounded-full']" :aria-label="t('transactions.changeCategory', { description: x.description })" @click="categorizeRow(index)">
+                  <button v-if="showsCategory(x)" type="button" :class="[ring, 'rounded-full']" :aria-label="t('transactions.changeCategory', { description: txnTitle(x) })" @click="categorizeRow(index)">
                     <PersonalCategoryBadge :category="x.categoryId ? categoryById.get(x.categoryId) ?? null : null" :label="x.categoryId ? categoryLabel.get(x.categoryId) : undefined" />
                   </button>
                   <span v-if="x.transfer" :class="[badge, 'border-warn/40 bg-warn/10 text-warn']">

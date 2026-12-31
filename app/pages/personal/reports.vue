@@ -2,7 +2,7 @@
 import { CheckIcon, ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon } from '@lucide/vue'
 import { Select, SelectContent, SelectItem, SelectItemIndicator, SelectLabel, SelectTrigger, SelectValue } from '@ui-sdk/vue/select'
 import { formatDate, formatMonth, type AppLocale } from '#shared/format'
-import { isReported } from '#shared/ledger'
+import { isReported, txnTitle } from '#shared/ledger'
 import { MONTH_PATTERN, addMonths, monthOf } from '#shared/project-math'
 import type { Category, CategorySpending, MonthReport, TrendPoint, Txn } from '#shared/personal-types'
 import { trendSeries } from '~/utils/charts'
@@ -155,7 +155,7 @@ const td = 'px-3.5 py-1.5'
                   <ul v-else :aria-label="t('reports.movementsOf', { name: nameOf(c) })">
                     <li v-for="x in movements[cacheKey(c)] as Txn[]" :key="x.id" class="flex items-center gap-3 py-0.5">
                       <span class="num w-20 shrink-0 text-muted">{{ date(x.bookedOn) }}</span>
-                      <span class="min-w-0 flex-1 truncate" :title="x.description">{{ x.description }}</span>
+                      <span class="min-w-0 flex-1 truncate" :title="txnTitle(x)">{{ txnTitle(x) }}</span>
                       <MoneyAmount :cents="x.amountCents" tone="auto" />
                     </li>
                   </ul>
@@ -215,8 +215,8 @@ const td = 'px-3.5 py-1.5'
               <td :class="[td, 'num whitespace-nowrap text-muted']">
                 {{ date(x.bookedOn) }}
               </td>
-              <td :class="[td, 'max-w-0 truncate']" :title="x.description">
-                {{ x.description }}
+              <td :class="[td, 'max-w-0 truncate']" :title="txnTitle(x)">
+                {{ txnTitle(x) }}
               </td>
               <td :class="[td, 'text-right']">
                 <MoneyAmount :cents="x.amountCents" tone="auto" />

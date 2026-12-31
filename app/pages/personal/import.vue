@@ -5,7 +5,7 @@ import { Checkbox, CheckboxGroup, CheckboxIndicator } from '@ui-sdk/vue/checkbox
 import { decodeCsv, guessOptions, mapRows } from '#shared/csv'
 import { formatDate, type AppLocale } from '#shared/format'
 import { DATE_FORMATS, type Account, type Category, type ImportTemplate, type ImportTemplateOptions, type ParsedRow, type RowError } from '#shared/personal-types'
-import { categoryLabels, openingForAvailable } from '#shared/ledger'
+import { categoryLabels, openingForAvailable, txnTitle } from '#shared/ledger'
 
 // `replaces` is set in PayPal mode: the account's movement this row will rename.
 type PreviewRow = ParsedRow & { duplicate: boolean, categoryId: string | null, replaces?: { bookedOn: string, description: string } }
@@ -342,7 +342,7 @@ const box = `${ring} grid size-4 place-items-center rounded border border-line-s
                   {{ date(r.bookedOn) }}
                 </td>
                 <td class="px-3 py-1.5">
-                  {{ r.description }}
+                  {{ txnTitle(r) }}
                   <span v-if="r.replaces" class="block text-meta text-muted">{{ t('import.replaces', { description: r.replaces.description, date: date(r.replaces.bookedOn) }) }}</span>
                   <span v-if="r.duplicate" class="ml-2 inline-flex items-center gap-1 rounded border border-warn/40 bg-warn/10 px-1.5 text-[11px] whitespace-nowrap text-warn">
                     <CircleAlertIcon aria-hidden="true" class="size-3" />{{ t('import.duplicate') }}
@@ -375,7 +375,7 @@ const box = `${ring} grid size-4 place-items-center rounded border border-line-s
           <ul class="mt-1 flex flex-col">
             <li v-for="u in preview.unmatched" :key="u.line" class="flex gap-3 border-t border-line py-1.5">
               <span class="w-20 text-muted">{{ date(u.bookedOn) }}</span>
-              <span class="grow">{{ u.description }}</span>
+              <span class="grow">{{ txnTitle(u) }}</span>
               <MoneyAmount :cents="u.amountCents" tone="auto" />
             </li>
           </ul>

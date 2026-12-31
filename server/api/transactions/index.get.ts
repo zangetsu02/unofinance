@@ -1,7 +1,9 @@
-import { and, eq, gte, ilike, inArray, isNull, lt, or } from 'drizzle-orm'
-import { categories, transactions } from '../../database/schema'
+import { and, eq, gte, ilike, inArray, isNull, lt, notInArray, or } from 'drizzle-orm'
+import { categories, transactions, transfers } from '../../database/schema'
 import { addMonths } from '../../../shared/project-math'
 
+const inTransfer = (userId: string, side: typeof transfers.outTxnId | typeof transfers.inTxnId) => useDB().select({ id: side }).from(transfers)
+  .where(and(eq(transfers.userId, userId), inArray(transfers.status, ['pending', 'confirmed'])))
 const escapeLike = (s: string) => s.replace(/[\\%_]/g, c => `\\${c}`)
 
 export default defineEventHandler(async (event) => {
@@ -21,6 +23,9 @@ export default defineEventHandler(async (event) => {
           .where(and(eq(categories.userId, user.id), or(eq(categories.id, categoryId), eq(categories.parentId, categoryId)))))
       : undefined,
     uncategorized ? isNull(transactions.categoryId) : undefined,
+    // A movement in a transfer, pending or confirmed, waits on the transfer, not on a category.
+    uncategorized ? notInArray(transactions.id, inTransfer(user.id, transfers.outTxnId)) : undefined,
+    uncategorized ? notInArray(transactions.id, inTransfer(user.id, transfers.inTxnId)) : undefined,
     like ? or(ilike(transactions.description, like), ilike(transactions.note, like)) : undefined
   ))
 })

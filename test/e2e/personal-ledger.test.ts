@@ -121,6 +121,10 @@ describe('personal ledger', async () => {
     const i = await post<Txn>('/api/transactions', { accountId: to.id, bookedOn: `${ym}-03`, amountCents: 123456, description: 'Giroconto' })
     expect(i.transfer).toMatchObject({ kind: 'transfer', status: 'pending' })
     expect((await txns(`?accountId=${from.id}`))[0]!.transfer!.id).toBe(i.transfer!.id)
+    // Both sides wait on the transfer, not on a category, so they are not in needs-review.
+    const review = (await txns(`?uncategorized=1&month=${ym}`)).map(t => t.id)
+    expect(review).not.toContain(o.id)
+    expect(review).not.toContain(i.id)
   })
 
   it('manages categories', async () => {

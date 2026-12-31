@@ -7,6 +7,7 @@ import { ArrowRightIcon, CircleAlertIcon } from '@lucide/vue'
 import { addMonths, monthOf } from '#shared/project-math'
 import { formatDate, type AppLocale } from '#shared/format'
 import type { Account, Txn } from '#shared/personal-types'
+import { txnTitle } from '#shared/ledger'
 
 const props = defineProps<{ txn: Txn | null, accounts: Account[] }>()
 const open = defineModel<boolean>('open', { required: true })
@@ -88,7 +89,7 @@ const heading = 'text-section text-text'
         </p>
         <Button v-for="c in candidates" :key="c.id" :disabled="pending" :class="option" @click="withTxn(c)">
           <span class="num w-20 shrink-0 text-muted">{{ date(c.bookedOn) }}</span>
-          <span class="min-w-0 grow truncate">{{ c.description }}</span>
+          <span class="min-w-0 grow truncate">{{ txnTitle(c) }}</span>
           <span class="shrink-0 text-muted">{{ accountName(c.accountId) }}</span>
           <MoneyAmount :cents="c.amountCents" tone="auto" class="shrink-0" />
         </Button>

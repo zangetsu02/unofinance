@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { categoryLabels, fingerprint, isReported, markDuplicates, matchPaypal, matchRule, openingForAvailable, merchantKey, monthReport, norm, proposeTransfers, topExpenses, trend } from '../../shared/ledger'
+import { categoryLabels, fingerprint, isReported, markDuplicates, matchPaypal, matchRule, openingForAvailable, showsCategory, txnTitle, merchantKey, monthReport, norm, proposeTransfers, topExpenses, trend } from '../../shared/ledger'
 import type { Category, ParsedRow, Rule, Txn } from '../../shared/personal-types'
 
 let seq = 0
@@ -164,5 +164,19 @@ describe('openingForAvailable', () => {
     // With 2.582,82 in jars, an opening set to "today + jars" shows 1.411,13 available; the bank figure fixes it.
     expect(openingForAvailable({ openingCents: 336267, availableCents: 141113 }, 77985)).toBe(273139)
     expect(openingForAvailable({ openingCents: 273139, availableCents: 77985 }, 77985)).toBe(273139)
+  })
+})
+
+describe('movement display', () => {
+  it('falls back to the note when the description is empty', () => {
+    expect(txnTitle({ description: '  ', note: 'Bonifico da Mario' })).toBe('Bonifico da Mario')
+    expect(txnTitle({ description: 'Esselunga', note: 'Pos' })).toBe('Esselunga')
+  })
+
+  it('shows a category on transfer rows only when a pending one already has it', () => {
+    expect(showsCategory({ categoryId: null, transfer: null })).toBe(true)
+    expect(showsCategory({ categoryId: null, transfer: { status: 'pending' } })).toBe(false)
+    expect(showsCategory({ categoryId: 'c', transfer: { status: 'pending' } })).toBe(true)
+    expect(showsCategory({ categoryId: 'c', transfer: { status: 'confirmed' } })).toBe(false)
   })
 })

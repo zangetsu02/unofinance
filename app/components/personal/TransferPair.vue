@@ -3,6 +3,7 @@
 import { ArrowRightIcon } from '@lucide/vue'
 import { formatDate, type AppLocale } from '#shared/format'
 import type { Txn } from '#shared/personal-types'
+import { txnTitle } from '#shared/ledger'
 
 const props = defineProps<{ from: Txn, to: Txn, fromAccount: string, toAccount: string }>()
 const { t, locale } = useI18n()
@@ -21,7 +22,7 @@ const sides = computed(() => [{ txn: props.from, account: props.fromAccount }, {
           <MoneyAmount :cents="s.txn.amountCents" tone="auto" class="ml-auto" />
         </span>
         <span class="flex items-baseline gap-2 text-muted">
-          <span class="truncate" :title="s.txn.description">{{ s.txn.description }}</span>
+          <span class="truncate" :title="txnTitle(s.txn)">{{ txnTitle(s.txn) }}</span>
           <span class="num ml-auto whitespace-nowrap">{{ formatDate(s.txn.bookedOn, locale as AppLocale) }}</span>
         </span>
       </span>
