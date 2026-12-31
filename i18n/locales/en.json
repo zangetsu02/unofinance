@@ -55,7 +55,8 @@
     "needsReview": "Needs review",
     "manage": "Manage",
     "openMenu": "Open menu",
-    "total": "Total"
+    "total": "Total",
+    "skipToContent": "Skip to content"
   },
   "palette": {
     "title": "Command palette",

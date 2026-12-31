@@ -24,6 +24,8 @@ useShortcuts({
 
 <template>
   <div class="grid h-dvh grid-rows-[auto_1fr] bg-bg text-sm text-text md:grid-cols-[248px_1fr] md:grid-rows-1">
+    <!-- Keyboard users would otherwise tab through the whole sidebar on every page. -->
+    <a href="#main" class="btn-primary sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:px-3 focus:py-1.5">{{ t('nav.skipToContent') }}</a>
     <AppSidebar class="hidden md:flex" />
     <header class="flex items-center gap-2 border-b border-line bg-panel px-3 py-2 md:hidden">
       <button type="button" class="grid size-9 place-items-center rounded-lg outline-none hover:bg-hover focus-visible:ring-2 focus-visible:ring-acc" :aria-label="t('nav.openMenu')" @click="drawerOpen = true">
@@ -41,7 +43,7 @@ useShortcuts({
       </DialogContent>
     </Dialog>
     <!-- relative: absolutely positioned descendants (sr-only tables, hidden inputs) stay inside this scroller instead of stretching the document. -->
-    <main class="relative min-h-0 overflow-auto">
+    <main id="main" tabindex="-1" class="relative min-h-0 overflow-auto outline-none">
       <div class="mx-auto w-full max-w-[1280px] pb-10">
         <slot />
       </div>
