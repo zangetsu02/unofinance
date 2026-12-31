@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import type { NuxtError } from '#app'
 
+// The error page renders outside app.vue: without this it ignores the chosen theme and accent.
+applyPreferencesToHead()
 const { t, locale } = useI18n()
 useHead({ htmlAttrs: { lang: locale } })
 const props = defineProps<{ error: NuxtError }>()
@@ -14,7 +16,7 @@ useHead({ title: () => (notFound.value ? t('error.notFoundTitle') : t('error.pag
       <p class="text-faint">
         {{ error.statusCode }}
       </p>
-      <h1 class="text-base font-semibold">
+      <h1 class="text-section">
         {{ notFound ? t('error.notFoundTitle') : t('error.genericTitle') }}
       </h1>
       <p class="text-muted">
