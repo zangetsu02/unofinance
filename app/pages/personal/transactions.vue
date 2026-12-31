@@ -145,7 +145,7 @@ const control = `${ring} inline-flex items-center gap-1.5 rounded-full border bo
 const popup = 'min-w-(--anchor-width) max-h-72 overflow-y-auto rounded-md border border-line-strong bg-panel p-1 text-sm text-text shadow-lg'
 const item = 'cursor-default rounded px-2 py-1 data-highlighted:bg-hover data-selected:font-semibold'
 const th = 'px-4 py-2 font-medium'
-const kbd = 'rounded border border-line-strong px-1 text-[11px] leading-none'
+const kbd = 'rounded border border-line-strong px-1 text-micro leading-none'
 const badge = 'inline-flex items-center rounded-full border px-2 py-0.5 text-meta font-medium whitespace-nowrap'
 </script>
 
@@ -154,7 +154,7 @@ const badge = 'inline-flex items-center rounded-full border px-2 py-0.5 text-met
     <AppHeader :page="t(reviewing ? 'nav.needsReview' : 'personalNav.transactions')">
       <Button :class="[ring, 'ml-auto flex items-center gap-2 rounded-lg bg-acc px-3 py-1.5 font-semibold text-on-acc focus-visible:ring-offset-2 focus-visible:ring-offset-bg']" @click="openTxn(null)">
         <PlusIcon aria-hidden="true" class="size-4" />{{ t('transactions.new') }}
-        <kbd class="rounded border border-current/35 px-1 text-[11px] leading-none opacity-80">{{ createKey }}</kbd>
+        <kbd class="rounded border border-current/35 px-1 text-micro leading-none opacity-80">{{ createKey }}</kbd>
       </Button>
     </AppHeader>
 

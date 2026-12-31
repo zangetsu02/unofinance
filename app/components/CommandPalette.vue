@@ -47,9 +47,9 @@ async function onAction(value: string) {
   else commands.value.find(c => c.value === value)?.run()
 }
 
-const kbd = 'rounded border border-b-2 border-line-strong bg-panel px-1.5 py-0.5 text-[11px] leading-none text-muted'
+const kbd = 'rounded border border-b-2 border-line-strong bg-panel px-1.5 py-0.5 text-micro leading-none text-muted'
 const row = 'flex items-center gap-2.5 px-4 py-2 text-muted outline-none data-highlighted:bg-hover data-highlighted:text-text'
-const group = 'px-4 pt-2.5 pb-1 text-[11px] font-medium text-faint'
+const group = 'px-4 pt-2.5 pb-1 text-micro font-medium text-faint'
 </script>
 
 <template>
@@ -62,7 +62,7 @@ const group = 'px-4 pt-2.5 pb-1 text-[11px] font-medium text-faint'
       <Command @action="onAction">
         <div class="flex items-center gap-2 border-b border-line px-4">
           <SearchIcon aria-hidden="true" class="size-4 text-faint" />
-          <CommandInput :aria-label="t('palette.inputLabel')" :placeholder="t('palette.placeholder')" class="w-full bg-transparent py-3.5 text-[15px] outline-none" />
+          <CommandInput :aria-label="t('palette.inputLabel')" :placeholder="t('palette.placeholder')" class="w-full bg-transparent py-3.5 text-base outline-none" />
         </div>
         <CommandEmpty class="px-4 py-6 text-center text-muted">
           {{ t('palette.empty') }}

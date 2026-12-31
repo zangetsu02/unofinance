@@ -50,7 +50,7 @@ const item = 'flex cursor-default items-center gap-2 rounded-md px-2 py-1.5 text
 <template>
   <Menu @action="onAction">
     <MenuTrigger id="context-switcher" :class="[ring, 'flex w-full items-center gap-2.5 rounded-lg px-2 py-2 text-left font-semibold hover:bg-hover']" :title="t('nav.switchContext')">
-      <span aria-hidden="true" class="grid size-7 shrink-0 place-items-center rounded-md bg-acc text-[12px] font-bold text-on-acc">{{ initials }}</span>
+      <span aria-hidden="true" class="grid size-7 shrink-0 place-items-center rounded-md bg-acc text-meta font-bold text-on-acc">{{ initials }}</span>
       <span class="truncate">{{ currentLabel }}</span>
       <ChevronsUpDownIcon aria-hidden="true" class="ml-auto size-3.5 text-faint" />
     </MenuTrigger>

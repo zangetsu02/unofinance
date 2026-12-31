@@ -21,7 +21,7 @@ const accountName = (id: string) => data.value.accounts.find(a => a.id === id)?.
           <MeterTrack class="h-1.5 grow overflow-hidden rounded-full bg-raise">
             <MeterIndicator class="h-full rounded-full bg-acc" />
           </MeterTrack>
-          <MeterValue class="num w-10 text-right text-xs text-muted" />
+          <MeterValue class="num w-10 text-right text-meta text-muted" />
         </Meter>
       </li>
     </ul>

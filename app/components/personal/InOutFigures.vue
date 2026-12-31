@@ -19,7 +19,7 @@ const savedShare = computed(() => props.incomeCents > 0 && net.value > 0
       <dt class="text-muted">
         {{ t(f.key) }}
       </dt>
-      <dd class="mt-1 text-xl font-semibold tracking-tight sm:text-[28px] sm:leading-9">
+      <dd class="mt-1 text-card-lead sm:text-figure">
         <MoneyAmount :cents="f.cents" tone="auto" />
       </dd>
       <dd v-if="f.key === 'reports.net' && savedShare" class="mt-0.5 text-meta text-muted">

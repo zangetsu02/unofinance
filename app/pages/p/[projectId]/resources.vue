@@ -73,7 +73,7 @@ async function removeResource(r: Resource) {
 const ring = 'outline-none focus-visible:ring-2 focus-visible:ring-acc'
 const btn = `${ring} inline-flex items-center gap-1 rounded-md border border-line-strong bg-panel px-2 py-0.5 hover:bg-hover`
 const iconBtn = `${ring} rounded p-1 text-muted hover:bg-hover hover:text-text`
-const pill = 'rounded-full border px-1.5 text-[11px] whitespace-nowrap'
+const pill = 'rounded-full border px-1.5 text-micro whitespace-nowrap'
 const pillWarn = `${pill} border-warn/40 bg-warn/10 text-warn`
 </script>
 
@@ -81,7 +81,7 @@ const pillWarn = `${pill} border-warn/40 bg-warn/10 text-warn`
   <div>
     <AppHeader :page="t('nav.resources')">
       <Button :class="[ring, 'ml-auto inline-flex items-center gap-1.5 rounded-md bg-acc px-2.5 py-1 font-semibold text-on-acc focus-visible:ring-offset-2 focus-visible:ring-offset-bg']" @click="openResource(null)">
-        <PlusIcon aria-hidden="true" class="size-3.5" />{{ t('resources.new') }}<kbd class="rounded border border-on-acc/30 px-1 text-[11px] leading-none">C</kbd>
+        <PlusIcon aria-hidden="true" class="size-3.5" />{{ t('resources.new') }}<kbd class="rounded border border-on-acc/30 px-1 text-micro leading-none">C</kbd>
       </Button>
     </AppHeader>
     <div class="p-5">

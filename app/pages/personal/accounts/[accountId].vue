@@ -88,7 +88,7 @@ const menuItem = 'flex cursor-default items-center gap-2 rounded-md px-2 py-1.5 
       </Button>
       <Button :class="[ring, 'flex items-center gap-2 rounded-md bg-acc px-2.5 py-1 font-semibold text-on-acc focus-visible:ring-offset-2 focus-visible:ring-offset-bg']" @click="openJar(null)">
         <PlusIcon aria-hidden="true" class="size-3.5" />{{ t('jars.new') }}
-        <kbd class="rounded border border-current/35 px-1 text-[11px] leading-none opacity-80">{{ createKey }}</kbd>
+        <kbd class="rounded border border-current/35 px-1 text-micro leading-none opacity-80">{{ createKey }}</kbd>
       </Button>
     </AppHeader>
 

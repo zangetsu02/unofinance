@@ -30,10 +30,12 @@ Geist, self-hosted, with tabular figures for money (`.num`).
 
 | Utility | Size | Use |
 | --- | --- | --- |
+| `text-micro` | 11/14 | keycaps, small status pills, chart axes: the floor, never body copy |
 | `text-meta` | 12/16 | table headers, meta lines, badges |
 | `text-sm` | 14 | body, default |
 | `text-section` | 16, 600 | card and section titles |
 | `text-card-lead` | 20, 600 | summary figures in a strip |
+| `text-figure` | 28/36, 600 | the month's figures on a dashboard strip (from `sm` up) |
 | `text-page` | 26/32, 600 | the page title, the only `h1` |
 | `text-lead` | 40/44, 600 | one headline figure per page |
 

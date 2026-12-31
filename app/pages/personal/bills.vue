@@ -79,7 +79,7 @@ const heading = 'mb-3 text-section text-text'
 const list = 'overflow-hidden card'
 const item = 'flex items-center gap-4 border-t border-line px-3.5 py-2 first:border-t-0'
 const card = 'flex flex-col gap-1 card px-4 py-3'
-const pillWarn = 'rounded-full border border-warn/40 bg-warn/10 px-1.5 text-[11px] whitespace-nowrap text-warn'
+const pillWarn = 'rounded-full border border-warn/40 bg-warn/10 px-1.5 text-micro whitespace-nowrap text-warn'
 </script>
 
 <template>
@@ -90,7 +90,7 @@ const pillWarn = 'rounded-full border border-warn/40 bg-warn/10 px-1.5 text-[11p
       </Button>
       <Button :class="[ring, 'flex items-center gap-2 rounded-md bg-acc px-2.5 py-1 font-semibold text-on-acc focus-visible:ring-offset-2 focus-visible:ring-offset-bg']" @click="openDialog(null)">
         <PlusIcon aria-hidden="true" class="size-3.5" />{{ t('bills.new') }}
-        <kbd class="rounded border border-current/35 px-1 text-[11px] leading-none opacity-80">{{ createKey }}</kbd>
+        <kbd class="rounded border border-current/35 px-1 text-micro leading-none opacity-80">{{ createKey }}</kbd>
       </Button>
     </AppHeader>
 

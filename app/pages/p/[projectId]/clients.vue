@@ -46,7 +46,7 @@ const cell = 'border-b border-line px-3 py-2'
       </SegmentedControl>
       <Button :class="[ring, 'flex items-center gap-2 rounded-md bg-acc px-2.5 py-1 font-semibold text-on-acc focus-visible:ring-offset-2 focus-visible:ring-offset-bg']" @click="openDialog(null)">
         <PlusIcon aria-hidden="true" class="size-3.5" />{{ t('clients.new') }}
-        <kbd class="rounded border border-current/35 px-1 text-[11px] leading-none opacity-80">{{ createKey }}</kbd>
+        <kbd class="rounded border border-current/35 px-1 text-micro leading-none opacity-80">{{ createKey }}</kbd>
       </Button>
     </AppHeader>
 
@@ -57,7 +57,7 @@ const cell = 'border-b border-line px-3 py-2'
         </Button>
       </EmptyState>
       <table v-else class="w-full border-separate border-spacing-0 card">
-        <thead class="text-left text-[11px] font-semibold text-faint">
+        <thead class="text-left text-micro font-semibold text-faint">
           <tr>
             <th :class="cell">
               {{ t('common.name') }}
@@ -91,7 +91,7 @@ const cell = 'border-b border-line px-3 py-2'
               <button type="button" :class="[ring, 'rounded text-left']" @click.stop="highlighted = i; edit(c.id)">
                 {{ c.name }}
               </button>
-              <span v-if="ended(c)" class="ml-2 rounded border border-line-strong px-1.5 text-[11px]">{{ t('clients.ended') }}</span>
+              <span v-if="ended(c)" class="ml-2 rounded border border-line-strong px-1.5 text-micro">{{ t('clients.ended') }}</span>
             </td>
             <td :class="[cell, 'max-w-64 truncate text-muted']" :title="c.offer">
               {{ c.offer }}

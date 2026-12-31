@@ -51,8 +51,10 @@
 [data-theme=dark] { --card-shadow: none; color-scheme: dark; }
 
 /* Type scale: meta 12 · body 14 · section 16 · card lead 20 · page title 26 · page lead number 40. */
+@utility text-micro { font-size: 11px; line-height: 14px; }
 @utility text-meta { font-size: 12px; line-height: 16px; }
 @utility text-section { font-size: 16px; line-height: 22px; font-weight: 600; letter-spacing: -0.005em; }
+@utility text-figure { font-size: 28px; line-height: 36px; font-weight: 600; letter-spacing: -0.02em; }
 @utility text-card-lead { font-size: 20px; line-height: 26px; font-weight: 600; letter-spacing: -0.01em; }
 @utility text-page { font-size: 26px; line-height: 32px; font-weight: 600; letter-spacing: -0.02em; }
 @utility text-lead { font-size: 40px; line-height: 44px; font-weight: 600; letter-spacing: -0.03em; }

@@ -65,7 +65,7 @@ const row = (name: string) => [...document.querySelectorAll<HTMLElement>('main l
 // A category row line by line: name and amount, share, distance from the average.
 const lines = (el: Element) => [...el.children].map(c => (c.children.length ? cells(c) : plain(c.textContent))).filter(Boolean).join(' | ')
 // A movement as "title date amount".
-const movement = (li: Element) => [li.querySelector('.font-medium'), li.querySelector('.text-meta'), li.lastElementChild].map(e => plain(e?.textContent)).join(' ')
+const movement = (li: Element) => [li.querySelector('.grow > .font-medium'), li.querySelector('.grow > .text-meta'), li.lastElementChild].map(e => plain(e?.textContent)).join(' ')
 const button = (label: string) => [...document.querySelectorAll<HTMLButtonElement>('button')].find(b => plain(b.textContent) === label || b.getAttribute('aria-label') === label)!
 
 async function mount(route = '/personal/reports?month=2026-12') {

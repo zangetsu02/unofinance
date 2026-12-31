@@ -5,7 +5,7 @@ const { t } = useI18n()
 const { isOpen } = useShortcutsHelp()
 const mac = useIsMac()
 const scopes = [...new Set(SHORTCUTS.map(s => s.scope))]
-const kbd = 'rounded border border-b-2 border-line-strong bg-panel px-1.5 py-0.5 text-[11px] leading-none text-muted'
+const kbd = 'rounded border border-b-2 border-line-strong bg-panel px-1.5 py-0.5 text-micro leading-none text-muted'
 </script>
 
 <template>
@@ -19,7 +19,7 @@ const kbd = 'rounded border border-b-2 border-line-strong bg-panel px-1.5 py-0.5
         {{ t('shortcuts.description') }}
       </DialogDescription>
       <section v-for="scope in scopes" :key="scope" class="mb-3 last:mb-0">
-        <h3 class="mb-1 text-[11px] font-medium text-faint">
+        <h3 class="mb-1 text-micro font-medium text-faint">
           {{ t(`shortcuts.scope.${scope}`) }}
         </h3>
         <div v-for="s in SHORTCUTS.filter(x => x.scope === scope)" :key="s.id" class="flex items-center justify-between py-1">

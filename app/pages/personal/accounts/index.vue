@@ -57,7 +57,7 @@ const th = 'px-3.5 py-1.5 font-medium'
     <AppHeader :page="t('personalNav.accounts')">
       <button id="accounts-new" type="button" :class="[ring, 'ml-auto flex items-center gap-2 rounded-md bg-acc px-2.5 py-1 font-semibold text-on-acc focus-visible:ring-offset-2 focus-visible:ring-offset-bg']" @click="openDialog(null)">
         <PlusIcon aria-hidden="true" class="size-3.5" />{{ t('accounts.new') }}
-        <kbd class="rounded border border-current/35 px-1 text-[11px] leading-none opacity-80">{{ createKey }}</kbd>
+        <kbd class="rounded border border-current/35 px-1 text-micro leading-none opacity-80">{{ createKey }}</kbd>
       </button>
     </AppHeader>
 
@@ -118,7 +118,7 @@ const th = 'px-3.5 py-1.5 font-medium'
               </td>
               <td class="px-3.5 py-2 text-right">
                 <span class="inline-flex items-center gap-2">
-                  <span v-if="a.overAllocated" class="inline-flex items-center gap-1 rounded border border-warn/40 bg-warn/10 px-1.5 text-[11px] whitespace-nowrap text-warn">
+                  <span v-if="a.overAllocated" class="inline-flex items-center gap-1 rounded border border-warn/40 bg-warn/10 px-1.5 text-micro whitespace-nowrap text-warn">
                     <CircleAlertIcon aria-hidden="true" class="size-3" />{{ t('accounts.overAllocated') }}
                   </span>
                   <MoneyAmount :cents="a.availableCents" />

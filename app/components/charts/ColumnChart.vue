@@ -52,7 +52,7 @@ const readout = (i: number) => [monthLabel(months.value[i]!, 'long'), ...props.s
       </li>
     </ul>
     <div ref="box" class="px-4 py-3" aria-hidden="true">
-      <svg :viewBox="`0 0 ${width} ${HEIGHT}`" :height="HEIGHT" class="block w-full overflow-visible text-[11px]">
+      <svg :viewBox="`0 0 ${width} ${HEIGHT}`" :height="HEIGHT" class="block w-full overflow-visible text-micro">
         <g v-for="v in ticks" :key="v">
           <line :x1="PAD.left" :x2="width - PAD.right" :y1="y(v)" :y2="y(v)" stroke-width="1" :class="v === 0 ? 'stroke-line-strong' : 'stroke-line'" />
           <text :x="PAD.left - 10" :y="y(v) + 4" text-anchor="end" class="num fill-faint">{{ money(v) }}</text>

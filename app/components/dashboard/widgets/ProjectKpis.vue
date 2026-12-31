@@ -18,7 +18,7 @@ const money = (cents: number) => formatMoney(cents, locale.value as AppLocale)
         <dt class="text-muted">
           {{ t('projectWidgets.revenueMonth') }}
         </dt>
-        <dd class="mt-1 text-xl font-semibold tracking-tight sm:text-[28px] sm:leading-9">
+        <dd class="mt-1 text-card-lead sm:text-figure">
           <MoneyAmount :cents="month.revenueCents" tone="auto" />
         </dd>
       </div>
@@ -26,7 +26,7 @@ const money = (cents: number) => formatMoney(cents, locale.value as AppLocale)
         <dt class="text-muted">
           {{ t('projectWidgets.costMonth') }}
         </dt>
-        <dd class="mt-1 text-xl font-semibold tracking-tight sm:text-[28px] sm:leading-9">
+        <dd class="mt-1 text-card-lead sm:text-figure">
           <MoneyAmount :cents="-month.costCents" tone="auto" />
         </dd>
       </div>
@@ -34,7 +34,7 @@ const money = (cents: number) => formatMoney(cents, locale.value as AppLocale)
         <dt class="text-muted">
           {{ t('projectWidgets.marginMonth') }}
         </dt>
-        <dd class="mt-1 text-xl font-semibold tracking-tight sm:text-[28px] sm:leading-9">
+        <dd class="mt-1 text-card-lead sm:text-figure">
           <MoneyAmount :cents="month.marginCents" tone="auto" />
         </dd>
       </div>

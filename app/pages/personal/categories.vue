@@ -78,7 +78,7 @@ const heading = 'text-section text-text'
     <AppHeader :page="t('personalNav.categories')">
       <button id="categories-new" type="button" :class="[ring, 'ml-auto flex items-center gap-2 rounded-md bg-acc px-2.5 py-1 font-semibold text-on-acc focus-visible:ring-offset-2 focus-visible:ring-offset-bg']" @click="openDialog(null)">
         <PlusIcon aria-hidden="true" class="size-3.5" />{{ t('categories.new') }}
-        <kbd class="rounded border border-current/35 px-1 text-[11px] leading-none opacity-80">{{ createKey }}</kbd>
+        <kbd class="rounded border border-current/35 px-1 text-micro leading-none opacity-80">{{ createKey }}</kbd>
       </button>
     </AppHeader>
 

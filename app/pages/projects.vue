@@ -82,7 +82,7 @@ const dialog = 'fixed top-1/4 left-1/2 w-96 -translate-x-1/2 rounded-lg border b
     <AppHeader :page="t('projectsPage.title')">
       <button id="projects-new" type="button" :class="[ring, 'ml-auto flex items-center gap-2 rounded-md bg-acc px-2.5 py-1 font-semibold text-on-acc focus-visible:ring-offset-2 focus-visible:ring-offset-bg']" @click="openNew">
         <PlusIcon aria-hidden="true" class="size-3.5" />{{ t('common.newProject') }}
-        <kbd class="rounded border border-current/35 px-1 text-[11px] leading-none opacity-80">{{ createKey }}</kbd>
+        <kbd class="rounded border border-current/35 px-1 text-micro leading-none opacity-80">{{ createKey }}</kbd>
       </button>
     </AppHeader>
 
@@ -126,7 +126,7 @@ const dialog = 'fixed top-1/4 left-1/2 w-96 -translate-x-1/2 rounded-lg border b
               <td class="px-3.5 py-2">
                 <span v-if="r.nextRenewal" class="flex items-center gap-2">
                   <span class="num text-muted">{{ formatDate(r.nextRenewal.dueOn, locale as AppLocale) }}</span>
-                  <span v-if="r.nextRenewal.status !== 'ok'" class="rounded border border-warn/40 bg-warn/10 px-1.5 text-[11px] text-warn">{{ t(`projectWidgets.status.${r.nextRenewal.status}`) }}</span>
+                  <span v-if="r.nextRenewal.status !== 'ok'" class="rounded border border-warn/40 bg-warn/10 px-1.5 text-micro text-warn">{{ t(`projectWidgets.status.${r.nextRenewal.status}`) }}</span>
                 </span>
                 <span v-else class="text-faint">{{ t('projectsPage.noRenewal') }}</span>
               </td>

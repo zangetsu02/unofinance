@@ -139,14 +139,14 @@ const segments = computed(() => [
     </div>
 
     <div class="overflow-x-auto card">
-      <table class="w-full border-collapse text-[12px]">
+      <table class="w-full border-collapse text-meta">
         <caption class="sr-only">
           {{ t('import.sample') }}
         </caption>
         <thead>
           <tr class="text-left text-faint">
             <th v-for="i in columnCount" :key="i" scope="col" class="px-3 py-1.5 align-bottom font-medium whitespace-nowrap">
-              <span v-if="roleOf(i - 1)" class="mb-0.5 block w-fit rounded bg-acc-soft px-1.5 text-[11px] text-text">{{ t(`import.roles.${roleOf(i - 1)}`) }}</span>
+              <span v-if="roleOf(i - 1)" class="mb-0.5 block w-fit rounded bg-acc-soft px-1.5 text-micro text-text">{{ t(`import.roles.${roleOf(i - 1)}`) }}</span>
               {{ columnName(i - 1) }}
             </th>
           </tr>

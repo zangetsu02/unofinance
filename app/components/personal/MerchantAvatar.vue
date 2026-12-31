@@ -10,6 +10,6 @@ const initial = computed(() => props.text.trim().match(/\p{L}|\p{N}/u)?.[0]?.toU
   <span
     :data-hue="hue ?? 'slate'"
     aria-hidden="true"
-    class="grid size-8 shrink-0 place-items-center rounded-full bg-(--hue-bg) text-[13px] font-semibold text-(--hue-fg)"
+    class="grid size-8 shrink-0 place-items-center rounded-full bg-(--hue-bg) text-meta font-semibold text-(--hue-fg)"
   >{{ initial }}</span>
 </template>
