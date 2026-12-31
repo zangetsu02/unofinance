@@ -12,14 +12,16 @@ const themeValues: ThemeChoice[] = ['system', 'dark', 'light']
 const accentValues = ACCENTS
 const languages = computed(() => locales.value.map(l => ({ value: l.code, label: l.name ?? l.code })))
 const seg = segmented
+const row = 'flex flex-col gap-2 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:gap-6'
 </script>
 
 <template>
   <div>
     <AppHeader :page="t('common.settings')" />
-    <div class="flex max-w-xl flex-col gap-6 p-5">
-      <Field>
-        <FieldLabel>{{ t('settings.theme') }}</FieldLabel>
+    <div class="p-5">
+      <div class="card max-w-2xl divide-y divide-line">
+      <Field :class="row">
+        <FieldLabel class="font-medium">{{ t('settings.theme') }}</FieldLabel>
         <SegmentedControl
           :class="seg.root"
           :value="themeState.value"
@@ -37,8 +39,8 @@ const seg = segmented
         </SegmentedControl>
       </Field>
 
-      <Field>
-        <FieldLabel>{{ t('settings.accent') }}</FieldLabel>
+      <Field :class="row">
+        <FieldLabel class="font-medium">{{ t('settings.accent') }}</FieldLabel>
         <RadioGroup
           class="flex flex-wrap gap-4"
           :value="accentState.value"
@@ -54,8 +56,8 @@ const seg = segmented
         </RadioGroup>
       </Field>
 
-      <Field>
-        <FieldLabel>{{ t('settings.language') }}</FieldLabel>
+      <Field :class="row">
+        <FieldLabel class="font-medium">{{ t('settings.language') }}</FieldLabel>
         <SegmentedControl
           :class="seg.root"
           :value="locale"
@@ -67,6 +69,7 @@ const seg = segmented
           </SegmentedControlItem>
         </SegmentedControl>
       </Field>
+      </div>
     </div>
   </div>
 </template>
