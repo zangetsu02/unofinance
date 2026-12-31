@@ -192,12 +192,12 @@ const box = `${ring} grid size-4 place-items-center rounded border border-line-s
     <AppHeader :page="t('personalNav.import')" />
 
     <div class="flex flex-col gap-5 p-5">
-      <ol :aria-label="t('import.stepsLabel')" class="flex gap-2 text-muted">
+      <ol :aria-label="t('import.stepsLabel')" class="flex flex-wrap gap-2 text-muted">
         <li
           v-for="(s, i) in STEPS"
           :key="s"
           :aria-current="s === step ? 'step' : undefined"
-          class="flex items-center gap-1.5 rounded-md border border-line px-2.5 py-1 aria-[current=step]:border-line-strong aria-[current=step]:bg-panel aria-[current=step]:font-semibold aria-[current=step]:text-text"
+          class="flex items-center gap-1.5 rounded-md border border-line px-2.5 py-1 whitespace-nowrap aria-[current=step]:border-line-strong aria-[current=step]:bg-panel aria-[current=step]:font-semibold aria-[current=step]:text-text"
         >
           <span class="num text-faint">{{ i + 1 }}</span>{{ t(`import.steps.${s}`) }}
         </li>
@@ -445,12 +445,12 @@ const box = `${ring} grid size-4 place-items-center rounded border border-line-s
         <EmptyState v-if="!history.length" class="card" :icon="HistoryIcon" :title="t('import.noHistory')" />
         <ul v-else class="overflow-hidden card">
           <li v-for="h in history" :key="h.id" class="flex items-center gap-3 border-t border-line px-3.5 py-2 first:border-t-0">
-            <span class="font-medium">{{ h.fileName }}</span>
-            <span class="text-muted">{{ accountName(h.accountId) }}</span>
-            <span class="text-muted">{{ date(h.createdAt) }}</span>
-            <span class="num ml-auto text-muted">{{ t('import.rows', h.rowCount) }}</span>
-            <Button :class="btn" :aria-label="t('import.undoOf', { file: h.fileName })" @click="undo(h)">
-              <Undo2Icon aria-hidden="true" class="size-3.5" />{{ t('import.undo') }}
+            <span class="min-w-0 grow">
+              <span class="block truncate font-medium" :title="h.fileName">{{ h.fileName }}</span>
+              <span class="block text-meta text-muted">{{ accountName(h.accountId) }} · {{ date(h.createdAt) }} · {{ t('import.rows', h.rowCount) }}</span>
+            </span>
+            <Button class="btn shrink-0" :aria-label="t('import.undoOf', { file: h.fileName })" @click="undo(h)">
+              <Undo2Icon aria-hidden="true" class="size-3.5" /><span class="max-sm:sr-only">{{ t('import.undo') }}</span>
             </Button>
           </li>
         </ul>
