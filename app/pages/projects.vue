@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { CircleAlertIcon, FolderIcon, PencilIcon, PlusIcon, Trash2Icon } from '@lucide/vue'
 import { formatDate, type AppLocale } from '#shared/format'
-import { keyParts, shortcutKey } from '#shared/shortcuts'
 import type { MonthFigures, Project, Renewal } from '#shared/types'
 
 type Row = { project: Project, month: MonthFigures, nextRenewal: Renewal | null }
@@ -68,7 +67,6 @@ async function confirmDelete() {
 // The row's button is gone after a delete: fall back to the new-project button.
 const afterDelete = () => document.getElementById(deleteButton) ?? document.getElementById('projects-new')
 
-const createKey = keyParts(shortcutKey('create')).join(' ')
 const { highlighted } = useListShortcuts({ onCreate: openNew, items, onOpen: open, onEdit: startRename })
 
 const ring = 'outline-none focus-visible:ring-2 focus-visible:ring-acc'
@@ -80,7 +78,7 @@ const dialog = 'dialog top-1/4 w-96 shadow-lg'
     <AppHeader :page="t('projectsPage.title')">
       <button id="projects-new" type="button" class="btn-primary ml-auto" @click="openNew">
         <PlusIcon aria-hidden="true" class="size-3.5" />{{ t('common.newProject') }}
-        <kbd class="rounded border border-current/35 px-1 text-micro leading-none opacity-80">{{ createKey }}</kbd>
+        <CreateKeyHint />
       </button>
     </AppHeader>
 

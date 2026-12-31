@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { CircleAlertIcon, PencilIcon, PlusIcon, Trash2Icon, WandSparklesIcon } from '@lucide/vue'
 import { AlertDialog, AlertDialogBackdrop, AlertDialogClose, AlertDialogContent, AlertDialogDescription, AlertDialogTitle, createConfirm } from '@ui-sdk/vue/alert-dialog'
-import { keyParts, shortcutKey } from '#shared/shortcuts'
 import type { Category, Rule } from '#shared/personal-types'
 import { categoryLabels } from '#shared/ledger'
 
@@ -72,7 +71,6 @@ async function applyRules() {
   }
 }
 
-const createKey = keyParts(shortcutKey('create')).join(' ')
 const heading = 'text-section text-text'
 </script>
 
@@ -81,7 +79,7 @@ const heading = 'text-section text-text'
     <AppHeader :page="t('personalNav.categories')">
       <button id="categories-new" type="button" class="btn-primary ml-auto" @click="openDialog(null)">
         <PlusIcon aria-hidden="true" class="size-3.5" />{{ t('categories.new') }}
-        <kbd class="rounded border border-current/35 px-1 text-micro leading-none opacity-80">{{ createKey }}</kbd>
+        <CreateKeyHint />
       </button>
     </AppHeader>
 

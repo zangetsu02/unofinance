@@ -3,7 +3,6 @@ import { CheckIcon, ChevronLeftIcon, ChevronRightIcon, CircleAlertIcon, CircleCh
 import { MONTH_PATTERN, addMonths, monthOf } from '#shared/project-math'
 import { formatDate, formatMonth, type AppLocale } from '#shared/format'
 import { categoryLabels, merchantKey, txnTitle } from '#shared/ledger'
-import { keyParts, shortcutKey } from '#shared/shortcuts'
 import type { Account, Category, Txn } from '#shared/personal-types'
 import type { RuleDraft } from '~/components/personal/RuleSuggestion.vue'
 
@@ -130,7 +129,6 @@ function toggleCurrent() {
 }
 useShortcuts({ l: categorize, t: markTransfer, x: toggleCurrent })
 
-const createKey = keyParts(shortcutKey('create')).join(' ')
 const CATEGORY_KEY = 'L'
 const hints = [
   { keys: ['J', 'K'], label: 'transactions.hints.move' },
@@ -154,7 +152,7 @@ const kbd = 'rounded border border-line-strong px-1 text-micro leading-none'
     <AppHeader :page="t(reviewing ? 'nav.needsReview' : 'personalNav.transactions')">
       <Button :class="[ring, 'ml-auto flex items-center gap-2 rounded-lg bg-acc px-3 py-1.5 font-semibold text-on-acc focus-visible:ring-offset-2 focus-visible:ring-offset-bg']" @click="openTxn(null)">
         <PlusIcon aria-hidden="true" class="size-4" />{{ t('transactions.new') }}
-        <kbd class="rounded border border-current/35 px-1 text-micro leading-none opacity-80">{{ createKey }}</kbd>
+        <CreateKeyHint />
       </Button>
     </AppHeader>
 

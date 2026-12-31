@@ -4,7 +4,6 @@ import { AlertDialog, AlertDialogBackdrop, AlertDialogClose, AlertDialogContent,
 import { billDueOn, type billsView } from '#shared/bills'
 import { addMonths, monthOf } from '#shared/project-math'
 import { formatDate, type AppLocale } from '#shared/format'
-import { keyParts, shortcutKey } from '#shared/shortcuts'
 import type { Account, Bill, BillMonthStatus, Category } from '#shared/personal-types'
 
 type BillsView = ReturnType<typeof billsView> & { proposed: Bill[] }
@@ -75,7 +74,6 @@ async function remove(bill: Bill) {
 // Outflows read as negative, income as positive.
 const signed = (bill: Bill) => (bill.kind === 'income' ? bill.amountCents : -bill.amountCents)
 
-const createKey = keyParts(shortcutKey('create')).join(' ')
 const heading = 'mb-3 text-section text-text'
 const list = 'overflow-hidden card'
 const item = 'flex items-center gap-4 border-t border-line px-3.5 py-2 first:border-t-0'
@@ -90,7 +88,7 @@ const pillWarn = 'rounded-full border border-warn/40 bg-warn/10 px-1.5 text-micr
       </Button>
       <Button class="btn-primary" @click="openDialog(null)">
         <PlusIcon aria-hidden="true" class="size-3.5" />{{ t('bills.new') }}
-        <kbd class="rounded border border-current/35 px-1 text-micro leading-none opacity-80">{{ createKey }}</kbd>
+        <CreateKeyHint />
       </Button>
     </AppHeader>
 

@@ -3,7 +3,6 @@ import { ArrowDownToLineIcon, ArrowRightIcon, ArrowUpFromLineIcon, CircleAlertIc
 import { AlertDialog, AlertDialogBackdrop, AlertDialogClose, AlertDialogContent, AlertDialogDescription, AlertDialogTitle, createConfirm } from '@ui-sdk/vue/alert-dialog'
 import { addMonths, monthOf } from '#shared/project-math'
 import { formatDate, type AppLocale } from '#shared/format'
-import { keyParts, shortcutKey } from '#shared/shortcuts'
 import type { Account, Category, Jar, Txn } from '#shared/personal-types'
 
 const RECENT = 20
@@ -70,7 +69,6 @@ async function removeJar(jar: Jar) {
   }
 }
 
-const createKey = keyParts(shortcutKey('create')).join(' ')
 const ring = 'outline-none focus-visible:ring-2 focus-visible:ring-acc'
 const btn = `${ring} inline-flex items-center gap-1 rounded-md border border-line-strong bg-panel px-2 py-0.5 hover:bg-hover`
 const figure = 'flex min-w-0 flex-wrap items-baseline justify-between gap-x-3 px-4 py-3 sm:block sm:px-5 sm:py-4'
@@ -87,7 +85,7 @@ const menuItem = 'flex cursor-default items-center gap-2 rounded-md px-2 py-1.5 
       </Button>
       <Button class="btn-primary" @click="openJar(null)">
         <PlusIcon aria-hidden="true" class="size-3.5" />{{ t('jars.new') }}
-        <kbd class="rounded border border-current/35 px-1 text-micro leading-none opacity-80">{{ createKey }}</kbd>
+        <CreateKeyHint />
       </Button>
     </AppHeader>
 

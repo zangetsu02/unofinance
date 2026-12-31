@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { BanknoteIcon, CircleAlertIcon, CreditCardIcon, LandmarkIcon, PencilIcon, PiggyBankIcon, PlusIcon, Trash2Icon } from '@lucide/vue'
-import { keyParts, shortcutKey } from '#shared/shortcuts'
 import type { Account, AccountKind } from '#shared/personal-types'
 
 useLastContext().value = '/personal'
@@ -43,7 +42,6 @@ async function confirmDelete() {
 // The row's button is gone after a delete: fall back to the new-account button.
 const afterDelete = () => document.getElementById(deleteButton) ?? document.getElementById('accounts-new')
 
-const createKey = keyParts(shortcutKey('create')).join(' ')
 const { highlighted } = useListShortcuts({ onCreate: () => openDialog(null), items: accounts, onOpen: open, onEdit: edit })
 
 const ring = 'outline-none focus-visible:ring-2 focus-visible:ring-acc'
@@ -54,7 +52,7 @@ const ring = 'outline-none focus-visible:ring-2 focus-visible:ring-acc'
     <AppHeader :page="t('personalNav.accounts')">
       <button id="accounts-new" type="button" class="btn-primary ml-auto" @click="openDialog(null)">
         <PlusIcon aria-hidden="true" class="size-3.5" />{{ t('accounts.new') }}
-        <kbd class="rounded border border-current/35 px-1 text-micro leading-none opacity-80">{{ createKey }}</kbd>
+        <CreateKeyHint />
       </button>
     </AppHeader>
 

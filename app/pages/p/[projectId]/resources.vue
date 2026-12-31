@@ -78,7 +78,7 @@ const pillWarn = `${pill} border-warn/40 bg-warn/10 text-warn`
   <div>
     <AppHeader :page="t('nav.resources')">
       <Button class="btn-primary ml-auto" @click="openResource(null)">
-        <PlusIcon aria-hidden="true" class="size-3.5" />{{ t('resources.new') }}<kbd class="rounded border border-on-acc/30 px-1 text-micro leading-none">C</kbd>
+        <PlusIcon aria-hidden="true" class="size-3.5" />{{ t('resources.new') }}<CreateKeyHint />
       </Button>
     </AppHeader>
     <div class="p-5">

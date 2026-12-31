@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { PlusIcon, UsersIcon } from '@lucide/vue'
 import { formatDate, type AppLocale } from '#shared/format'
-import { keyParts, shortcutKey } from '#shared/shortcuts'
 import type { Client, ProjectSummary } from '#shared/types'
 
 const { t, locale } = useI18n()
@@ -30,7 +29,6 @@ const { highlighted } = useListShortcuts({ onCreate: () => openDialog(null), ite
 const saved = () => Promise.all([refreshClients(), refreshSummary()])
 
 const none = '—'
-const createKey = keyParts(shortcutKey('create'))[0]
 const ring = 'outline-none focus-visible:ring-2 focus-visible:ring-acc'
 const cell = 'border-b border-line px-3 py-2'
 </script>
@@ -46,7 +44,7 @@ const cell = 'border-b border-line px-3 py-2'
       </SegmentedControl>
       <Button class="btn-primary" @click="openDialog(null)">
         <PlusIcon aria-hidden="true" class="size-3.5" />{{ t('clients.new') }}
-        <kbd class="rounded border border-current/35 px-1 text-micro leading-none opacity-80">{{ createKey }}</kbd>
+        <CreateKeyHint />
       </Button>
     </AppHeader>
 
