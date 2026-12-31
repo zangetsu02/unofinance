@@ -144,7 +144,7 @@ const th = 'px-3.5 py-1.5 font-medium'
 
     <AlertDialog v-model:open="deleteOpen">
       <AlertDialogBackdrop class="fixed inset-0 bg-bg/60" />
-      <AlertDialogContent :final-focus="afterDelete" class="fixed top-1/4 left-1/2 flex w-96 -translate-x-1/2 flex-col gap-3 rounded-lg border border-line-strong bg-panel p-4 text-sm text-text shadow-lg">
+      <AlertDialogContent :final-focus="afterDelete" class="dialog top-1/4 flex w-96 flex-col gap-3 shadow-lg">
         <div class="flex flex-col gap-1">
           <AlertDialogTitle class="font-semibold">
             {{ t('accounts.deleteTitle', { name: deleteId ? nameOf(deleteId) : '' }) }}

@@ -72,7 +72,7 @@ const seg = {
 <template>
   <Dialog :open="open" @open-change="(v: boolean) => (open = v)">
     <DialogBackdrop class="fixed inset-0 bg-bg/60" />
-    <DialogContent class="fixed top-[12%] left-1/2 w-md -translate-x-1/2 rounded-lg border border-line-strong bg-panel p-4 text-sm text-text shadow-lg">
+    <DialogContent class="dialog top-[12%] w-md shadow-lg">
       <form class="flex flex-col gap-3" novalidate @submit.prevent="submit">
         <div class="flex flex-col gap-1">
           <DialogTitle class="font-semibold">

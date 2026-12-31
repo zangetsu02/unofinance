@@ -211,7 +211,7 @@ const pillWarn = `${pill} border-warn/40 bg-warn/10 text-warn`
 
     <Dialog :open="!!deactivating" @open-change="(v: boolean) => !v && (deactivating = null)">
       <DialogBackdrop class="fixed inset-0 bg-bg/60" />
-      <DialogContent class="fixed top-1/4 left-1/2 w-96 -translate-x-1/2 rounded-lg border border-line-strong bg-panel p-4 text-sm text-text shadow-lg">
+      <DialogContent class="dialog top-1/4 w-96 shadow-lg">
         <form class="flex flex-col gap-3" novalidate @submit.prevent="confirmDeactivate">
           <div class="flex flex-col gap-1">
             <DialogTitle class="font-semibold">

@@ -74,7 +74,7 @@ const { highlighted } = useListShortcuts({ onCreate: openNew, items, onOpen: ope
 const ring = 'outline-none focus-visible:ring-2 focus-visible:ring-acc'
 const btn = `${ring} rounded-md border border-line-strong bg-panel px-2.5 py-1 font-semibold hover:bg-hover`
 const iconBtn = `${ring} grid size-7 place-items-center rounded-md text-muted hover:bg-hover hover:text-text`
-const dialog = 'fixed top-1/4 left-1/2 w-96 -translate-x-1/2 rounded-lg border border-line-strong bg-panel p-4 text-sm text-text shadow-lg'
+const dialog = 'dialog top-1/4 w-96 shadow-lg'
 </script>
 
 <template>

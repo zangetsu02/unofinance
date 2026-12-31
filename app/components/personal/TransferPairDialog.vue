@@ -71,7 +71,7 @@ const heading = 'text-section text-text'
 <template>
   <Dialog :open="open" @open-change="(v: boolean) => (open = v)">
     <DialogBackdrop class="fixed inset-0 bg-bg/60" />
-    <DialogContent class="fixed top-[12%] left-1/2 flex max-h-[80dvh] w-[34rem] -translate-x-1/2 flex-col gap-3 overflow-y-auto rounded-lg border border-line-strong bg-panel p-4 text-sm text-text shadow-lg">
+    <DialogContent class="dialog top-[12%] flex w-136 flex-col gap-3 shadow-lg">
       <div class="flex flex-col gap-1">
         <DialogTitle class="font-semibold">
           {{ t('transactions.pairTitle') }}
