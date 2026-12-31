@@ -1,0 +1,156 @@
+<script setup lang="ts">
+import { ArrowLeftRightIcon, CircleAlertIcon, UnlinkIcon, UploadIcon } from '@lucide/vue'
+import { AlertDialog, AlertDialogBackdrop, AlertDialogClose, AlertDialogContent, AlertDialogDescription, AlertDialogTitle, createConfirm } from '@ui-sdk/vue/alert-dialog'
+import type { Account, Transfer, TransferKind } from '#shared/personal-types'
+
+const KINDS: TransferKind[] = ['transfer', 'card_payment']
+const DAY_MS = 86_400_000
+
+useLastContext().value = '/personal'
+const { t } = useI18n()
+useHead({ title: () => `${t('personalNav.transfers')} · ${t('common.personalFinance')} · UnoFinance` })
+const { data: accounts } = await useFetch<Account[]>('/api/accounts', { key: 'accounts', default: () => [] })
+const { data: pending, refresh: refreshPending } = await useFetch<Transfer[]>('/api/transfers', { query: { status: 'pending' }, default: () => [] })
+const { data: confirmed, refresh: refreshConfirmed } = await useFetch<Transfer[]>('/api/transfers', { query: { status: 'confirmed' }, default: () => [] })
+
+const accountName = (id: string) => accounts.value.find(a => a.id === id)?.name ?? ''
+const gapDays = (x: Transfer) => Math.round(Math.abs(Date.parse(x.in.bookedOn) - Date.parse(x.out.bookedOn)) / DAY_MS)
+
+// The kind picked on a pending row is sent with its confirmation.
+const kinds = ref<Record<string, TransferKind>>({})
+const kindOf = (x: Transfer) => kinds.value[x.id] ?? x.kind
+
+const failed = ref(false)
+const busy = ref(false)
+async function run(request: () => Promise<unknown>) {
+  if (busy.value) return
+  failed.value = false
+  busy.value = true
+  try {
+    await request()
+    await Promise.all([refreshPending(), refreshConfirmed()])
+  } catch {
+    failed.value = true
+  } finally {
+    busy.value = false
+  }
+}
+const patch = (id: string, body: { status: 'confirmed' | 'rejected', kind?: TransferKind }) => run(() => $fetch(`/api/transfers/${id}`, { method: 'PATCH', body }))
+const confirmTransfer = (x: Transfer) => patch(x.id, { status: 'confirmed', kind: kindOf(x) })
+const reject = (x: Transfer) => patch(x.id, { status: 'rejected' })
+
+const confirm = createConfirm<{ generated: boolean }>()
+const ConfirmContent = AlertDialogContent<{ generated: boolean }>
+async function unlink(x: Transfer) {
+  if (await confirm({ generated: x.generated })) await run(() => $fetch(`/api/transfers/${x.id}`, { method: 'DELETE' }))
+}
+
+// Enter confirms the highlighted proposal; rejecting has no key on purpose, so it can't happen by accident.
+const noop = () => {}
+const { highlighted } = useListShortcuts({ onCreate: noop, items: pending, onOpen: id => confirmTransfer(pending.value.find(x => x.id === id)!), onEdit: noop })
+
+const heading = 'mb-3 text-section text-text'
+const list = 'overflow-hidden card'
+const item = 'flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-line px-3.5 py-2.5 first:border-t-0'
+const pillWarn = 'rounded-full border border-warn/40 bg-warn/10 px-1.5 text-micro whitespace-nowrap text-warn'
+const seg = { ...segmented, item: 'rounded border border-transparent px-2 py-0.5 text-muted outline-none focus-visible:ring-2 focus-visible:ring-acc data-[checked]:border-line-strong data-[checked]:font-semibold data-[checked]:text-text' }
+</script>
+
+<template>
+  <div>
+    <AppHeader :page="t('personalNav.transfers')" />
+
+    <div class="flex flex-col gap-6 p-5">
+      <p v-if="failed" role="alert" class="flex items-center gap-1.5 text-warn">
+        <CircleAlertIcon aria-hidden="true" class="size-3.5 shrink-0" />{{ t('transfers.failed') }}
+      </p>
+
+      <!-- With nothing at all, one explanation of what lands here beats two empty sections. -->
+      <EmptyState v-if="!pending.length && !confirmed.length" class="card" :icon="ArrowLeftRightIcon" :title="t('transfers.empty')" :text="t('transfers.emptyHint')">
+        <NuxtLink to="/personal/import" class="btn">
+          <UploadIcon aria-hidden="true" class="size-3.5" />{{ t('personalNav.import') }}
+        </NuxtLink>
+      </EmptyState>
+      <template v-else>
+      <section aria-labelledby="transfers-pending">
+        <h2 id="transfers-pending" :class="heading">
+          {{ t('transfers.pending') }}
+        </h2>
+        <EmptyState v-if="!pending.length" class="card" :icon="ArrowLeftRightIcon" :title="t('transfers.emptyPending')" />
+        <template v-else>
+          <p class="mb-2 text-muted">
+            {{ t('transfers.pendingHint') }}
+          </p>
+          <ul :class="list">
+            <li
+              v-for="(x, i) in pending"
+              :key="x.id"
+              :data-highlighted="i === highlighted ? '' : undefined"
+              :class="[item, 'hover:bg-hover data-highlighted:bg-acc-soft']"
+              @mouseenter="highlighted = i"
+            >
+              <PersonalTransferPair :from="x.out" :to="x.in" :from-account="accountName(x.out.accountId)" :to-account="accountName(x.in.accountId)" />
+              <span class="flex flex-col items-start gap-1">
+                <span :class="pillWarn">{{ t('transfers.pendingStatus') }}</span>
+                <span class="text-muted">{{ t('transfers.gap', gapDays(x)) }}</span>
+              </span>
+              <span class="ml-auto flex items-center gap-1.5">
+                <SegmentedControl :aria-label="t('transfers.kind')" :class="seg.root" :value="kindOf(x)" @value-change="(v: string | null) => v && (kinds[x.id] = v as TransferKind)">
+                  <SegmentedControlIndicator :class="seg.indicator" />
+                  <SegmentedControlItem v-for="k in KINDS" :key="k" :value="k" :class="seg.item">
+                    {{ t(`transfers.kinds.${k}`) }}
+                  </SegmentedControlItem>
+                </SegmentedControl>
+                <Button class="btn-primary" :disabled="busy" @click="confirmTransfer(x)">{{ t('transfers.confirm') }}</Button>
+                <Button class="btn" :disabled="busy" @click="reject(x)">{{ t('transfers.reject') }}</Button>
+              </span>
+            </li>
+          </ul>
+        </template>
+      </section>
+
+      <section aria-labelledby="transfers-confirmed">
+        <h2 id="transfers-confirmed" :class="heading">
+          {{ t('transfers.confirmed') }}
+        </h2>
+        <EmptyState v-if="!confirmed.length" class="card" :icon="ArrowLeftRightIcon" :title="t('transfers.emptyConfirmed')" />
+        <ul v-else :class="list">
+          <li v-for="x in confirmed" :key="x.id" :class="item">
+            <PersonalTransferPair :from="x.out" :to="x.in" :from-account="accountName(x.out.accountId)" :to-account="accountName(x.in.accountId)" />
+            <span class="flex flex-col items-start gap-1 text-muted">
+              {{ t(`transfers.kinds.${x.kind}`) }}
+              <span v-if="x.generated">{{ t('transfers.generated') }}</span>
+            </span>
+            <Button class="btn ml-auto" :disabled="busy" @click="unlink(x)">
+              <UnlinkIcon aria-hidden="true" class="size-3.5" />{{ t('transfers.unlink') }}
+            </Button>
+          </li>
+        </ul>
+      </section>
+      </template>
+    </div>
+
+    <AlertDialog :controller="confirm.controller">
+      <AlertDialogBackdrop class="fixed inset-0 bg-bg/60" />
+      <ConfirmContent v-slot="{ state }" class="dialog top-1/4 w-96 shadow-lg">
+        <AlertDialogTitle class="text-section">
+          {{ t('transfers.unlinkTitle') }}
+        </AlertDialogTitle>
+        <AlertDialogDescription class="mt-1 text-muted">
+          {{ t('transfers.unlinkText') }}
+          <template v-if="state.payload?.generated">
+            {{ t('transfers.unlinkGeneratedText') }}
+          </template>
+        </AlertDialogDescription>
+        <div class="mt-3 flex justify-end gap-2">
+          <AlertDialogClose class="btn">
+            {{ t('common.cancel') }}
+          </AlertDialogClose>
+          <AlertDialogClose value="confirm" class="btn-primary">
+            {{ t('transfers.unlink') }}
+          </AlertDialogClose>
+        </div>
+      </ConfirmContent>
+    </AlertDialog>
+  </div>
+</template>

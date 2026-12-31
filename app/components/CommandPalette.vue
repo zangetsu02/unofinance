@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { SearchIcon } from '@lucide/vue'
 import { keyParts, shortcutKey } from '#shared/shortcuts'
+import { PERSONAL_PAGES } from '#shared/personal-nav'
 
 const { t } = useI18n()
 const { isOpen, close } = useCommandPalette()
@@ -13,6 +14,21 @@ const currentTo = computed(() => contexts.value.find(c => c.id === current.value
 const dashboardKeys = keyParts(shortcutKey('dashboard'))
 const helpKeys = keyParts(shortcutKey('help'))
 
+// Pages besides the dashboards: the current context's pages, and the projects list.
+const pages = computed(() => {
+  const project = contexts.value.find(c => c.id === current.value && c.id !== 'personal')
+  const personal = t('common.personalFinance')
+  return [
+    ...(project
+      ? [
+          { to: `${project.to}/clients`, label: `${project.label} › ${t('nav.clients')}`, keys: keyParts(shortcutKey('clients')) },
+          { to: `${project.to}/resources`, label: `${project.label} › ${t('nav.resources')}`, keys: keyParts(shortcutKey('resources')) }
+        ]
+      : PERSONAL_PAGES.map(p => ({ to: p.to, label: `${personal} › ${t(p.labelKey)}`, keys: p.to === '/personal/transactions' ? keyParts(shortcutKey('transactions')) : [] }))),
+    { to: '/projects', label: t('nav.projects'), keys: keyParts(shortcutKey('projects')) }
+  ]
+})
+
 const commands = computed<{ value: string, label: string, keys?: string[], run: () => unknown }[]>(() => [
   { value: 'new-project', label: t('common.newProject'), run: newProject.open },
   { value: 'settings', label: t('common.settings'), run: () => navigateTo('/settings') },
@@ -24,29 +40,29 @@ const commands = computed<{ value: string, label: string, keys?: string[], run: 
 
 async function onAction(value: string) {
   close()
-  const context = contexts.value.find(c => c.to === value)
   // Defer to the next tick so the palette has released focus before a dialog opens.
   await nextTick()
-  if (context) await navigateTo(context.to)
+  // Go-to items use their path as value.
+  if (value.startsWith('/')) await navigateTo(value)
   else commands.value.find(c => c.value === value)?.run()
 }
 
-const kbd = 'rounded border border-b-2 border-line-strong bg-panel px-1.5 py-0.5 text-[11px] leading-none text-muted'
-const row = 'flex items-center gap-2.5 px-4 py-2 text-muted outline-none data-highlighted:bg-hover data-highlighted:text-text data-highlighted:shadow-[inset_2px_0_0_var(--color-acc)]'
-const group = 'px-4 pt-2.5 pb-1 text-[11px] font-medium text-faint'
+const kbd = 'keycap'
+const row = 'flex items-center gap-2.5 px-4 py-2 text-muted outline-none data-highlighted:bg-hover data-highlighted:text-text'
+const group = 'px-4 pt-2.5 pb-1 text-micro font-medium text-faint'
 </script>
 
 <template>
   <Dialog :open="isOpen" @open-change="(v: boolean) => (isOpen = v)">
     <DialogBackdrop class="fixed inset-0 bg-bg/60" />
-    <DialogContent class="fixed top-[15vh] left-1/2 w-155 max-w-[calc(100vw-2rem)] -translate-x-1/2 overflow-hidden rounded-[10px] border border-line-strong bg-panel text-[13px] text-text shadow-lg">
+    <DialogContent class="fixed top-[15vh] left-1/2 w-155 max-w-[calc(100vw-2rem)] -translate-x-1/2 overflow-hidden rounded-xl border border-line-strong bg-panel text-sm text-text shadow-lg">
       <DialogTitle class="sr-only">
         {{ t('palette.title') }}
       </DialogTitle>
       <Command @action="onAction">
         <div class="flex items-center gap-2 border-b border-line px-4">
           <SearchIcon aria-hidden="true" class="size-4 text-faint" />
-          <CommandInput :aria-label="t('palette.inputLabel')" :placeholder="t('palette.placeholder')" class="w-full bg-transparent py-3.5 text-[15px] outline-none" />
+          <CommandInput :aria-label="t('palette.inputLabel')" :placeholder="t('palette.placeholder')" class="w-full bg-transparent py-3.5 text-base outline-none" />
         </div>
         <CommandEmpty class="px-4 py-6 text-center text-muted">
           {{ t('palette.empty') }}
@@ -60,6 +76,12 @@ const group = 'px-4 pt-2.5 pb-1 text-[11px] font-medium text-faint'
               <span>{{ c.label }} › {{ t('common.dashboard') }}</span>
               <span v-if="c.to === currentTo" class="ml-auto flex gap-1">
                 <kbd v-for="k in dashboardKeys" :key="k" :class="kbd">{{ k }}</kbd>
+              </span>
+            </CommandItem>
+            <CommandItem v-for="p in pages" :key="p.to" :value="p.to" :label="p.label" :class="row">
+              <span>{{ p.label }}</span>
+              <span class="ml-auto flex gap-1">
+                <kbd v-for="k in p.keys" :key="k" :class="kbd">{{ k }}</kbd>
               </span>
             </CommandItem>
           </CommandGroup>
@@ -76,7 +98,7 @@ const group = 'px-4 pt-2.5 pb-1 text-[11px] font-medium text-faint'
           </CommandGroup>
         </CommandList>
       </Command>
-      <div class="flex gap-3.5 border-t border-line px-4 py-2 text-[11.5px] text-faint">
+      <div class="flex gap-3.5 border-t border-line px-4 py-2 text-meta text-faint">
         <span><kbd :class="kbd">↑</kbd> <kbd :class="kbd">↓</kbd> {{ t('palette.choose') }}</span>
         <span><kbd :class="kbd">↵</kbd> {{ t('palette.run') }}</span>
         <span><kbd :class="kbd">Esc</kbd> {{ t('palette.close') }}</span>

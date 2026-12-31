@@ -1,0 +1,167 @@
+<script setup lang="ts">
+import { CircleAlertIcon, PencilIcon, PlusIcon, Trash2Icon, WandSparklesIcon } from '@lucide/vue'
+import { AlertDialog, AlertDialogBackdrop, AlertDialogClose, AlertDialogContent, AlertDialogDescription, AlertDialogTitle, createConfirm } from '@ui-sdk/vue/alert-dialog'
+import type { Category, Rule } from '#shared/personal-types'
+import { categoryLabels } from '#shared/ledger'
+
+useLastContext().value = '/personal'
+const { t } = useI18n()
+useHead({ title: () => `${t('personalNav.categories')} · ${t('common.personalFinance')} · UnoFinance` })
+const { data: categories, refresh } = await useFetch<Category[]>('/api/categories', { key: 'categories', default: () => [] })
+const { data: rules, refresh: refreshRules } = await useFetch<Rule[]>('/api/rules', { default: () => [] })
+
+// Expenses then income, parents each followed by their children: the order rows are shown and walked with j/k.
+const KINDS: Category['kind'][] = ['expense', 'income']
+const ordered = computed(() => KINDS.flatMap(kind => categories.value.filter(c => !c.parentId && c.kind === kind)
+  .flatMap(p => [p, ...categories.value.filter(c => c.parentId === p.id)])))
+const groups = computed(() => KINDS.map(kind => ({ kind, rows: ordered.value.map((c, index) => ({ c, index })).filter(r => (byId.value.get(r.c.parentId ?? '') ?? r.c).kind === kind) })).filter(g => g.rows.length))
+const find = (id: string) => categories.value.find(c => c.id === id) ?? null
+const labels = computed(() => categoryLabels(categories.value))
+const byId = computed(() => new Map(categories.value.map(c => [c.id, c])))
+const fullName = (id: string) => labels.value.get(id) ?? ''
+
+const editing = ref<Category | null>(null)
+const dialogOpen = ref(false)
+function openDialog(category: Category | null) {
+  editing.value = category
+  dialogOpen.value = true
+}
+// Only top-level categories can be parents, and a category with children must stay top-level.
+const parents = computed(() => {
+  const self = editing.value
+  if (self && categories.value.some(c => c.parentId === self.id)) return []
+  return categories.value.filter(c => !c.parentId && c.id !== self?.id)
+})
+const { highlighted } = useListShortcuts({ onCreate: () => openDialog(null), items: ordered, onOpen: id => openDialog(find(id)), onEdit: id => openDialog(find(id)) })
+
+const confirm = createConfirm<{ title: string }>()
+const ConfirmContent = AlertDialogContent<{ title: string }>
+const error = ref('')
+async function remove(category: Category) {
+  if (!await confirm({ title: t('categories.deleteTitle', { name: category.name }) })) return
+  error.value = ''
+  try {
+    await $fetch(`/api/categories/${category.id}`, { method: 'DELETE' })
+    await Promise.all([refresh(), refreshRules()])
+  } catch (e) {
+    error.value = t((e as { statusCode?: number }).statusCode === 409 ? 'categories.hasChildren' : 'categories.deleteFailed')
+  }
+}
+
+const applied = ref<number | null>(null)
+async function removeRule(id: string) {
+  error.value = ''
+  try {
+    await $fetch(`/api/rules/${id}`, { method: 'DELETE' })
+    await refreshRules()
+  } catch {
+    error.value = t('categories.ruleDeleteFailed')
+  }
+}
+const applying = ref(false)
+async function applyRules() {
+  error.value = ''
+  applying.value = true
+  try {
+    applied.value = (await $fetch<{ updated: number }>('/api/rules/apply', { method: 'POST' })).updated
+  } catch {
+    error.value = t('categories.applyFailed')
+  } finally {
+    applying.value = false
+  }
+}
+
+const heading = 'text-section text-text'
+</script>
+
+<template>
+  <div>
+    <AppHeader :page="t('personalNav.categories')">
+      <button id="categories-new" type="button" class="btn-primary ml-auto" @click="openDialog(null)">
+        <PlusIcon aria-hidden="true" class="size-3.5" />{{ t('categories.new') }}
+        <CreateKeyHint />
+      </button>
+    </AppHeader>
+
+    <div class="flex flex-col gap-5 p-5">
+      <p v-if="error" role="alert" class="flex items-center gap-1.5 text-warn">
+        <CircleAlertIcon aria-hidden="true" class="size-3.5 shrink-0" />{{ error }}
+      </p>
+
+      <div class="overflow-hidden card">
+        <section v-for="g in groups" :key="g.kind" class="border-line not-first:border-t" :aria-labelledby="`kind-${g.kind}`">
+          <h2 :id="`kind-${g.kind}`" class="border-b border-line bg-raise px-3.5 py-1.5 text-meta font-medium text-muted">
+            {{ t(`categories.kindGroups.${g.kind}`) }}
+          </h2>
+          <ul class="divide-y divide-line">
+            <li
+              v-for="{ c, index } in g.rows"
+              :key="c.id"
+              :data-highlighted="index === highlighted ? '' : undefined"
+              class="flex items-center gap-3 px-3.5 py-1.5 hover:bg-hover data-highlighted:bg-acc-soft"
+              @mouseenter="highlighted = index"
+            >
+              <span :class="c.parentId && 'pl-6'"><PersonalCategoryBadge :category="c" /></span>
+              <span class="ml-auto flex gap-0.5">
+                <button type="button" class="icon-btn" :aria-label="t('categories.editOf', { name: c.name })" :title="t('categories.edit')" @click="openDialog(c)">
+                  <PencilIcon aria-hidden="true" class="size-3.5" />
+                </button>
+                <button type="button" class="icon-btn" :aria-label="t('categories.deleteOf', { name: c.name })" :title="t('categories.delete')" @click="remove(c)">
+                  <Trash2Icon aria-hidden="true" class="size-3.5" />
+                </button>
+              </span>
+            </li>
+          </ul>
+        </section>
+      </div>
+
+      <section class="flex flex-col gap-2">
+        <div class="flex items-center gap-3">
+          <h2 :class="heading">
+            {{ t('categories.rules') }}
+          </h2>
+          <span v-if="applied !== null" role="status" class="text-muted">{{ t('categories.applied', applied) }}</span>
+          <Button class="btn ml-auto" :disabled="!rules.length || applying" @click="applyRules">
+            {{ t('categories.apply') }}
+          </Button>
+        </div>
+        <EmptyState v-if="!rules.length" class="card" :icon="WandSparklesIcon" :title="t('categories.noRules')" />
+        <!-- Rows, not a table: four columns did not fit a phone. -->
+        <ul v-else class="overflow-hidden card">
+          <li v-for="r in rules" :key="r.id" class="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-line px-3.5 py-2 first:border-t-0">
+            <span class="min-w-0 grow">
+              <span class="block truncate font-medium">{{ r.pattern }}</span>
+              <span class="block text-meta text-muted">{{ t(`categories.directions.${r.direction}`) }}</span>
+            </span>
+            <PersonalCategoryBadge :category="byId.get(r.categoryId) ?? null" :label="fullName(r.categoryId)" />
+            <button type="button" class="icon-btn" :aria-label="t('categories.deleteRuleOf', { pattern: r.pattern })" :title="t('categories.delete')" @click="removeRule(r.id)">
+              <Trash2Icon aria-hidden="true" class="size-3.5" />
+            </button>
+          </li>
+        </ul>
+      </section>
+    </div>
+
+    <PersonalCategoryDialog v-model:open="dialogOpen" :category="editing" :parents="parents" @saved="refresh()" />
+
+    <AlertDialog :controller="confirm.controller">
+      <AlertDialogBackdrop class="fixed inset-0 bg-bg/60" />
+      <ConfirmContent v-slot="{ state }" class="dialog top-1/4 w-96 shadow-lg">
+        <AlertDialogTitle class="text-section">
+          {{ state.payload?.title }}
+        </AlertDialogTitle>
+        <AlertDialogDescription class="mt-1 text-muted">
+          {{ t('categories.deleteText') }}
+        </AlertDialogDescription>
+        <div class="mt-3 flex justify-end gap-2">
+          <AlertDialogClose class="btn">
+            {{ t('common.cancel') }}
+          </AlertDialogClose>
+          <AlertDialogClose value="confirm" class="btn-primary">
+            {{ t('categories.delete') }}
+          </AlertDialogClose>
+        </div>
+      </ConfirmContent>
+    </AlertDialog>
+  </div>
+</template>

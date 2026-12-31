@@ -43,7 +43,7 @@ const fieldError = () => document.querySelector('[data-slot="field-error"]')?.te
 describe('ContextSwitcher', () => {
   it('lists personal finance first, then projects in order', async () => {
     const wrapper = await openMenu()
-    expect(items().map(i => i.textContent?.trim())).toEqual(['Finanze personali', 'Con Marco', 'Personale', 'Nuovo progetto'])
+    expect(items().map(i => i.textContent?.trim())).toEqual(['Finanze personali', 'Con Marco', 'Personale', 'Tutti i progetti', 'Nuovo progetto'])
     wrapper.unmount()
   })
 

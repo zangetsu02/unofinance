@@ -2,28 +2,26 @@
 import { Field, FieldLabel } from '@ui-sdk/vue/field'
 import { Radio, RadioGroup, RadioIndicator } from '@ui-sdk/vue/radio'
 import { SegmentedControl, SegmentedControlIndicator, SegmentedControlItem } from '@ui-sdk/vue/segmented-control'
-import type { Accent, ThemeChoice } from '#shared/theme'
+import { ACCENTS, type Accent, type ThemeChoice } from '#shared/theme'
 
 const { t, locale, locales, setLocale } = useI18n()
 useHead({ title: () => `${t('common.settings')} · UnoFinance` })
 const { theme, accent, themeState, accentState, resolvedTheme } = usePreferencesUi()
 
 const themeValues: ThemeChoice[] = ['system', 'dark', 'light']
-const accentValues: Accent[] = ['grafite', 'indaco', 'smeraldo', 'ambra']
+const accentValues = ACCENTS
 const languages = computed(() => locales.value.map(l => ({ value: l.code, label: l.name ?? l.code })))
-const seg = {
-  root: 'relative inline-flex w-fit isolate rounded-md border border-line bg-panel p-0.5',
-  indicator: 'absolute -z-10 rounded bg-hover top-(--segmented-control-indicator-top) left-(--segmented-control-indicator-left) w-(--segmented-control-indicator-width) h-(--segmented-control-indicator-height)',
-  item: 'rounded border border-transparent px-3 py-1 text-muted outline-none focus-visible:ring-2 focus-visible:ring-acc data-[checked]:border-line-strong data-[checked]:font-semibold data-[checked]:text-text'
-}
+const seg = segmented
+const row = 'flex flex-col gap-2 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:gap-6'
 </script>
 
 <template>
   <div>
-    <AppHeader context="UnoFinance" :page="t('common.settings')" />
-    <div class="flex max-w-xl flex-col gap-6 p-5">
-      <Field>
-        <FieldLabel>{{ t('settings.theme') }}</FieldLabel>
+    <AppHeader :page="t('common.settings')" />
+    <div class="p-5">
+      <div class="card max-w-2xl divide-y divide-line">
+      <Field :class="row">
+        <FieldLabel class="font-medium">{{ t('settings.theme') }}</FieldLabel>
         <SegmentedControl
           :class="seg.root"
           :value="themeState.value"
@@ -41,8 +39,8 @@ const seg = {
         </SegmentedControl>
       </Field>
 
-      <Field>
-        <FieldLabel>{{ t('settings.accent') }}</FieldLabel>
+      <Field :class="row">
+        <FieldLabel class="font-medium">{{ t('settings.accent') }}</FieldLabel>
         <RadioGroup
           class="flex flex-wrap gap-4"
           :value="accentState.value"
@@ -58,8 +56,8 @@ const seg = {
         </RadioGroup>
       </Field>
 
-      <Field>
-        <FieldLabel>{{ t('settings.language') }}</FieldLabel>
+      <Field :class="row">
+        <FieldLabel class="font-medium">{{ t('settings.language') }}</FieldLabel>
         <SegmentedControl
           :class="seg.root"
           :value="locale"
@@ -71,6 +69,7 @@ const seg = {
           </SegmentedControlItem>
         </SegmentedControl>
       </Field>
+      </div>
     </div>
   </div>
 </template>

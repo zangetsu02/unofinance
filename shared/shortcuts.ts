@@ -1,11 +1,18 @@
 export type ShortcutScope = 'global' | 'navigation'
-export type ShortcutId = 'palette' | 'dashboard' | 'help'
+export type ShortcutId = 'palette' | 'dashboard' | 'help' | 'clients' | 'resources' | 'projects' | 'transactions' | 'create'
 
 // Single source for the help dialog and the palette hints. Keys: 'mod+k', 'g d', '?'.
 export const SHORTCUTS: { id: ShortcutId, key: string, labelKey: string, scope: ShortcutScope }[] = [
   { id: 'palette', key: 'mod+k', labelKey: 'shortcuts.palette', scope: 'global' },
   { id: 'help', key: '?', labelKey: 'shortcuts.help', scope: 'global' },
-  { id: 'dashboard', key: 'g d', labelKey: 'shortcuts.dashboard', scope: 'navigation' }
+  { id: 'dashboard', key: 'g d', labelKey: 'shortcuts.dashboard', scope: 'navigation' },
+  // g c and g r do nothing outside a project context.
+  { id: 'clients', key: 'g c', labelKey: 'shortcuts.clients', scope: 'navigation' },
+  { id: 'resources', key: 'g r', labelKey: 'shortcuts.resources', scope: 'navigation' },
+  { id: 'projects', key: 'g p', labelKey: 'shortcuts.projects', scope: 'navigation' },
+  { id: 'transactions', key: 'g t', labelKey: 'personalNav.goTransactions', scope: 'navigation' },
+  // Bound only on list pages, by useListShortcuts.
+  { id: 'create', key: 'c', labelKey: 'shortcuts.create', scope: 'navigation' }
 ]
 
 export const shortcutKey = (id: ShortcutId) => SHORTCUTS.find(s => s.id === id)!.key
@@ -25,6 +32,11 @@ function isTyping(target: EventTarget | null) {
   return ['INPUT', 'TEXTAREA', 'SELECT'].includes(el.tagName) || el.isContentEditable === true || el.getAttribute?.('contenteditable') === 'true'
 }
 
+function isActivatable(target: EventTarget | null) {
+  const el = target as HTMLElement | null
+  return ['BUTTON', 'A', 'SUMMARY'].includes(el?.tagName ?? '') || el?.getAttribute?.('role') === 'button'
+}
+
 export function createSequenceMatcher(bindings: Record<string, () => void>, timeoutMs = 800, isMac = false) {
   const prefixes = new Set(Object.keys(bindings).filter(b => b.includes(' ')).map(b => b.split(' ')[0]))
   let pending: { first: string, at: number } | null = null
@@ -38,6 +50,8 @@ export function createSequenceMatcher(bindings: Record<string, () => void>, time
     // Modifier combos still work inside text fields; plain keys never do.
     if (!mod && isTyping(e.target)) return false
     const k = e.key.length === 1 ? e.key.toLowerCase() : e.key
+    // Enter on a focused button or link keeps its native action.
+    if (k === 'Enter' && isActivatable(e.target)) return false
     const isLetter = k.toLowerCase() !== k.toUpperCase()
 
     if (other || e.altKey || (mod && e.shiftKey)) {

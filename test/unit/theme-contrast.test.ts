@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { ACCENTS, ACCENT_TOKENS, THEMES, TOKENS } from '../../shared/theme'
+import { ACCENTS, ACCENT_TOKENS, CATEGORY_HUES, HUE_TOKENS, THEMES, TOKENS } from '../../shared/theme'
 
 function luminance(hex: string): number {
   const [r, g, b] = [1, 3, 5].map((i) => {
@@ -41,6 +41,13 @@ describe('theme contrast', () => {
         expect(contrast(acc, t.panel!), 'acc on panel').toBeGreaterThanOrEqual(3)
       })
     }
+    for (const hue of CATEGORY_HUES) {
+      it(`${theme}/${hue}: category text on its fill and on panel`, () => {
+        const { fg, bg } = HUE_TOKENS[hue][theme]
+        expect(contrast(fg, bg)).toBeGreaterThanOrEqual(4.5)
+        expect(contrast(fg, t.panel!), 'fg on panel').toBeGreaterThanOrEqual(4.5)
+      })
+    }
   }
 })
 
@@ -59,6 +66,14 @@ describe('tokens.css', () => {
       for (const accent of ACCENTS) {
         const { acc, onAcc } = ACCENT_TOKENS[accent][theme]
         expect(css).toContain(`[data-theme=${theme}][data-accent=${accent}]{--acc:${acc};--on-acc:${onAcc};`)
+      }
+    }
+  })
+  it('declares every category hue', () => {
+    for (const theme of THEMES) {
+      for (const hue of CATEGORY_HUES) {
+        const { fg, bg } = HUE_TOKENS[hue][theme]
+        expect(css).toContain(`[data-theme=${theme}] [data-hue=${hue}]{--hue-fg:${fg};--hue-bg:${bg}}`)
       }
     }
   })

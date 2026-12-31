@@ -17,6 +17,9 @@ Guidance for contributors and AI agents working in this repo.
 - Before using ui-sdk, read `node_modules/@ui-sdk/vue/docs/llms.txt`. To build a new component, also search `node_modules/@ui-sdk/vue/docs/core.md` by heading and read `rendering.md` next to it.
 - The accent color is for fills, indicators and focus rings, never for text color.
 - ui-sdk is in beta and its version is pinned: check the installed docs, not memory.
+- The visual system is described in `DESIGN.md`. In short: panels use the `card` utility; text sizes come from the scale in `app/assets/css/main.css` (`text-meta`, `text-sm` body, `text-section`, `text-card-lead`, `text-page`, `text-lead`), with no ad hoc pixel sizes.
+- Green and red mean money in and out. `MoneyAmount` takes `tone="auto"` for flows and `tone="debt"` for balances, which colours only what is below zero.
+- A category's colour and icon are data (`color`, `icon`): show a category with `PersonalCategoryBadge`, and apply a hue with `data-hue` plus `--hue-fg` / `--hue-bg`, never with a raw colour.
 
 ## Internationalization
 

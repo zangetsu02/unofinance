@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ChevronsUpDownIcon, CircleAlertIcon, PlusIcon } from '@lucide/vue'
+import { ChevronsUpDownIcon, CircleAlertIcon, FolderKanbanIcon, PlusIcon } from '@lucide/vue'
 
 const { t } = useI18n()
 const { contexts, current, createProject } = useContexts()
@@ -49,16 +49,19 @@ const item = 'flex cursor-default items-center gap-2 rounded-md px-2 py-1.5 text
 
 <template>
   <Menu @action="onAction">
-    <MenuTrigger id="context-switcher" :class="[ring, 'flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left font-semibold hover:bg-hover']" :title="t('nav.switchContext')">
-      <span aria-hidden="true" class="grid size-4.5 place-items-center rounded-[5px] bg-acc text-[11px] font-bold text-on-acc">{{ initials }}</span>
+    <MenuTrigger id="context-switcher" :class="[ring, 'flex w-full items-center gap-2.5 rounded-lg px-2 py-2 text-left font-semibold hover:bg-hover']" :title="t('nav.switchContext')">
+      <span aria-hidden="true" class="grid size-7 shrink-0 place-items-center rounded-md bg-acc text-meta font-bold text-on-acc">{{ initials }}</span>
       <span class="truncate">{{ currentLabel }}</span>
       <ChevronsUpDownIcon aria-hidden="true" class="ml-auto size-3.5 text-faint" />
     </MenuTrigger>
-    <MenuContent align="start" class="min-w-52 rounded-lg border border-line-strong bg-panel p-1 text-[13px] text-text shadow-lg">
+    <MenuContent align="start" class="min-w-52 rounded-lg border border-line-strong bg-panel p-1 text-sm text-text shadow-lg">
       <MenuItem v-for="c in contexts" :key="c.id" :value="c.to" :class="item">
         {{ c.label }}
       </MenuItem>
       <MenuSeparator class="my-1 h-px bg-line" />
+      <MenuItem value="/projects" :class="item">
+        <FolderKanbanIcon aria-hidden="true" class="size-3.5" />{{ t('nav.allProjects') }}
+      </MenuItem>
       <MenuItem value="new" :class="item">
         <PlusIcon aria-hidden="true" class="size-3.5" />{{ t('common.newProject') }}
       </MenuItem>
@@ -68,10 +71,10 @@ const item = 'flex cursor-default items-center gap-2 rounded-md px-2 py-1.5 text
   <Dialog :open="dialogOpen" @open-change="(v: boolean) => (dialogOpen = v)">
     <DialogBackdrop class="fixed inset-0 bg-bg/60" />
     <!-- The menu item that opened it is gone once the menu closes: return focus to the switcher. -->
-    <DialogContent final-focus="#context-switcher" class="fixed top-1/4 left-1/2 w-96 -translate-x-1/2 rounded-lg border border-line-strong bg-panel p-4 text-[13px] text-text shadow-lg">
+    <DialogContent final-focus="#context-switcher" class="dialog top-1/4 w-96 shadow-lg">
       <form class="flex flex-col gap-3" novalidate @submit.prevent="submit">
         <div class="flex flex-col gap-1">
-          <DialogTitle class="font-semibold">
+          <DialogTitle class="text-section">
             {{ t('common.newProject') }}
           </DialogTitle>
           <DialogDescription class="text-muted">
@@ -82,16 +85,16 @@ const item = 'flex cursor-default items-center gap-2 rounded-md px-2 py-1.5 text
           <FieldLabel class="text-muted">
             {{ t('common.name') }}
           </FieldLabel>
-          <Input v-model="name" name="name" autocomplete="off" :class="[ring, 'rounded-md border border-line-strong bg-bg px-2 py-1.5']" @value-change="error = ''" />
+          <Input v-model="name" name="name" autocomplete="off" class="field" @value-change="error = ''" />
           <FieldError v-if="error" :match="true" class="flex items-center gap-1.5 text-warn">
             <CircleAlertIcon aria-hidden="true" class="size-3.5 shrink-0" />{{ error }}
           </FieldError>
         </Field>
         <div class="flex justify-end gap-2">
-          <DialogClose type="button" :class="[ring, 'rounded-md border border-line-strong bg-panel px-2.5 py-1 font-semibold hover:bg-hover']">
+          <DialogClose type="button" class="btn">
             {{ t('common.cancel') }}
           </DialogClose>
-          <Button type="submit" :disabled="pending" :class="[ring, 'rounded-md bg-acc px-2.5 py-1 font-semibold text-on-acc focus-visible:ring-offset-2 focus-visible:ring-offset-panel disabled:opacity-60']">
+          <Button type="submit" :disabled="pending" class="btn-primary">
             {{ t('common.create') }}
           </Button>
         </div>

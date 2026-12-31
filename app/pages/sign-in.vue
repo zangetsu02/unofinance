@@ -27,31 +27,30 @@ async function submit() {
   }
 }
 
-const input = 'rounded-md border border-line-strong bg-bg px-2 py-1.5 outline-none focus-visible:ring-2 focus-visible:ring-acc'
 </script>
 
 <template>
   <main class="grid min-h-screen place-items-center px-4">
-    <form class="flex w-full max-w-80 flex-col gap-3 rounded-lg border border-line bg-panel p-5" @submit.prevent="submit">
-      <h1 class="text-base font-semibold">
+    <form class="flex w-full max-w-80 flex-col gap-3 card p-5" @submit.prevent="submit">
+      <h1 class="text-section">
         {{ t('signIn.title') }}
       </h1>
       <Field class="flex flex-col gap-1">
         <FieldLabel class="text-muted">
           {{ t('signIn.email') }}
         </FieldLabel>
-        <Input v-model="email" type="email" name="email" autocomplete="username" required :class="input" />
+        <Input v-model="email" type="email" name="email" autocomplete="username" required class="field" />
       </Field>
       <Field class="flex flex-col gap-1">
         <FieldLabel class="text-muted">
           {{ t('signIn.password') }}
         </FieldLabel>
-        <Input v-model="password" type="password" name="password" autocomplete="current-password" required :class="input" />
+        <Input v-model="password" type="password" name="password" autocomplete="current-password" required class="field" />
       </Field>
       <p v-if="error" role="alert" class="flex items-center gap-1.5 text-warn">
         <CircleAlertIcon aria-hidden="true" class="size-3.5 shrink-0" />{{ error }}
       </p>
-      <Button type="submit" :disabled="pending" class="rounded-md bg-acc px-2.5 py-1.5 font-semibold text-on-acc outline-none focus-visible:ring-2 focus-visible:ring-acc focus-visible:ring-offset-2 focus-visible:ring-offset-panel disabled:opacity-60">
+      <Button type="submit" :disabled="pending" class="btn-primary py-1.5">
         {{ t('signIn.submit') }}
       </Button>
     </form>
