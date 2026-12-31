@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { CheckIcon, ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon } from '@lucide/vue'
 import { Select, SelectContent, SelectItem, SelectItemIndicator, SelectLabel, SelectTrigger, SelectValue } from '@ui-sdk/vue/select'
-import { formatDate, formatMonth, type AppLocale } from '#shared/format'
-import { isReported, txnTitle } from '#shared/ledger'
+import { formatMoney, formatMonth, type AppLocale } from '#shared/format'
+import { isReported } from '#shared/ledger'
 import { MONTH_PATTERN, addMonths, monthOf } from '#shared/project-math'
 import type { Category, CategorySpending, MonthReport, TrendPoint, Txn } from '#shared/personal-types'
 import { trendSeries } from '~/utils/charts'
@@ -31,11 +31,22 @@ const [{ data: report }, { data: trend }, { data: top }, { data: categories }] =
   useFetch<Category[]>('/api/categories', { default: () => [] })
 ])
 
-const date = (iso: string) => formatDate(iso, locale.value as AppLocale)
 const monthName = computed(() => formatMonth(month.value, locale.value as AppLocale))
 const nameOf = (c: Pick<CategorySpending, 'name'>) => c.name || t('reports.uncategorized')
-const hueOf = (id: string | null) => (id ? categories.value.find(c => c.id === id)?.color : undefined)
-const series = computed(() => trendSeries(trend.value, { income: t('reports.income'), spending: t('reports.spending') }))
+const categoryOf = (id: string | null) => (id ? categories.value.find(c => c.id === id) ?? null : null)
+const hueOf = (id: string | null) => categoryOf(id)?.color ?? 'slate'
+const money = (cents: number) => formatMoney(cents, locale.value as AppLocale)
+const share = (cents: number) => (report.value?.spendingCents ? Math.max(0, cents / report.value.spendingCents) : 0)
+const percent = (cents: number) => new Intl.NumberFormat(locale.value, { style: 'percent', maximumFractionDigits: 0 }).format(share(cents))
+// Against the 3 months before, only when there were any: with no history a difference says nothing.
+function versusAverage(c: CategorySpending) {
+  if (!c.avg3Cents || c.spendingCents === c.avg3Cents) return ''
+  const diff = c.spendingCents - c.avg3Cents
+  return t(diff > 0 ? 'reports.aboveAverage' : 'reports.belowAverage', { amount: money(Math.abs(diff)) })
+}
+// Months before the first movement are empty, not zero: the chart starts where the data does.
+const trendShown = computed(() => trend.value.slice(Math.max(0, trend.value.findIndex(p => p.incomeCents || p.spendingCents))))
+const series = computed(() => trendSeries(trendShown.value, { income: t('reports.income'), spending: t('reports.spending') }))
 // Parents first, each followed by its children.
 const trendItems = computed(() => [
   { value: '', label: t('reports.allCategories') },
@@ -71,8 +82,6 @@ const ring = 'outline-none focus-visible:ring-2 focus-visible:ring-acc'
 const iconBtn = `${ring} grid size-7 place-items-center rounded-md text-muted hover:bg-hover hover:text-text`
 const panel = 'overflow-hidden card'
 const heading = 'mb-3 text-section text-text'
-const th = 'px-3.5 py-1.5 font-medium'
-const td = 'px-3.5 py-1.5'
 </script>
 
 <template>
@@ -92,78 +101,64 @@ const td = 'px-3.5 py-1.5'
     <div class="flex flex-col gap-6 p-5">
       <PersonalInOutFigures v-if="report" :income-cents="report.incomeCents" :spending-cents="report.spendingCents" class="card" />
 
-      <section>
-        <h2 :class="heading">
-          {{ t('reports.byCategory') }}
-        </h2>
-        <p v-if="!report?.categories.length" :class="[panel, 'p-5 text-muted']">
-          {{ t('reports.noSpending') }}
-        </p>
-        <table v-else :class="[panel, 'w-full border-collapse']">
-          <thead>
-            <tr class="text-left text-meta text-faint">
-              <th :class="th">
-                {{ t('reports.category') }}
-              </th>
-              <th :class="[th, 'text-right first-letter:uppercase']">
-                {{ monthName }}
-              </th>
-              <th :class="[th, 'text-right']">
-                {{ t('reports.previous') }}
-              </th>
-              <th :class="[th, 'text-right']">
-                {{ t('reports.avg3') }}
-              </th>
-              <th :class="[th, 'text-right']">
-                {{ t('reports.difference') }}
-              </th>
-            </tr>
-          </thead>
-          <tbody v-for="c in report.categories" :key="rowKey(c)">
-            <tr v-for="(r, i) in [c, ...(open.has(rowKey(c)) ? c.children : [])]" :key="rowKey(r)" :class="['border-t border-line', i && 'text-muted']">
-              <td :class="[td, i && 'pl-10']">
-                <Button v-if="!i" :class="[ring, 'flex items-center gap-1.5 rounded text-left hover:text-text']" :aria-expanded="open.has(rowKey(c))" @click="toggle(c)">
-                  <ChevronRightIcon aria-hidden="true" :class="['size-3.5 text-muted transition-transform', open.has(rowKey(c)) && 'rotate-90']" />
-                  <span v-if="hueOf(c.categoryId)" aria-hidden="true" :data-hue="hueOf(c.categoryId)" class="size-2.5 rounded-sm bg-(--hue-fg)" />
-                  {{ nameOf(c) }}
-                </Button>
-                <template v-else>
-                  {{ r.name }}
-                </template>
-              </td>
-              <td :class="[td, 'text-right', !i && 'font-semibold']">
-                <MoneyAmount :cents="r.spendingCents" />
-              </td>
-              <td :class="[td, 'text-right text-muted']">
-                <MoneyAmount :cents="r.previousCents" />
-              </td>
-              <td :class="[td, 'text-right text-muted']">
-                <MoneyAmount :cents="r.avg3Cents" />
-              </td>
-              <td :class="[td, 'num text-right']">
-                <span v-if="r.spendingCents > r.previousCents">{{ t('reports.plus') }}</span><MoneyAmount :cents="r.spendingCents - r.previousCents" />
-              </td>
-            </tr>
-            <tr v-if="open.has(rowKey(c))" class="border-t border-line bg-raise">
-                <td colspan="5" class="py-1.5 pr-3.5 pl-10">
-                  <p v-if="movements[cacheKey(c)] === 'error'" role="alert" class="text-warn">
-                    {{ t('reports.movementsFailed') }}
-                  </p>
-                  <p v-else-if="!movements[cacheKey(c)]" class="text-muted">
-                    {{ t('reports.loading') }}
-                  </p>
-                  <ul v-else :aria-label="t('reports.movementsOf', { name: nameOf(c) })">
-                    <li v-for="x in movements[cacheKey(c)] as Txn[]" :key="x.id" class="flex items-center gap-3 py-0.5">
-                      <span class="num w-20 shrink-0 text-muted">{{ date(x.bookedOn) }}</span>
-                      <span class="min-w-0 flex-1 truncate" :title="txnTitle(x)">{{ txnTitle(x) }}</span>
-                      <MoneyAmount :cents="x.amountCents" tone="auto" />
-                    </li>
-                  </ul>
-                </td>
-              </tr>
-          </tbody>
-        </table>
-      </section>
+      <div class="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:items-start">
+        <section>
+          <h2 :class="heading">
+            {{ t('reports.byCategory') }}
+          </h2>
+          <p v-if="!report?.categories.length" :class="[panel, 'p-5 text-muted']">
+            {{ t('reports.noSpending') }}
+          </p>
+          <ul v-else :class="panel">
+            <li v-for="c in report.categories" :key="rowKey(c)" class="border-t border-line first:border-t-0">
+              <Button :class="[ring, 'flex w-full flex-col gap-1 px-4 py-2.5 text-left hover:bg-hover']" :aria-expanded="open.has(rowKey(c))" @click="toggle(c)">
+                <span class="flex w-full items-center gap-2">
+                  <ChevronRightIcon aria-hidden="true" :class="['size-3.5 shrink-0 text-muted transition-transform', open.has(rowKey(c)) && 'rotate-90']" />
+                  <span class="truncate font-medium">{{ nameOf(c) }}</span>
+                  <MoneyAmount :cents="c.spendingCents" class="ml-auto font-semibold" />
+                </span>
+                <span class="flex w-full items-center gap-3 pl-5.5">
+                  <span aria-hidden="true" class="h-1.5 grow overflow-hidden rounded-full bg-raise">
+                    <span :data-hue="hueOf(c.categoryId)" class="block h-full rounded-full bg-(--hue-fg)" :style="{ width: `${Math.min(100, share(c.spendingCents) * 100)}%` }" />
+                  </span>
+                  <span class="num w-24 shrink-0 text-right text-meta text-muted">{{ t('reports.shareOfSpending', { share: percent(c.spendingCents) }) }}</span>
+                </span>
+                <span v-if="versusAverage(c)" class="pl-5.5 text-meta text-muted">{{ versusAverage(c) }}</span>
+              </Button>
+              <div v-if="open.has(rowKey(c))" class="border-t border-line bg-raise">
+                <ul v-if="c.children.length" :aria-label="t('reports.subcategoriesOf', { name: nameOf(c) })" class="px-4 py-2">
+                  <li v-for="k in c.children" :key="rowKey(k)" class="flex items-baseline gap-3 py-0.5 pl-5.5">
+                    <span class="truncate">{{ k.name }}</span>
+                    <span class="text-meta text-muted">{{ percent(k.spendingCents) }}</span>
+                    <MoneyAmount :cents="k.spendingCents" class="ml-auto" />
+                  </li>
+                </ul>
+                <p v-if="movements[cacheKey(c)] === 'error'" role="alert" class="px-4 py-2 text-warn">
+                  {{ t('reports.movementsFailed') }}
+                </p>
+                <p v-else-if="!movements[cacheKey(c)]" class="px-4 py-2 text-muted">
+                  {{ t('reports.loading') }}
+                </p>
+                <ul v-else :aria-label="t('reports.movementsOf', { name: nameOf(c) })" :class="{ 'border-t border-line': c.children.length }">
+                  <PersonalMovementRow v-for="x in movements[cacheKey(c)] as Txn[]" :key="x.id" :txn="x" :category="categoryOf(x.categoryId)" />
+                </ul>
+              </div>
+            </li>
+          </ul>
+        </section>
+
+        <section>
+          <h2 :class="heading">
+            {{ t('reports.top') }}
+          </h2>
+          <p v-if="!top.length" :class="[panel, 'p-5 text-muted']">
+            {{ t('reports.noTop') }}
+          </p>
+          <ul v-else :class="panel" :aria-label="t('reports.top')">
+            <PersonalMovementRow v-for="x in top" :key="x.id" :txn="x" :category="categoryOf(x.categoryId)" />
+          </ul>
+        </section>
+      </div>
 
       <section :class="panel">
         <div class="flex items-center gap-2 border-b border-line px-3.5 py-2">
@@ -186,44 +181,10 @@ const td = 'px-3.5 py-1.5'
             </SelectContent>
           </Select>
         </div>
-        <ChartsColumnChart :series="series" :caption="t('widgets.trend-6m')" />
-      </section>
-
-      <section>
-        <h2 :class="heading">
-          {{ t('reports.top') }}
-        </h2>
-        <p v-if="!top.length" :class="[panel, 'p-5 text-muted']">
-          {{ t('reports.noTop') }}
+        <ChartsColumnChart v-if="trendShown.length > 1" :series="series" :caption="t('widgets.trend-6m')" />
+        <p v-else class="p-5 text-muted">
+          {{ t('reports.trendSoon') }}
         </p>
-        <table v-else :class="[panel, 'w-full border-collapse']">
-          <thead>
-            <tr class="text-left text-meta text-faint">
-              <th :class="[th, 'w-px']">
-                {{ t('reports.date') }}
-              </th>
-              <th :class="th">
-                {{ t('reports.description') }}
-              </th>
-              <th :class="[th, 'text-right']">
-                {{ t('reports.amount') }}
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="x in top" :key="x.id" class="border-t border-line">
-              <td :class="[td, 'num whitespace-nowrap text-muted']">
-                {{ date(x.bookedOn) }}
-              </td>
-              <td :class="[td, 'max-w-0 truncate']" :title="txnTitle(x)">
-                {{ txnTitle(x) }}
-              </td>
-              <td :class="[td, 'text-right']">
-                <MoneyAmount :cents="x.amountCents" tone="auto" />
-              </td>
-            </tr>
-          </tbody>
-        </table>
       </section>
     </div>
   </div>

@@ -1,14 +1,14 @@
 <script setup lang="ts">
-/** A month's income, spending and net side by side; spending is shown as an outflow, and the net carries the share of income kept. */
+/** A month's income, spending and what was saved side by side; spending is shown as an outflow, savings carry the share of income kept. */
 const props = defineProps<{ incomeCents: number, spendingCents: number }>()
 const { t, locale } = useI18n()
 const net = computed(() => props.incomeCents - props.spendingCents)
 const figures = computed(() => [
   { key: 'reports.income', cents: props.incomeCents },
   { key: 'reports.spending', cents: -props.spendingCents },
-  { key: 'reports.net', cents: net.value }
+  { key: net.value < 0 ? 'reports.netOver' : 'reports.net', cents: net.value }
 ])
-const savedShare = computed(() => props.incomeCents > 0
+const savedShare = computed(() => props.incomeCents > 0 && net.value > 0
   ? new Intl.NumberFormat(locale.value, { style: 'percent', maximumFractionDigits: 0 }).format(net.value / props.incomeCents)
   : null)
 </script>

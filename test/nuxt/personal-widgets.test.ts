@@ -82,13 +82,13 @@ describe('personal widgets', () => {
     w.unmount()
   })
 
-  it('month in/out shows income, spending as an outflow and the net, in en', async () => {
+  it('month in/out shows income, spending as an outflow and what was saved, in en', async () => {
     await useNuxtApp().$i18n.setLocale('en')
     const w = await mount(MonthInOut)
     expect(plain(dd('Income').textContent)).toBe('€2,100.00')
     expect(plain(dd('Spending').textContent)).toBe('-€840.00')
     expect(dd('Spending').querySelector('.text-neg')).not.toBeNull()
-    expect(plain(dd('Net').textContent)).toBe('€1,260.00')
+    expect(plain(dd('Saved').textContent)).toBe('€1,260.00')
     expect(document.body.textContent).toContain('December 2026')
     w.unmount()
   })

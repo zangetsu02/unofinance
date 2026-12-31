@@ -5,7 +5,6 @@ import { addMonths, monthOf } from '#shared/project-math'
 import { formatDate, type AppLocale } from '#shared/format'
 import { keyParts, shortcutKey } from '#shared/shortcuts'
 import type { Account, Category, Jar, Txn } from '#shared/personal-types'
-import { showsCategory, txnTitle } from '#shared/ledger'
 
 const RECENT = 20
 
@@ -203,15 +202,7 @@ const menuItem = 'flex cursor-default items-center gap-2 rounded-md px-2 py-1.5 
           {{ t('accounts.noRecent') }}
         </p>
         <ul v-else class="card overflow-hidden">
-          <li v-for="x in recent" :key="x.id" class="flex items-center gap-3 border-t border-line px-4 py-2 first:border-t-0">
-            <PersonalMerchantAvatar :text="txnTitle(x)" :hue="x.categoryId ? categoryById.get(x.categoryId)?.color : null" />
-            <span class="min-w-0 grow">
-              <span class="block truncate font-medium" :title="txnTitle(x)">{{ txnTitle(x) }}</span>
-              <span class="block truncate text-meta text-muted">{{ date(x.bookedOn) }}<template v-if="x.description.trim() && x.note"> · {{ x.note }}</template></span>
-            </span>
-            <PersonalCategoryBadge v-if="showsCategory(x)" class="hidden sm:inline-flex" :category="x.categoryId ? categoryById.get(x.categoryId) ?? null : null" />
-            <MoneyAmount :cents="x.amountCents" :tone="x.transfer?.status === 'confirmed' ? 'none' : 'auto'" class="w-24 shrink-0 text-right font-medium" />
-          </li>
+          <PersonalMovementRow v-for="x in recent" :key="x.id" :txn="x" :category="x.categoryId ? categoryById.get(x.categoryId) ?? null : null" />
         </ul>
       </section>
     </div>

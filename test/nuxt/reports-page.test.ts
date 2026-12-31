@@ -41,7 +41,10 @@ registerEndpoint('/api/categories', () => categories)
 registerEndpoint('/api/reports/month', (e: Ev) => report(log(e).month!))
 registerEndpoint('/api/reports/trend', (e: Ev) => {
   const q = log(e)
-  return ['07', '08', '09', '10', '11', '12'].map(m => ({ month: `2026-${m}`, incomeCents: q.categoryId ? 0 : 200000, spendingCents: 80000 }))
+  // Nothing before September: the chart starts there.
+  return ['07', '08', '09', '10', '11', '12'].map(m => m < '09'
+    ? { month: `2026-${m}`, incomeCents: 0, spendingCents: 0 }
+    : { month: `2026-${m}`, incomeCents: q.categoryId ? 0 : 200000, spendingCents: 80000 })
 })
 registerEndpoint('/api/reports/top', (e: Ev) => (log(e), [txn('t9', '2026-12-01', -80000, 'AFFITTO DICEMBRE', { categoryId: C_RENT })]))
 registerEndpoint('/api/transactions', (e: Ev) => {
@@ -57,7 +60,12 @@ registerEndpoint('/api/transactions', (e: Ev) => {
 const plain = (s: string | null | undefined) => (s ?? '').replace(/[\u00a0\u202f]/g, ' ').replace(/\s+/g, ' ').trim()
 // Cell or item texts joined by one space: adjacent elements' texts touch in textContent.
 const cells = (el: Element | null | undefined) => [...(el?.children ?? [])].map(c => plain(c.textContent)).filter(Boolean).join(' ')
-const row = (name: string) => [...document.querySelectorAll<HTMLElement>('main tbody tr')].find(r => r.querySelector('td')?.textContent?.trim() === name)!
+// A category row is the button that expands it; its first line holds the name.
+const row = (name: string) => [...document.querySelectorAll<HTMLElement>('main li > button[aria-expanded]')].find(b => b.querySelector('.truncate')?.textContent?.trim() === name)!
+// A category row line by line: name and amount, share, distance from the average.
+const lines = (el: Element) => [...el.children].map(c => (c.children.length ? cells(c) : plain(c.textContent))).filter(Boolean).join(' | ')
+// A movement as "title date amount".
+const movement = (li: Element) => [li.querySelector('.font-medium'), li.querySelector('.text-meta'), li.lastElementChild].map(e => plain(e?.textContent)).join(' ')
 const button = (label: string) => [...document.querySelectorAll<HTMLButtonElement>('button')].find(b => plain(b.textContent) === label || b.getAttribute('aria-label') === label)!
 
 async function mount(route = '/personal/reports?month=2026-12') {
@@ -74,37 +82,40 @@ afterEach(async () => {
 })
 
 describe('reports page', () => {
-  it('shows the month figures, the category table with comparisons and the top expenses', async () => {
+  it('shows the month figures, each category with its share and its distance from the average, and the top expenses', async () => {
     const w = await mount()
     expect(plain(document.querySelector('main header')?.textContent)).toContain('dicembre 2026')
-    expect(cells(row('Ristoranti'))).toBe('Ristoranti 40,00 € 90,00 € 60,00 € -50,00 €')
-    expect(cells(row('Casa'))).toBe('Casa 800,00 € 750,00 € 760,00 € +50,00 €')
-    expect(row('Senza categoria')).toBeTruthy()
-    expect(plain(document.body.textContent)).toContain('AFFITTO DICEMBRE')
+    expect(cells(document.querySelector('main dl')?.lastElementChild)).toBe('Risparmiato 1.140,00 € Il 57% delle entrate')
+    expect(lines(row('Ristoranti'))).toBe('Ristoranti 40,00 € | 5% delle uscite | 20,00 € sotto la media')
+    expect(lines(row('Casa'))).toBe('Casa 800,00 € | 93% delle uscite | 40,00 € sopra la media')
+    expect(lines(row('Senza categoria'))).toBe('Senza categoria 20,00 € | 2% delle uscite')
+    expect([...document.querySelectorAll('ul[aria-label="Spese più grosse"] li')].map(movement)).toEqual(['AFFITTO DICEMBRE 01/12/26 -800,00 €'])
     expect(calls.find(c => c.path === '/api/reports/top')?.query).toEqual({ from: '2026-12-01', to: '2026-12-31' })
     w.unmount()
   })
 
   it('expands a category to its subcategories and its movements, a refund included and transfers left out', async () => {
     const w = await mount()
-    expect(row('Affitto')).toBeUndefined()
-    button('Casa').click()
-    await vi.waitFor(() => expect(row('Affitto')).toBeTruthy())
-    expect(button('Casa').getAttribute('aria-expanded')).toBe('true')
-    button('Ristoranti').click()
+    const subs = () => document.querySelector('ul[aria-label="Sottocategorie di Casa"]')
+    expect(subs()).toBeNull()
+    row('Casa').click()
+    await vi.waitFor(() => expect(subs()).toBeTruthy())
+    expect(cells(subs()!.firstElementChild)).toBe('Affitto 93% 800,00 €')
+    expect(row('Casa').getAttribute('aria-expanded')).toBe('true')
+    row('Ristoranti').click()
     const list = () => document.querySelector('ul[aria-label="Movimenti di Ristoranti"]')
     await vi.waitFor(() => expect(list()).toBeTruthy())
-    expect([...list()!.querySelectorAll('li')].map(cells)).toEqual(['12/12/26 TRATTORIA DA MARIO -80,00 €', '14/12/26 RIMBORSO TRATTORIA 40,00 €'])
+    expect([...list()!.querySelectorAll('li')].map(movement)).toEqual(['TRATTORIA DA MARIO 12/12/26 -80,00 €', 'RIMBORSO TRATTORIA 14/12/26 40,00 €'])
     expect(calls.filter(c => c.path === '/api/transactions').at(-1)?.query).toEqual({ month: '2026-12', categoryId: C_FOOD })
     w.unmount()
   })
 
   it('lists only the outflows of the uncategorized row', async () => {
     const w = await mount()
-    button('Senza categoria').click()
+    row('Senza categoria').click()
     const list = () => document.querySelector('ul[aria-label="Movimenti di Senza categoria"]')
     await vi.waitFor(() => expect(list()).toBeTruthy())
-    expect([...list()!.querySelectorAll('li')].map(cells)).toEqual(['04/12/26 BANCOMAT -20,00 €'])
+    expect([...list()!.querySelectorAll('li')].map(movement)).toEqual(['BANCOMAT 04/12/26 -20,00 €'])
     expect(calls.find(c => c.path === '/api/transactions')?.query).toEqual({ month: '2026-12', uncategorized: '1' })
     w.unmount()
   })
@@ -120,17 +131,18 @@ describe('reports page', () => {
     w.unmount()
   })
 
-  it('draws the 6-month trend in en and filters it by category', async () => {
+  it('draws the trend from the first month with movements, in en, and filters it by category', async () => {
     await useNuxtApp().$i18n.setLocale('en')
     const w = await mount()
     const table = () => [...document.querySelectorAll('table.sr-only tbody tr')].map(cells)
-    expect(table()[5]).toBe('December 2026 €2,000.00 €800.00')
+    expect(table()).toHaveLength(4)
+    expect(table()[3]).toBe('December 2026 €2,000.00 €800.00')
     calls.length = 0
     document.querySelector<HTMLElement>('[role="combobox"]')!.click()
     await vi.waitFor(() => expect(document.querySelector('[role="option"]')).toBeTruthy())
     ;[...document.querySelectorAll<HTMLElement>('[role="option"]')].find(o => plain(o.textContent) === 'Casa › Affitto')!.click()
     await vi.waitFor(() => expect(calls.find(c => c.path === '/api/reports/trend')?.query).toEqual({ month: '2026-12', categoryId: C_RENT }))
-    await vi.waitFor(() => expect(table()[5]).toBe('December 2026 €0.00 €800.00'))
+    await vi.waitFor(() => expect(table()[3]).toBe('December 2026 €0.00 €800.00'))
     w.unmount()
   })
 })
