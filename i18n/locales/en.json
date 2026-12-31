@@ -641,6 +641,10 @@
       "coins": "Coins",
       "receipt": "Receipt",
       "cigarette": "Cigarette"
+    },
+    "kindGroups": {
+      "expense": "Spending",
+      "income": "Income"
     }
   },
   "transactions": {

@@ -53,9 +53,12 @@ describe('categories page', () => {
   it('lists children under their parent and the rules with their category', async () => {
     const w = await mountPage()
     const cells = (el: Element) => [...el.children].map(c => plain(c.textContent)).filter(Boolean).join(' ')
-    const items = [...document.querySelectorAll('main ul > li')].map(cells)
-    expect(items).toEqual(['Casa Spesa', 'Bollette', 'Stipendio Entrata'])
-    expect(cells(document.querySelector('main tbody tr')!)).toBe('ENEL Uscite Casa › Bollette')
+    // Categories are grouped by kind under a heading each; children follow their parent.
+    const group = (heading: string) => [...document.querySelectorAll('main section')].find(s => plain(s.querySelector('h2')?.textContent) === heading)!
+    expect([...group('Uscite').querySelectorAll('li')].map(cells)).toEqual(['Casa', 'Bollette'])
+    expect([...group('Entrate').querySelectorAll('li')].map(cells)).toEqual(['Stipendio'])
+    const rule = [...document.querySelectorAll('main li')].find(li => li.textContent?.includes('ENEL'))!
+    expect([...rule.querySelectorAll('.block, [data-hue]')].map(e => plain(e.textContent))).toEqual(['ENEL', 'Uscite', 'Casa › Bollette'])
     w.unmount()
   })
 

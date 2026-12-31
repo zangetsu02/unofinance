@@ -11,8 +11,11 @@ useHead({ title: () => `${t('personalNav.categories')} · ${t('common.personalFi
 const { data: categories, refresh } = await useFetch<Category[]>('/api/categories', { key: 'categories', default: () => [] })
 const { data: rules, refresh: refreshRules } = await useFetch<Rule[]>('/api/rules', { default: () => [] })
 
-// Parents first, each followed by its children: the order rows are shown and walked with j/k.
-const ordered = computed(() => categories.value.filter(c => !c.parentId).flatMap(p => [p, ...categories.value.filter(c => c.parentId === p.id)]))
+// Expenses then income, parents each followed by their children: the order rows are shown and walked with j/k.
+const KINDS: Category['kind'][] = ['expense', 'income']
+const ordered = computed(() => KINDS.flatMap(kind => categories.value.filter(c => !c.parentId && c.kind === kind)
+  .flatMap(p => [p, ...categories.value.filter(c => c.parentId === p.id)])))
+const groups = computed(() => KINDS.map(kind => ({ kind, rows: ordered.value.map((c, index) => ({ c, index })).filter(r => (byId.value.get(r.c.parentId ?? '') ?? r.c).kind === kind) })).filter(g => g.rows.length))
 const find = (id: string) => categories.value.find(c => c.id === id) ?? null
 const labels = computed(() => categoryLabels(categories.value))
 const byId = computed(() => new Map(categories.value.map(c => [c.id, c])))
@@ -56,19 +59,20 @@ async function removeRule(id: string) {
     error.value = t('categories.ruleDeleteFailed')
   }
 }
+const applying = ref(false)
 async function applyRules() {
   error.value = ''
+  applying.value = true
   try {
     applied.value = (await $fetch<{ updated: number }>('/api/rules/apply', { method: 'POST' })).updated
   } catch {
     error.value = t('categories.applyFailed')
+  } finally {
+    applying.value = false
   }
 }
 
 const createKey = keyParts(shortcutKey('create')).join(' ')
-const ring = 'outline-none focus-visible:ring-2 focus-visible:ring-acc'
-const btn = `${ring} inline-flex items-center gap-1.5 rounded-md border border-line-strong bg-panel px-2.5 py-1 font-semibold hover:bg-hover`
-const th = 'px-3.5 py-1.5 font-medium'
 const heading = 'text-section text-text'
 </script>
 
@@ -86,26 +90,32 @@ const heading = 'text-section text-text'
         <CircleAlertIcon aria-hidden="true" class="size-3.5 shrink-0" />{{ error }}
       </p>
 
-      <ul class="overflow-hidden card">
-        <li
-          v-for="(c, i) in ordered"
-          :key="c.id"
-          :data-highlighted="i === highlighted ? '' : undefined"
-          class="flex items-center gap-3 border-t border-line px-3.5 py-1.5 first:border-t-0 hover:bg-hover data-highlighted:bg-acc-soft"
-          @mouseenter="highlighted = i"
-        >
-          <span :class="c.parentId && 'pl-6'"><PersonalCategoryBadge :category="c" /></span>
-          <span v-if="!c.parentId" class="text-muted">{{ t(`categories.kinds.${c.kind}`) }}</span>
-          <span class="ml-auto flex gap-0.5">
-            <button type="button" class="icon-btn" :aria-label="t('categories.editOf', { name: c.name })" :title="t('categories.edit')" @click="openDialog(c)">
-              <PencilIcon aria-hidden="true" class="size-3.5" />
-            </button>
-            <button type="button" class="icon-btn" :aria-label="t('categories.deleteOf', { name: c.name })" :title="t('categories.delete')" @click="remove(c)">
-              <Trash2Icon aria-hidden="true" class="size-3.5" />
-            </button>
-          </span>
-        </li>
-      </ul>
+      <div class="overflow-hidden card">
+        <section v-for="g in groups" :key="g.kind" class="border-line not-first:border-t" :aria-labelledby="`kind-${g.kind}`">
+          <h2 :id="`kind-${g.kind}`" class="border-b border-line bg-raise px-3.5 py-1.5 text-meta font-medium text-muted">
+            {{ t(`categories.kindGroups.${g.kind}`) }}
+          </h2>
+          <ul class="divide-y divide-line">
+            <li
+              v-for="{ c, index } in g.rows"
+              :key="c.id"
+              :data-highlighted="index === highlighted ? '' : undefined"
+              class="flex items-center gap-3 px-3.5 py-1.5 hover:bg-hover data-highlighted:bg-acc-soft"
+              @mouseenter="highlighted = index"
+            >
+              <span :class="c.parentId && 'pl-6'"><PersonalCategoryBadge :category="c" /></span>
+              <span class="ml-auto flex gap-0.5">
+                <button type="button" class="icon-btn" :aria-label="t('categories.editOf', { name: c.name })" :title="t('categories.edit')" @click="openDialog(c)">
+                  <PencilIcon aria-hidden="true" class="size-3.5" />
+                </button>
+                <button type="button" class="icon-btn" :aria-label="t('categories.deleteOf', { name: c.name })" :title="t('categories.delete')" @click="remove(c)">
+                  <Trash2Icon aria-hidden="true" class="size-3.5" />
+                </button>
+              </span>
+            </li>
+          </ul>
+        </section>
+      </div>
 
       <section class="flex flex-col gap-2">
         <div class="flex items-center gap-3">
@@ -113,49 +123,24 @@ const heading = 'text-section text-text'
             {{ t('categories.rules') }}
           </h2>
           <span v-if="applied !== null" role="status" class="text-muted">{{ t('categories.applied', applied) }}</span>
-          <Button :class="[btn, 'ml-auto']" :disabled="!rules.length" @click="applyRules">
+          <Button class="btn ml-auto" :disabled="!rules.length || applying" @click="applyRules">
             {{ t('categories.apply') }}
           </Button>
         </div>
         <EmptyState v-if="!rules.length" class="card" :icon="WandSparklesIcon" :title="t('categories.noRules')" />
-        <div v-else class="overflow-hidden card">
-          <table class="w-full border-collapse">
-            <thead>
-              <tr class="text-left text-meta text-faint">
-                <th :class="th">
-                  {{ t('categories.pattern') }}
-                </th>
-                <th :class="th">
-                  {{ t('categories.direction') }}
-                </th>
-                <th :class="th">
-                  {{ t('categories.category') }}
-                </th>
-                <th :class="[th, 'w-0']">
-                  <span class="sr-only">{{ t('categories.actions') }}</span>
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="r in rules" :key="r.id" class="border-t border-line">
-                <td class="px-3.5 py-1.5 font-medium">
-                  {{ r.pattern }}
-                </td>
-                <td class="px-3.5 py-1.5 text-muted">
-                  {{ t(`categories.directions.${r.direction}`) }}
-                </td>
-                <td class="px-3.5 py-1.5">
-                  <PersonalCategoryBadge :category="byId.get(r.categoryId) ?? null" :label="fullName(r.categoryId)" />
-                </td>
-                <td class="px-2 py-1">
-                  <button type="button" class="icon-btn" :aria-label="t('categories.deleteRuleOf', { pattern: r.pattern })" :title="t('categories.delete')" @click="removeRule(r.id)">
-                    <Trash2Icon aria-hidden="true" class="size-3.5" />
-                  </button>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+        <!-- Rows, not a table: four columns did not fit a phone. -->
+        <ul v-else class="overflow-hidden card">
+          <li v-for="r in rules" :key="r.id" class="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-line px-3.5 py-2 first:border-t-0">
+            <span class="min-w-0 grow">
+              <span class="block truncate font-medium">{{ r.pattern }}</span>
+              <span class="block text-meta text-muted">{{ t(`categories.directions.${r.direction}`) }}</span>
+            </span>
+            <PersonalCategoryBadge :category="byId.get(r.categoryId) ?? null" :label="fullName(r.categoryId)" />
+            <button type="button" class="icon-btn" :aria-label="t('categories.deleteRuleOf', { pattern: r.pattern })" :title="t('categories.delete')" @click="removeRule(r.id)">
+              <Trash2Icon aria-hidden="true" class="size-3.5" />
+            </button>
+          </li>
+        </ul>
       </section>
     </div>
 
@@ -171,7 +156,7 @@ const heading = 'text-section text-text'
           {{ t('categories.deleteText') }}
         </AlertDialogDescription>
         <div class="mt-3 flex justify-end gap-2">
-          <AlertDialogClose :class="btn">
+          <AlertDialogClose class="btn">
             {{ t('common.cancel') }}
           </AlertDialogClose>
           <AlertDialogClose value="confirm" class="btn-primary">

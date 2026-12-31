@@ -641,6 +641,10 @@
       "coins": "Monete",
       "receipt": "Ricevuta",
       "cigarette": "Sigaretta"
+    },
+    "kindGroups": {
+      "expense": "Uscite",
+      "income": "Entrate"
     }
   },
   "transactions": {
