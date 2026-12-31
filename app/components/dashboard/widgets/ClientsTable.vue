@@ -8,7 +8,9 @@ const rows = computed(() => [...data.value.summary.year.clients].sort((a, b) => 
 <template>
   <DashboardWidgetCard :title="t('widgets.clients-table')" :to="`/p/${data.projectId}/clients`" :link-label="t('projectWidgets.allClients')">
     <EmptyState v-if="!rows.length" :icon="UsersIcon" :title="t('projectWidgets.noClients')" />
-    <table v-else class="w-full border-collapse">
+    <!-- Four money columns do not fit a phone: the table scrolls inside the card instead of widening the page. -->
+    <div v-else class="overflow-x-auto">
+      <table class="w-full border-collapse">
       <thead>
         <tr class="text-left text-meta text-faint">
           <th class="px-4 py-1.5 font-medium">
@@ -41,6 +43,7 @@ const rows = computed(() => [...data.value.summary.year.clients].sort((a, b) => 
           </td>
         </tr>
       </tbody>
-    </table>
+      </table>
+    </div>
   </DashboardWidgetCard>
 </template>
