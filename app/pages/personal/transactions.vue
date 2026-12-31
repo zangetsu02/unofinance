@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { CheckIcon, ChevronLeftIcon, ChevronRightIcon, CircleAlertIcon, CircleCheckIcon, ListIcon, PencilIcon, PlusIcon, TagIcon, XIcon } from '@lucide/vue'
+import { CheckIcon, ChevronLeftIcon, ChevronRightIcon, CircleAlertIcon, CircleCheckIcon, ListIcon, PencilIcon, PlusIcon, SearchXIcon, TagIcon, UploadIcon, XIcon } from '@lucide/vue'
 import { MONTH_PATTERN, addMonths, monthOf } from '#shared/project-math'
 import { formatDate, formatMonth, type AppLocale } from '#shared/format'
-import { categoryLabels, merchantKey, showsCategory, txnTitle } from '#shared/ledger'
+import { categoryLabels, merchantKey, txnTitle } from '#shared/ledger'
 import { keyParts, shortcutKey } from '#shared/shortcuts'
 import type { Account, Category, Txn } from '#shared/personal-types'
 import type { RuleDraft } from '~/components/personal/RuleSuggestion.vue'
@@ -32,6 +32,8 @@ const accountName = computed(() => new Map(accounts.value.map(a => [a.id, a.name
 const categoryLabel = computed(() => categoryLabels(categories.value))
 const categoryById = computed(() => new Map(categories.value.map(c => [c.id, c])))
 const reviewing = computed(() => !!query.value.uncategorized)
+// Narrowed beyond the month: an empty list then means no match, not no movements.
+const filtered = computed(() => !!(query.value.accountId || query.value.categoryId || query.value.q))
 
 const ALL = 'all'
 const UNCATEGORIZED = 'none'
@@ -146,7 +148,6 @@ const popup = 'min-w-(--anchor-width) max-h-72 overflow-y-auto rounded-md border
 const item = 'cursor-default rounded px-2 py-1 data-highlighted:bg-hover data-selected:font-semibold'
 const th = 'px-4 py-2 font-medium'
 const kbd = 'rounded border border-line-strong px-1 text-micro leading-none'
-const badge = 'inline-flex items-center rounded-full border px-2 py-0.5 text-meta font-medium whitespace-nowrap'
 </script>
 
 <template>
@@ -226,15 +227,27 @@ const badge = 'inline-flex items-center rounded-full border px-2 py-0.5 text-met
         />
       </div>
 
-      <p v-if="error" role="alert" class="flex items-center gap-1.5 text-warn">
+      <p v-if="error" role="alert" class="flex flex-wrap items-center gap-x-1.5 gap-y-2 text-warn">
         <CircleAlertIcon aria-hidden="true" class="size-3.5 shrink-0" />{{ t('transactions.loadFailed') }}
+        <Button class="btn ml-2" @click="refresh()">
+          {{ t('transactions.retry') }}
+        </Button>
       </p>
       <p v-if="failed" role="alert" class="flex items-center gap-1.5 text-warn">
         <CircleAlertIcon aria-hidden="true" class="size-3.5 shrink-0" />{{ t('transactions.categorizeFailed') }}
       </p>
 
       <EmptyState v-if="!txns.length && reviewing" class="card" tone="pos" :icon="CircleCheckIcon" :title="t('transactions.allReviewed')" :text="t('transactions.allReviewedHint')" />
-      <EmptyState v-else-if="!txns.length" class="card" :icon="ListIcon" :title="t('transactions.empty')" />
+      <EmptyState v-else-if="!txns.length && filtered" class="card" :icon="SearchXIcon" :title="t('transactions.empty')">
+        <Button class="btn" @click="setFilter({ accountId: undefined, categoryId: undefined, q: undefined })">
+          {{ t('transactions.clearFilters') }}
+        </Button>
+      </EmptyState>
+      <EmptyState v-else-if="!txns.length && !error" class="card" :icon="ListIcon" :title="t('transactions.emptyMonth', { month: monthLabel })" :text="t('transactions.emptyMonthHint')">
+        <NuxtLink to="/personal/import" class="btn">
+          <UploadIcon aria-hidden="true" class="size-3.5" />{{ t('personalNav.import') }}
+        </NuxtLink>
+      </EmptyState>
       <table v-else class="card w-full border-separate border-spacing-0 overflow-hidden">
         <thead class="sr-only sm:not-sr-only">
           <tr class="text-left text-meta text-faint">
@@ -244,7 +257,7 @@ const badge = 'inline-flex items-center rounded-full border px-2 py-0.5 text-met
             <th :class="th">
               {{ t('transactions.description') }}
             </th>
-            <th :class="[th, 'hidden w-56 md:table-cell']">
+            <th :class="[th, 'hidden w-56 lg:table-cell']">
               {{ t('transactions.category') }}
             </th>
             <th :class="[th, 'text-right']">
@@ -290,22 +303,13 @@ const badge = 'inline-flex items-center rounded-full border px-2 py-0.5 text-met
                 <span class="min-w-0">
                   <span class="block truncate font-medium">{{ txnTitle(x) }}</span>
                   <span class="block truncate text-meta text-muted">{{ accountName.get(x.accountId) }}<template v-if="x.description.trim() && x.note"> · {{ x.note }}</template></span>
-                  <PersonalCategoryBadge v-if="showsCategory(x)" class="mt-1 md:hidden" :category="x.categoryId ? categoryById.get(x.categoryId) ?? null : null" />
+                  <!-- Below lg the tags sit under the text: a separate column would squeeze the description. -->
+                  <PersonalTxnTags class="mt-1 lg:hidden" :txn="x" :category="x.categoryId ? categoryById.get(x.categoryId) ?? null : null" :label="x.categoryId ? categoryLabel.get(x.categoryId) : undefined" @categorize="categorizeRow(index)" />
                 </span>
               </span>
             </td>
-            <td class="hidden border-t border-line px-4 py-2 md:table-cell">
-              <span class="inline-flex flex-wrap items-center gap-1.5">
-                <span v-if="isConfirmedTransfer(x)" :class="[badge, 'border-line-strong text-muted']">{{ t(`transactions.transferKinds.${x.transfer!.kind}`) }}</span>
-                <template v-else>
-                  <button v-if="showsCategory(x)" type="button" :class="[ring, 'rounded-full']" :aria-label="t('transactions.changeCategory', { description: txnTitle(x) })" @click="categorizeRow(index)">
-                    <PersonalCategoryBadge :category="x.categoryId ? categoryById.get(x.categoryId) ?? null : null" :label="x.categoryId ? categoryLabel.get(x.categoryId) : undefined" />
-                  </button>
-                  <span v-if="x.transfer" :class="[badge, 'border-warn/40 bg-warn/10 text-warn']">
-                    {{ t('transactions.pending', { kind: t(`transactions.transferKinds.${x.transfer.kind}`) }) }}
-                  </span>
-                </template>
-              </span>
+            <td class="hidden border-t border-line px-4 py-2 lg:table-cell">
+              <PersonalTxnTags :txn="x" :category="x.categoryId ? categoryById.get(x.categoryId) ?? null : null" :label="x.categoryId ? categoryLabel.get(x.categoryId) : undefined" @categorize="categorizeRow(index)" />
             </td>
             <td class="border-t border-line px-4 py-2 text-right font-medium whitespace-nowrap">
               <MoneyAmount :cents="x.amountCents" :tone="isConfirmedTransfer(x) ? 'none' : 'auto'" />

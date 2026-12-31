@@ -710,7 +710,10 @@
     "countShort": "{n} movement | {n} movements",
     "allReviewed": "All reviewed",
     "allReviewedHint": "Every movement this month has its category.",
-    "changeCategory": "Change the category of {description}"
+    "changeCategory": "Change the category of {description}",
+    "clearFilters": "Clear filters",
+    "emptyMonth": "No movements in {month}",
+    "emptyMonthHint": "Import your bank’s CSV or add a movement by hand."
   },
   "reports": {
     "previousMonth": "Previous month",

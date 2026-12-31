@@ -49,7 +49,8 @@ registerEndpoint('/api/me', () => ({ id: 'u', email: 'me@uno.it', name: 'Me' }))
 registerEndpoint('/api/projects', () => [])
 registerEndpoint('/api/accounts', () => accounts)
 registerEndpoint('/api/categories', () => categories)
-registerEndpoint('/api/transactions', (e: Ev) => record(e, txns, txns()[0]))
+// A search for "nessuno" or a month with nothing in it lists no movements.
+registerEndpoint('/api/transactions', (e: Ev) => (/q=nessuno|month=2026-01/.test(e.path) ? [] : record(e, txns, txns()[0])))
 registerEndpoint('/api/transactions/bulk', (e: Ev) => record(e, () => null, { updated: 2 }))
 registerEndpoint(`/api/transactions/${ESS}`, (e: Ev) => record(e, () => null, txns()[0]))
 registerEndpoint('/api/rules', (e: Ev) => record(e, () => [], {}))
@@ -90,6 +91,19 @@ beforeEach(() => (sent.length = 0))
 afterEach(() => (document.body.innerHTML = ''))
 
 describe('movements page', () => {
+  it('tells an empty month from a search with no match, with the way out of each', async () => {
+    useState('uf-today').value = '2026-12-27'
+    const w = await mountSuspended(App, { route: '/personal/transactions?q=nessuno', attachTo: document.body })
+    await vi.waitFor(() => expect(button('Azzera i filtri')).toBeTruthy())
+    expect(plain(document.querySelector('main')!.textContent)).toContain('Nessun movimento con questi filtri.')
+    w.unmount()
+    document.body.innerHTML = ''
+    const w2 = await mountSuspended(App, { route: '/personal/transactions?month=2026-01', attachTo: document.body })
+    await vi.waitFor(() => expect(plain(document.querySelector('main')!.textContent)).toContain('Nessun movimento a gennaio 2026'))
+    expect(document.querySelector('main a[href="/personal/import"]')).toBeTruthy()
+    w2.unmount()
+  })
+
   it('sums income and spending without confirmed transfers, and categorizes a row from its badge', async () => {
     const w = await mount()
     expect([...document.querySelectorAll('main dl dd')].map(d => plain(d.textContent))).toEqual(['4', '2.500,00 €', '-67,50 €'])

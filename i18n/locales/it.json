@@ -710,7 +710,10 @@
     "countShort": "{n} movimento | {n} movimenti",
     "allReviewed": "Tutto rivisto",
     "allReviewedHint": "Ogni movimento del mese ha la sua categoria.",
-    "changeCategory": "Cambia categoria di {description}"
+    "changeCategory": "Cambia categoria di {description}",
+    "clearFilters": "Azzera i filtri",
+    "emptyMonth": "Nessun movimento a {month}",
+    "emptyMonthHint": "Importa il CSV della banca o aggiungi un movimento a mano."
   },
   "reports": {
     "previousMonth": "Mese precedente",
