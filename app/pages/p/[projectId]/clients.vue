@@ -57,24 +57,24 @@ const cell = 'border-b border-line px-3 py-2'
         </Button>
       </EmptyState>
       <table v-else class="w-full border-separate border-spacing-0 card">
-        <thead class="text-left text-micro font-semibold text-faint">
+        <thead class="text-left text-meta whitespace-nowrap text-faint">
           <tr>
-            <th :class="cell">
+            <th :class="[cell, 'font-medium']">
               {{ t('common.name') }}
             </th>
-            <th :class="cell">
+            <th :class="[cell, 'hidden font-medium md:table-cell']">
               {{ t('clients.offer') }}
             </th>
-            <th :class="[cell, 'num']">
+            <th :class="[cell, 'num hidden font-medium lg:table-cell']">
               {{ t('clients.oneOff') }}
             </th>
-            <th :class="[cell, 'num']">
+            <th :class="[cell, 'num font-medium']">
               {{ t('clients.fee') }}
             </th>
-            <th :class="cell">
+            <th :class="[cell, 'hidden font-medium lg:table-cell']">
               {{ t('clients.period') }}
             </th>
-            <th :class="[cell, 'num']">
+            <th :class="[cell, 'num font-medium']">
               {{ summary?.year.year }}
             </th>
           </tr>
@@ -84,7 +84,7 @@ const cell = 'border-b border-line px-3 py-2'
             v-for="(c, i) in clients"
             :key="c.id"
             :data-highlighted="i === highlighted || undefined"
-            :class="['cursor-pointer hover:bg-hover data-highlighted:bg-hover', ended(c) && 'text-faint']"
+            :class="['cursor-pointer hover:bg-hover data-highlighted:bg-acc-soft', ended(c) && 'text-faint']"
             @click="highlighted = i; edit(c.id)"
           >
             <td :class="cell">
@@ -93,16 +93,16 @@ const cell = 'border-b border-line px-3 py-2'
               </button>
               <span v-if="ended(c)" class="ml-2 rounded border border-line-strong px-1.5 text-micro">{{ t('clients.ended') }}</span>
             </td>
-            <td :class="[cell, 'max-w-64 truncate text-muted']" :title="c.offer">
+            <td :class="[cell, 'hidden max-w-64 truncate text-muted md:table-cell']" :title="c.offer">
               {{ c.offer }}
             </td>
-            <td :class="[cell, 'num']">
+            <td :class="[cell, 'num hidden lg:table-cell']">
               <MoneyAmount v-if="c.oneOffCents !== null" :cents="c.oneOffCents" /><span v-else aria-hidden="true">{{ none }}</span>
             </td>
             <td :class="[cell, 'num']">
               <MoneyAmount v-if="c.feeCents !== null" :cents="c.feeCents" /><span v-else aria-hidden="true">{{ none }}</span>
             </td>
-            <td :class="[cell, 'whitespace-nowrap text-muted']">
+            <td :class="[cell, 'hidden whitespace-nowrap text-muted lg:table-cell']">
               <template v-if="c.feeStartOn">
                 {{ t('clients.periodRange', { start: date(c.feeStartOn), end: c.feeEndOn ? date(c.feeEndOn) : t('clients.active') }) }}
               </template>
@@ -115,9 +115,14 @@ const cell = 'border-b border-line px-3 py-2'
         </tbody>
         <tfoot class="font-semibold">
           <tr>
-            <td colspan="5" class="px-3 py-2">
+            <!-- One cell per column, not a colspan: hidden columns must not push the total out of line. -->
+            <td class="px-3 py-2">
               {{ t('clients.total') }}
             </td>
+            <td class="hidden md:table-cell" />
+            <td class="hidden lg:table-cell" />
+            <td />
+            <td class="hidden lg:table-cell" />
             <td class="num px-3 py-2">
               <MoneyAmount :cents="summary?.year.revenueCents ?? 0" />
             </td>
