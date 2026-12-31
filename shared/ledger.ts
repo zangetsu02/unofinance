@@ -72,6 +72,13 @@ export function proposeTransfers(txns: Txn[], accounts: Pick<Account, 'id' | 'ki
   return out
 }
 
+/**
+ * The opening balance that makes the account's available amount equal what the bank shows today. Box money the
+ * bank keeps aside is in the app's jars, so "available" on both sides excludes it.
+ */
+export const openingForAvailable = (account: Pick<Account, 'openingCents' | 'availableCents'>, bankAvailableCents: number) =>
+  account.openingCents + bankAvailableCents - account.availableCents
+
 export const PAYPAL = /paypal/i
 
 /**

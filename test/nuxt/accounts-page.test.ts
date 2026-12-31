@@ -77,17 +77,29 @@ describe('accounts page', () => {
     w.unmount()
   })
 
-  it('creates an account from the c key, posting the opening balance in cents', async () => {
+  it('creates an account from the c key, posting the bank figure of today as the opening balance', async () => {
     const w = await mount('/personal/accounts', 'Carta Visa')
     press('c')
     await vi.waitFor(() => expect(dialog()).toBeTruthy())
     await type(field('Nome'), 'Contanti')
-    await type(field('Saldo iniziale'), '1.234,56')
+    await type(field('Disponibile in banca oggi'), '1.234,56')
     dialog()!.querySelector<HTMLElement>('[role="switch"]')!.click()
     await flushPromises()
     button('Crea', dialog()!).click()
     await vi.waitFor(() => expect(sent).toHaveLength(1))
     expect(sent[0]).toMatchObject({ method: 'POST', path: '/api/accounts', body: { name: 'Contanti', kind: 'checking', openingCents: -123456 } })
+    w.unmount()
+  })
+
+  it('aligns an account with the bank by moving its opening balance by the gap', async () => {
+    const w = await mount(`/personal/accounts/${CHK}`, 'Vacanze')
+    button('Modifica conto').click()
+    await vi.waitFor(() => expect(dialog()).toBeTruthy())
+    expect(plain(field('Disponibile in banca oggi').value)).toBe('900,00 €')
+    await type(field('Disponibile in banca oggi'), '950,00')
+    button('Salva', dialog()!).click()
+    await vi.waitFor(() => expect(sent).toHaveLength(1))
+    expect(sent[0]).toMatchObject({ method: 'PATCH', path: `/api/accounts/${CHK}`, body: { name: 'Conto Fineco', kind: 'checking', openingCents: 5000 } })
     w.unmount()
   })
 

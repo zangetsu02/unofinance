@@ -266,7 +266,6 @@
       "deposit": "Conto deposito"
     },
     "opening": "Saldo iniziale",
-    "openingNegative": "Saldo iniziale negativo (debito)",
     "balance": "Saldo",
     "allocated": "Accantonato",
     "available": "Disponibile",
@@ -285,7 +284,17 @@
     "notFound": "Conto non trovato",
     "recent": "Ultimi movimenti",
     "noRecent": "Nessun movimento in questo mese e nel precedente.",
-    "allMovements": "Tutti i movimenti del conto"
+    "allMovements": "Tutti i movimenti del conto",
+    "newDescription": "Scrivi quanto vedi oggi in banca: se dopo l’import il saldo non torna, lo allinei dalla pagina del conto o alla fine dell’import.",
+    "basis": "Come impostare il saldo",
+    "bases": {
+      "today": "Disponibile di oggi",
+      "opening": "Saldo iniziale"
+    },
+    "availableToday": "Disponibile in banca oggi",
+    "availableTodayHint": "Quello che l’app di banca mostra adesso, box escluse: il saldo iniziale viene calcolato da qui.",
+    "openingHint": "Il saldo prima del primo movimento importato.",
+    "negative": "Importo negativo (debito)"
   },
   "jars": {
     "title": "Salvadanai",
@@ -529,7 +538,11 @@
     "fixHint": "Con il formato {format} queste righe si leggerebbero.",
     "fixApply": "Usa {format} e riprova",
     "guessed": "Colonne e formati riconosciuti dal file: controllali nella tabella.",
-    "dropPaypal": "Trascina qui il CSV delle attività PayPal"
+    "dropPaypal": "Trascina qui il CSV delle attività PayPal",
+    "checkBalance": "Il saldo torna? Secondo l’app su {account} hai disponibili",
+    "align": "Allinea al saldo della banca",
+    "aligned": "Allineato: il disponibile ora è quello della banca.",
+    "alignFailed": "Allineamento non riuscito. Riprova."
   },
   "categories": {
     "new": "Nuova categoria",
@@ -736,5 +749,24 @@
     "subscriptions": "Abbonamenti: {monthly} al mese · {yearly} all’anno",
     "available": "Disponibile",
     "availableHint": "su {n} conto, al netto dei salvadanai | su {n} conti, al netto dei salvadanai"
+  },
+  "onboarding": {
+    "title": "Iniziamo",
+    "lead": "Tre passi e la dashboard si riempie.",
+    "steps": {
+      "account": {
+        "title": "Crea il tuo conto",
+        "text": "Il nome della banca e quanto vedi oggi nell’app di banca.",
+        "action": "Crea un conto"
+      },
+      "import": {
+        "title": "Importa i movimenti",
+        "text": "Scarica il CSV dalla banca e trascinalo in Importa: colonne e formati vengono riconosciuti da soli."
+      },
+      "review": {
+        "title": "Rivedi le categorie",
+        "text": "In «Da rivedere» dai una categoria ai movimenti: ogni scelta può diventare una regola per i mesi successivi."
+      }
+    }
   }
 }

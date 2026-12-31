@@ -266,7 +266,6 @@
       "deposit": "Deposit account"
     },
     "opening": "Opening balance",
-    "openingNegative": "Negative opening balance (debt)",
     "balance": "Balance",
     "allocated": "Set aside",
     "available": "Available",
@@ -285,7 +284,17 @@
     "notFound": "Account not found",
     "recent": "Recent movements",
     "noRecent": "No movements this month or last month.",
-    "allMovements": "All movements of the account"
+    "allMovements": "All movements of the account",
+    "newDescription": "Enter what the bank shows today: if the balance is off after an import, align it from the account page or at the end of the import.",
+    "basis": "How to set the balance",
+    "bases": {
+      "today": "Available today",
+      "opening": "Opening balance"
+    },
+    "availableToday": "Available at the bank today",
+    "availableTodayHint": "What the bank app shows right now, boxes excluded: the opening balance is worked out from it.",
+    "openingHint": "The balance before the first imported movement.",
+    "negative": "Negative amount (debt)"
   },
   "jars": {
     "title": "Jars",
@@ -529,7 +538,11 @@
     "fixHint": "With the {format} format these lines would read.",
     "fixApply": "Use {format} and retry",
     "guessed": "Columns and formats read from the file: check them in the table.",
-    "dropPaypal": "Drop the PayPal activity CSV here"
+    "dropPaypal": "Drop the PayPal activity CSV here",
+    "checkBalance": "Does it add up? The app says {account} has available",
+    "align": "Align with the bank",
+    "aligned": "Aligned: available now matches the bank.",
+    "alignFailed": "Could not align. Try again."
   },
   "categories": {
     "new": "New category",
@@ -736,5 +749,24 @@
     "subscriptions": "Subscriptions: {monthly} a month · {yearly} a year",
     "available": "Available",
     "availableHint": "across {n} account, after savings jars | across {n} accounts, after savings jars"
+  },
+  "onboarding": {
+    "title": "Let’s get started",
+    "lead": "Three steps and the dashboard fills up.",
+    "steps": {
+      "account": {
+        "title": "Create your account",
+        "text": "The bank’s name and what the bank app shows today.",
+        "action": "Create an account"
+      },
+      "import": {
+        "title": "Import your movements",
+        "text": "Download the CSV from your bank and drop it in Import: columns and formats are recognised for you."
+      },
+      "review": {
+        "title": "Review categories",
+        "text": "In «Needs review» give movements a category: each choice can become a rule for the following months."
+      }
+    }
   }
 }

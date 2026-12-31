@@ -5,7 +5,7 @@ import { Checkbox, CheckboxGroup, CheckboxIndicator } from '@ui-sdk/vue/checkbox
 import { decodeCsv, guessOptions, mapRows } from '#shared/csv'
 import { formatDate, type AppLocale } from '#shared/format'
 import { DATE_FORMATS, type Account, type Category, type ImportTemplate, type ImportTemplateOptions, type ParsedRow, type RowError } from '#shared/personal-types'
-import { categoryLabels } from '#shared/ledger'
+import { categoryLabels, openingForAvailable } from '#shared/ledger'
 
 // `replaces` is set in PayPal mode: the account's movement this row will rename.
 type PreviewRow = ParsedRow & { duplicate: boolean, categoryId: string | null, replaces?: { bookedOn: string, description: string } }
@@ -138,10 +138,24 @@ const confirmImport = () => run(async () => {
   await Promise.all([refreshHistory(), refreshAccounts()])
 })
 
+// After an import the app's balance should match the bank's; when it does not, the opening balance absorbs the gap.
+const imported = computed(() => accounts.value.find(a => a.id === result.value?.import.accountId))
+const bankCents = ref<number | null>(null)
+const aligned = ref(false)
+// shortcut: a positive bank figure only, as MoneyInput has no sign; a negative card balance is set from the account dialog.
+const align = () => run(async () => {
+  const a = imported.value!
+  await $fetch(`/api/accounts/${a.id}`, { method: 'PATCH', body: { name: a.name, kind: a.kind, openingCents: openingForAvailable(a, bankCents.value ?? 0) } })
+  await refreshAccounts()
+  aligned.value = true
+}, 'import.alignFailed')
+
 function restart() {
   file.value = null
   result.value = null
   renamed.value = null
+  bankCents.value = null
+  aligned.value = false
   step.value = 'file'
 }
 
@@ -409,6 +423,20 @@ const box = `${ring} grid size-4 place-items-center rounded border border-line-s
             {{ t('import.again') }}
           </Button>
         </div>
+        <form v-if="imported" class="flex flex-col gap-2 border-t border-line pt-4" @submit.prevent="align">
+          <p class="text-muted">
+            {{ t('import.checkBalance', { account: imported.name }) }} <MoneyAmount :cents="imported.availableCents" class="font-semibold text-text" />
+          </p>
+          <div class="flex flex-wrap items-end gap-2">
+            <MoneyInput v-model="bankCents" :label="t('accounts.availableToday')" name="bankCents" />
+            <Button type="submit" :class="btn" :disabled="pending || bankCents === null">
+              {{ t('import.align') }}
+            </Button>
+          </div>
+          <p v-if="aligned" role="status" class="flex items-center gap-1.5 text-pos">
+            <CheckIcon aria-hidden="true" class="size-3.5" />{{ t('import.aligned') }}
+          </p>
+        </form>
       </section>
 
       <section class="flex flex-col gap-2">

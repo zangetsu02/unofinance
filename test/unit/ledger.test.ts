@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { categoryLabels, fingerprint, isReported, markDuplicates, matchPaypal, matchRule, merchantKey, monthReport, norm, proposeTransfers, topExpenses, trend } from '../../shared/ledger'
+import { categoryLabels, fingerprint, isReported, markDuplicates, matchPaypal, matchRule, openingForAvailable, merchantKey, monthReport, norm, proposeTransfers, topExpenses, trend } from '../../shared/ledger'
 import type { Category, ParsedRow, Rule, Txn } from '../../shared/personal-types'
 
 let seq = 0
@@ -145,5 +145,15 @@ describe('matchPaypal', () => {
     const r = matchPaypal([at(2, '2026-12-26', -5000, '888 Italia'), at(3, '2026-12-27', -5000, '888 Italia'), at(4, '2026-12-27', -5000, '888 Italia')], [late, b, a])
     expect(r.matched.map(m => [m.row.line, m.txn.id])).toEqual([[2, a.id], [3, b.id]])
     expect(r.unmatched.map(u => u.line)).toEqual([4])
+  })
+})
+
+describe('openingForAvailable', () => {
+  it('moves the opening balance by the gap between the bank and the app', () => {
+    // December imported over a zero opening: the app says 631,28 available, the bank 779,85.
+    expect(openingForAvailable({ openingCents: 0, availableCents: 63128 }, 77985)).toBe(14857)
+    // With 2.582,82 in jars, an opening set to "today + jars" shows 1.411,13 available; the bank figure fixes it.
+    expect(openingForAvailable({ openingCents: 336267, availableCents: 141113 }, 77985)).toBe(273139)
+    expect(openingForAvailable({ openingCents: 273139, availableCents: 77985 }, 77985)).toBe(273139)
   })
 })

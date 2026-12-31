@@ -1,8 +1,13 @@
 <script setup lang="ts">
-/** Creates an account (`account` null) or edits name, kind and opening balance of one. Emits `saved` after the server accepted it. */
+/**
+ * Creates an account (`account` null) or edits name, kind and opening balance of one. The amount is what the bank
+ * shows as available today (the opening balance is worked out from it) or, when editing, the opening balance itself.
+ * Emits `saved` after the server accepted it.
+ */
 import { CircleAlertIcon } from '@lucide/vue'
 import { Switch, SwitchThumb } from '@ui-sdk/vue/switch'
 import { ACCOUNT_KINDS, type Account, type AccountKind } from '#shared/personal-types'
+import { openingForAvailable } from '#shared/ledger'
 
 const props = defineProps<{ account: Account | null }>()
 const open = defineModel<boolean>('open', { required: true })
@@ -10,7 +15,7 @@ const emit = defineEmits<{ saved: [] }>()
 const { t } = useI18n()
 
 // MoneyInput takes amounts without a sign: a debt (a card, a loan) is the switch.
-const form = ref({ name: '', kind: 'checking' as AccountKind, openingCents: null as number | null, negative: false })
+const form = ref({ name: '', kind: 'checking' as AccountKind, basis: 'today' as 'today' | 'opening', amountCents: null as number | null, negative: false })
 const submitted = ref(false)
 const error = ref('')
 const pending = ref(false)
@@ -18,10 +23,19 @@ const pending = ref(false)
 watch(open, (v) => {
   if (!v) return
   const a = props.account
-  form.value = { name: a?.name ?? '', kind: a?.kind ?? 'checking', openingCents: a ? Math.abs(a.openingCents) : null, negative: (a?.openingCents ?? 0) < 0 }
+  form.value = { name: a?.name ?? '', kind: a?.kind ?? 'checking', basis: 'today', ...amountFor('today') }
   submitted.value = false
   error.value = ''
 }, { immediate: true })
+
+// MoneyInput takes no sign, so the amount is split into its size and the debt switch.
+function amountFor(basis: 'today' | 'opening') {
+  const cents = props.account ? (basis === 'today' ? props.account.availableCents : props.account.openingCents) : null
+  return { amountCents: cents === null ? null : Math.abs(cents), negative: (cents ?? 0) < 0 }
+}
+function setBasis(basis: 'today' | 'opening') {
+  form.value = { ...form.value, basis, ...amountFor(basis) }
+}
 
 // Same bounds as `accountInput` on the server.
 const nameProblem = computed(() => {
@@ -34,8 +48,10 @@ async function submit(e: Event) {
   const invalidAmount = (e.target as HTMLFormElement).querySelector('[aria-invalid="true"]')
   if (pending.value || nameProblem.value || invalidAmount) return
   pending.value = true
-  const { name, kind, openingCents, negative } = form.value
-  const body = { name: name.trim(), kind, openingCents: (openingCents ?? 0) * (negative ? -1 : 1) }
+  const { name, kind, basis, amountCents, negative } = form.value
+  const cents = (amountCents ?? 0) * (negative ? -1 : 1)
+  const openingCents = basis === 'opening' ? cents : openingForAvailable(props.account ?? { openingCents: 0, availableCents: 0 }, cents)
+  const body = { name: name.trim(), kind, openingCents }
   try {
     if (props.account) await $fetch(`/api/accounts/${props.account.id}`, { method: 'PATCH', body })
     else await $fetch('/api/accounts', { method: 'POST', body })
@@ -68,7 +84,7 @@ const seg = {
             {{ t(account ? 'accounts.edit' : 'accounts.new') }}
           </DialogTitle>
           <DialogDescription class="text-muted">
-            {{ t('accounts.dialogDescription') }}
+            {{ t(account ? 'accounts.dialogDescription' : 'accounts.newDescription') }}
           </DialogDescription>
         </div>
         <Field class="flex flex-col gap-1">
@@ -91,7 +107,18 @@ const seg = {
             <CircleAlertIcon aria-hidden="true" class="size-3.5 shrink-0" />{{ t(nameProblem) }}
           </FieldError>
         </Field>
-        <MoneyInput v-model="form.openingCents" :label="t('accounts.opening')" name="openingCents" />
+        <SegmentedControl v-if="account" :aria-label="t('accounts.basis')" :class="seg.root" :value="form.basis" @value-change="(v: string | null) => v && setBasis(v as 'today' | 'opening')">
+          <SegmentedControlIndicator :class="seg.indicator" />
+          <SegmentedControlItem v-for="b in ['today', 'opening'] as const" :key="b" :value="b" :class="seg.item">
+            {{ t(`accounts.bases.${b}`) }}
+          </SegmentedControlItem>
+        </SegmentedControl>
+        <div class="flex flex-col gap-1">
+          <MoneyInput v-model="form.amountCents" :label="t(form.basis === 'today' ? 'accounts.availableToday' : 'accounts.opening')" name="amountCents" />
+          <p class="text-meta text-muted">
+            {{ t(form.basis === 'today' ? 'accounts.availableTodayHint' : 'accounts.openingHint') }}
+          </p>
+        </div>
         <label class="flex items-center gap-2">
           <Switch
             :checked="form.negative"
@@ -100,7 +127,7 @@ const seg = {
           >
             <SwitchThumb class="size-3.5 rounded-full bg-muted transition-transform data-[checked]:translate-x-4 data-[checked]:bg-on-acc" />
           </Switch>
-          {{ t('accounts.openingNegative') }}
+          {{ t('accounts.negative') }}
         </label>
         <p v-if="error" role="alert" :class="warn">
           <CircleAlertIcon aria-hidden="true" class="size-3.5 shrink-0" />{{ error }}
