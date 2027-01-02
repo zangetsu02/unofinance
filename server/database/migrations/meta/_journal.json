@@ -50,6 +50,13 @@
       "when": 1798882001768,
       "tag": "0006_transaction_position",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1798882518973,
+      "tag": "0007_single_day_import_order",
+      "breakpoints": true
     }
   ]
 }
