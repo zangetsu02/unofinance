@@ -10,6 +10,12 @@ export const merchantKey = (s: string) =>
 
 export const fingerprint = (bookedOn: string, amountCents: number, description: string) => `${bookedOn}|${amountCents}|${norm(description)}`
 
+/** Chronological rank of each row in file order: banks export newest first or oldest first, and the dates tell which. */
+export function chronoPositions(rows: Pick<ParsedRow, 'bookedOn'>[]): number[] {
+  const newestFirst = rows.length > 1 && rows[0]!.bookedOn > rows[rows.length - 1]!.bookedOn
+  return rows.map((_, i) => newestFirst ? rows.length - 1 - i : i)
+}
+
 /** A file row is a duplicate while the account still has an unmatched copy of its fingerprint (multiset). */
 export function markDuplicates(rows: ParsedRow[], existing: string[]): boolean[] {
   const left = new Map<string, number>()

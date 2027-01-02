@@ -2,6 +2,7 @@ import { and, eq } from 'drizzle-orm'
 import { v7 as uuidv7 } from 'uuid'
 import { importTemplates, imports, transactions } from '../../database/schema'
 import { mapRows } from '../../../shared/csv'
+import { chronoPositions } from '../../../shared/ledger'
 
 const CHUNK = 1000 // rows per INSERT, well under the 65535 bind parameters of a statement
 
@@ -19,9 +20,10 @@ export default defineEventHandler(async (event) => {
   if (picked.length !== wanted.size) throw createError({ statusCode: 400, statusMessage: 'Unknown lines' })
 
   const importId = uuidv7()
-  const values = picked.map(r => ({
+  const positions = chronoPositions(picked)
+  const values = picked.map((r, i) => ({
     id: uuidv7(), userId: user.id, accountId: input.accountId, bookedOn: r.bookedOn, amountCents: r.amountCents,
-    description: r.description, note: r.note, origin: 'csv', importId, fingerprint: r.fingerprint
+    description: r.description, note: r.note, origin: 'csv', importId, fingerprint: r.fingerprint, position: positions[i]!
   }))
   const ids = values.map(v => v.id)
   const result = await db.transaction(async (tx) => {
