@@ -12,7 +12,8 @@ export const fingerprint = (bookedOn: string, amountCents: number, description: 
 
 /** Chronological rank of each row in file order: banks export newest first or oldest first, and the dates tell which. */
 export function chronoPositions(rows: Pick<ParsedRow, 'bookedOn'>[]): number[] {
-  const newestFirst = rows.length > 1 && rows[0]!.bookedOn > rows[rows.length - 1]!.bookedOn
+  // A one-day file has no dates to tell; most banks export newest first.
+  const newestFirst = rows.length > 1 && rows[0]!.bookedOn >= rows[rows.length - 1]!.bookedOn
   return rows.map((_, i) => newestFirst ? rows.length - 1 - i : i)
 }
 

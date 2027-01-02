@@ -189,7 +189,7 @@ describe('chronoPositions', () => {
   it('keeps an oldest-first file in order', () => {
     expect(chronoPositions(rows('2026-03-01', '2026-03-01', '2026-03-02'))).toEqual([0, 1, 2])
   })
-  it('keeps file order when every row shares a date', () => {
-    expect(chronoPositions(rows('2026-03-01', '2026-03-01'))).toEqual([0, 1])
+  it('reads a one-day file as newest first', () => {
+    expect(chronoPositions(rows('2026-03-01', '2026-03-01'))).toEqual([1, 0])
   })
 })
