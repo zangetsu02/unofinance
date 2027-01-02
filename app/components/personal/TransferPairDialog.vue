@@ -73,7 +73,7 @@ const heading = 'text-section text-text'
 </script>
 
 <template>
-  <Dialog :open="open" @open-change="(v: boolean) => (open = v)">
+  <Dialog presentation="auto" :open="open" @open-change="(v: boolean) => (open = v)">
     <DialogBackdrop class="fixed inset-0 bg-bg/60" />
     <DialogContent class="dialog top-[12%] flex w-136 flex-col gap-3 shadow-lg">
       <div class="flex flex-col gap-1">

@@ -48,7 +48,7 @@ const item = 'option text-muted data-highlighted:text-text'
 </script>
 
 <template>
-  <Menu @action="onAction">
+  <Menu presentation="auto" @action="onAction">
     <MenuTrigger id="context-switcher" :class="[ring, 'flex w-full items-center gap-2.5 rounded-lg px-2 py-2 text-left font-semibold hover:bg-hover']" :title="t('nav.switchContext')">
       <span aria-hidden="true" class="grid size-7 shrink-0 place-items-center rounded-md bg-acc text-meta font-bold text-on-acc">{{ initials }}</span>
       <span class="truncate">{{ currentLabel }}</span>
@@ -68,7 +68,7 @@ const item = 'option text-muted data-highlighted:text-text'
     </MenuContent>
   </Menu>
 
-  <Dialog :open="dialogOpen" @open-change="(v: boolean) => (dialogOpen = v)">
+  <Dialog presentation="auto" :open="dialogOpen" @open-change="(v: boolean) => (dialogOpen = v)">
     <DialogBackdrop class="fixed inset-0 bg-bg/60" />
     <!-- The menu item that opened it is gone once the menu closes: return focus to the switcher. -->
     <DialogContent final-focus="#context-switcher" class="dialog top-1/4 w-96 shadow-lg">

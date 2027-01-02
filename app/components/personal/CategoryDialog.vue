@@ -65,7 +65,7 @@ const seg = segmented
 </script>
 
 <template>
-  <Dialog :open="open" @open-change="(v: boolean) => (open = v)">
+  <Dialog presentation="auto" :open="open" @open-change="(v: boolean) => (open = v)">
     <DialogBackdrop class="fixed inset-0 bg-bg/60" />
     <DialogContent class="dialog top-[12%] w-md shadow-lg">
       <form class="flex flex-col gap-3" novalidate @submit.prevent="submit">

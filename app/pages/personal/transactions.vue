@@ -193,7 +193,7 @@ const kbd = 'rounded border border-line-strong px-1 text-micro leading-none'
             <ChevronRightIcon aria-hidden="true" class="size-4" />
           </Button>
         </div>
-        <Select :value="query.accountId ?? ALL" :items="accountItems" @value-change="(v: string | null) => setFilter({ accountId: v && v !== ALL ? v : undefined })">
+        <Select presentation="auto" :value="query.accountId ?? ALL" :items="accountItems" @value-change="(v: string | null) => setFilter({ accountId: v && v !== ALL ? v : undefined })">
           <SelectTrigger :class="control" :aria-label="t('transactions.account')">
             <SelectValue class="truncate" />
             <ChevronDownIcon aria-hidden="true" class="size-3.5 shrink-0 text-muted" />
@@ -207,7 +207,7 @@ const kbd = 'rounded border border-line-strong px-1 text-micro leading-none'
             </SelectItem>
           </SelectContent>
         </Select>
-        <Select :value="categoryFilter" :items="categoryItems" @value-change="(v: string | null) => filterCategory(v ?? ALL)">
+        <Select presentation="auto" :value="categoryFilter" :items="categoryItems" @value-change="(v: string | null) => filterCategory(v ?? ALL)">
           <SelectTrigger :class="control" :aria-label="t('transactions.category')">
             <SelectValue class="truncate" />
             <ChevronDownIcon aria-hidden="true" class="size-3.5 shrink-0 text-muted" />
@@ -340,7 +340,7 @@ const kbd = 'rounded border border-line-strong px-1 text-micro leading-none'
       v-if="selected.size"
       role="region"
       :aria-label="t('transactions.selected', selected.size)"
-      class="fixed inset-x-3 bottom-4 z-20 mx-auto flex max-w-xl items-center gap-3 rounded-xl border border-line-strong bg-panel px-4 py-2.5 shadow-lg md:left-[248px]"
+      class="fixed inset-x-3 bottom-[calc(var(--tab-bar-h)+1rem)] z-20 mx-auto flex max-w-xl items-center gap-3 rounded-xl border border-line-strong bg-panel px-4 py-2.5 shadow-lg md:left-[248px]"
     >
       <span class="font-medium">{{ t('transactions.selected', selected.size) }}</span>
       <MoneyAmount :cents="selectedTotal" class="text-muted" />

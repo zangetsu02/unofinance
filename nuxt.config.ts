@@ -7,7 +7,23 @@ export default defineNuxtConfig({
   modules: ['@nuxt/eslint', '@ui-sdk/vue', '@nuxt/test-utils/module', '@nuxtjs/i18n'],
   css: ['~/assets/css/main.css'],
   // A short fade between pages; the leave is quick so navigation never feels held back.
-  app: { pageTransition: { name: 'page', mode: 'out-in' } },
+  app: {
+    pageTransition: { name: 'page', mode: 'out-in' },
+    // Installable to the home screen and drawn edge to edge, like a native app; safe-area insets keep content clear of the notch.
+    head: {
+      meta: [
+        { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' },
+        { name: 'mobile-web-app-capable', content: 'yes' },
+        { name: 'apple-mobile-web-app-capable', content: 'yes' },
+        { name: 'apple-mobile-web-app-status-bar-style', content: 'default' },
+        { name: 'apple-mobile-web-app-title', content: 'UnoFinance' }
+      ],
+      link: [
+        { rel: 'manifest', href: '/manifest.webmanifest' },
+        { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' }
+      ]
+    }
+  },
   vite: { plugins: [tailwindcss()] },
   runtimeConfig: {
     databaseUrl: '', // NUXT_DATABASE_URL

@@ -91,7 +91,7 @@ const select = { trigger: 'select-trigger w-full', content: 'popup min-w-(--anch
 </script>
 
 <template>
-  <Dialog :open="open" @open-change="(v: boolean) => (open = v)">
+  <Dialog presentation="auto" :open="open" @open-change="(v: boolean) => (open = v)">
     <DialogBackdrop class="fixed inset-0 bg-bg/60" />
     <DialogContent class="dialog top-[6%] w-lg shadow-lg">
       <form class="flex flex-col gap-3" novalidate @submit.prevent="submit">
@@ -167,7 +167,7 @@ const select = { trigger: 'select-trigger w-full', content: 'popup min-w-(--anch
             <FieldLabel :class="label">
               {{ t('bills.account') }}
             </FieldLabel>
-            <Select :items="accountItems" :value="form.accountId || null" @value-change="(v: string | null) => (form.accountId = v ?? '')">
+            <Select presentation="auto" :items="accountItems" :value="form.accountId || null" @value-change="(v: string | null) => (form.accountId = v ?? '')">
               <SelectTrigger :class="select.trigger">
                 <SelectValue class="truncate" />
                 <ChevronDownIcon aria-hidden="true" class="ml-auto size-3.5 shrink-0 text-muted" />
@@ -189,7 +189,7 @@ const select = { trigger: 'select-trigger w-full', content: 'popup min-w-(--anch
             <FieldLabel :class="label">
               {{ t('bills.category') }}
             </FieldLabel>
-            <Select :items="categoryItems" :value="form.categoryId" :placeholder="t('bills.noCategory')" @value-change="(v: string | null) => (form.categoryId = v)">
+            <Select presentation="auto" :items="categoryItems" :value="form.categoryId" :placeholder="t('bills.noCategory')" @value-change="(v: string | null) => (form.categoryId = v)">
               <div class="flex items-center gap-1">
                 <SelectTrigger :class="select.trigger">
                   <SelectValue class="truncate" />

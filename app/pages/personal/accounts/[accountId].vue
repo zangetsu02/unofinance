@@ -5,6 +5,8 @@ import { addMonths, monthOf } from '#shared/project-math'
 import { formatDate, type AppLocale } from '#shared/format'
 import type { Account, Category, Jar, Txn } from '#shared/personal-types'
 
+definePageMeta({ back: '/personal/accounts' })
+
 const RECENT = 20
 
 const route = useRoute()
@@ -143,7 +145,7 @@ const menuItem = 'option text-muted data-highlighted:text-text'
               <h3 class="min-w-0 grow truncate font-medium">
                 {{ j.name }}
               </h3>
-              <Menu @action="(a: string) => onJarAction(j, a)">
+              <Menu presentation="auto" @action="(a: string) => onJarAction(j, a)">
                 <MenuTrigger class="icon-btn" :aria-label="t('jars.actions', { name: j.name })">
                   <EllipsisIcon aria-hidden="true" class="size-4" />
                 </MenuTrigger>

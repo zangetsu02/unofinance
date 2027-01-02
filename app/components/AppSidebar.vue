@@ -1,8 +1,7 @@
 <script setup lang="ts">
 import { keyParts, shortcutKey } from '#shared/shortcuts'
 import { PERSONAL_PAGES } from '#shared/personal-nav'
-import { monthOf } from '#shared/project-math'
-import type { Account, Txn } from '#shared/personal-types'
+import type { Account } from '#shared/personal-types'
 import { ArrowLeftRightIcon, ChartColumnIcon, InboxIcon, LandmarkIcon, LayoutDashboardIcon, ListIcon, LogOutIcon, ReceiptIcon, SearchIcon, ServerIcon, SettingsIcon, TagsIcon, UploadIcon, UsersIcon } from '@lucide/vue'
 
 const { t } = useI18n()
@@ -10,7 +9,6 @@ const { contexts, current } = useContexts()
 const { user, signOut } = useAuth()
 const { open } = useCommandPalette()
 const mac = useIsMac()
-const today = useToday()
 const paletteHint = computed(() => keyParts(shortcutKey('palette'), mac.value).join(mac.value ? '' : ' '))
 const currentContext = computed(() => contexts.value.find(c => c.id === current.value) ?? contexts.value[0]!)
 const route = useRoute()
@@ -31,10 +29,7 @@ const managePages = PERSONAL_PAGES.filter(p => p.group === 'manage')
 const { data: accounts } = useFetch<Account[]>('/api/accounts', { key: 'accounts', default: () => [] })
 // Available, not balance: it is the figure the bank app shows, with savings boxes set aside.
 const total = computed(() => accounts.value.reduce((s, a) => s + a.availableCents, 0))
-const reviewQuery = computed(() => ({ month: monthOf(today.value), uncategorized: '1' }))
-const { data: review, refresh: refreshReview } = useFetch<Txn[]>('/api/transactions', { key: 'needs-review', query: reviewQuery, default: () => [] })
-// Pages that change categories also refresh 'needs-review' themselves.
-watch(() => route.path, () => refreshReview())
+const reviewCount = useNeedsReview()
 const reviewTo = computed(() => ({ path: '/personal/transactions', query: { uncategorized: '1' } }))
 const reviewOn = computed(() => route.path === '/personal/transactions' && route.query.uncategorized === '1')
 
@@ -78,7 +73,7 @@ const icon = 'size-4 shrink-0 stroke-[1.75]'
         </NuxtLink>
         <NuxtLink :to="reviewTo" :class="[nav, reviewOn && on]" :aria-current="reviewOn ? 'page' : undefined">
           <InboxIcon aria-hidden="true" :class="icon" />{{ t('nav.needsReview') }}
-          <span v-if="review.length" class="ml-auto min-w-5 rounded-full bg-acc px-1.5 text-center text-meta font-semibold text-on-acc">{{ review.length }}</span>
+          <span v-if="reviewCount" class="ml-auto min-w-5 rounded-full bg-acc px-1.5 text-center text-meta font-semibold text-on-acc">{{ reviewCount }}</span>
         </NuxtLink>
         <NuxtLink v-for="p in mainPages" :key="p.to" :to="p.to" :class="[nav, isOn(p.to) && on]" :aria-current="isOn(p.to) ? 'page' : undefined">
           <component :is="personalIcons[p.to]" aria-hidden="true" :class="icon" />{{ t(p.labelKey) }}

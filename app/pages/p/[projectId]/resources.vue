@@ -206,7 +206,7 @@ const pillWarn = `${pill} border-warn/40 bg-warn/10 text-warn`
     <ProjectsResourceDialog v-model:open="resourceOpen" :project-id="projectId" :resource="editing" :today="today" @saved="refresh()" />
     <ProjectsPaymentDialog v-model:open="paymentOpen" :project-id="projectId" :resource="renewing" :today="today" @saved="refresh()" />
 
-    <Dialog :open="!!deactivating" @open-change="(v: boolean) => !v && (deactivating = null)">
+    <Dialog presentation="auto" :open="!!deactivating" @open-change="(v: boolean) => !v && (deactivating = null)">
       <DialogBackdrop class="fixed inset-0 bg-bg/60" />
       <DialogContent class="dialog top-1/4 w-96 shadow-lg">
         <form class="flex flex-col gap-3" novalidate @submit.prevent="confirmDeactivate">

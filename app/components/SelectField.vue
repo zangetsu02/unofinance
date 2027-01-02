@@ -19,7 +19,7 @@ const model = defineModel<string | null>({ required: true })
     <FieldLabel class="text-muted">
       {{ label }}
     </FieldLabel>
-    <Select :items="items" :value="model" :placeholder="placeholder" @value-change="(v: string | null) => (model = v)">
+    <Select presentation="auto" :items="items" :value="model" :placeholder="placeholder" @value-change="(v: string | null) => (model = v)">
       <SelectTrigger class="select-trigger min-w-40">
         <SelectValue class="truncate" />
         <ChevronDownIcon aria-hidden="true" class="size-3.5 shrink-0 text-muted" />
