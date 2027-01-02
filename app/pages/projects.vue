@@ -127,7 +127,7 @@ const dialog = 'dialog top-1/4 w-96 shadow-lg'
       </ul>
     </div>
 
-    <Dialog v-model:open="renameOpen">
+    <Dialog v-model:open="renameOpen" presentation="auto">
       <DialogBackdrop class="fixed inset-0 bg-bg/60" />
       <DialogContent :class="dialog">
         <form class="flex flex-col gap-3" novalidate @submit.prevent="submitRename">

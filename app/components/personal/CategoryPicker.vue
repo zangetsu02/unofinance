@@ -22,7 +22,7 @@ function pick(id: string | null) {
 </script>
 
 <template>
-  <Dialog :open="open" @open-change="(v: boolean) => (open = v)">
+  <Dialog presentation="auto" :open="open" @open-change="(v: boolean) => (open = v)">
     <DialogBackdrop class="fixed inset-0 bg-bg/60" />
     <DialogContent class="dialog top-[14%] flex w-md flex-col gap-3 shadow-lg">
       <div class="flex flex-col gap-1">

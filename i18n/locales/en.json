@@ -56,7 +56,10 @@
     "manage": "Manage",
     "openMenu": "Open menu",
     "total": "Total",
-    "skipToContent": "Skip to content"
+    "skipToContent": "Skip to content",
+    "back": "Back",
+    "more": "More",
+    "tabs": "Main navigation"
   },
   "palette": {
     "title": "Command palette",

@@ -152,7 +152,7 @@ const heading = 'mb-3 text-section text-text'
           <h2 class="text-section text-text">
             {{ t('widgets.trend-6m') }}
           </h2>
-          <Select v-model:value="trendCategory" :items="trendItems">
+          <Select v-model:value="trendCategory" presentation="auto" :items="trendItems">
             <SelectLabel class="ml-auto text-meta text-faint">
               {{ t('reports.category') }}
             </SelectLabel>

@@ -1,6 +1,6 @@
 import { createCookieStorage, createPreference } from '@ui-sdk/core'
 import { usePreference } from '@ui-sdk/vue/preferences'
-import { ACCENTS, DEFAULT_ACCENT, resolveTheme, THEME_CHOICES } from '#shared/theme'
+import { ACCENTS, DEFAULT_ACCENT, resolveTheme, THEME_CHOICES, TOKENS } from '#shared/theme'
 
 const MAX_AGE = 60 * 60 * 24 * 365
 
@@ -44,6 +44,8 @@ export function applyPreferencesToHead() {
       'data-accent': computed(() => accentState.value.value),
       'data-theme-choice': computed(() => themeState.value.value)
     },
+    // The phone's status bar matches the top bar, in the theme picked here rather than the OS one.
+    meta: [{ name: 'theme-color', content: computed(() => TOKENS[resolvedTheme.value].panel) }],
     // Runs before first paint: the server can't know the OS scheme, so 'system' would flash dark on a light OS.
     script: [{
       innerHTML: `var h=document.documentElement;if(h.dataset.themeChoice==='system'&&window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches)h.dataset.theme='light'`,

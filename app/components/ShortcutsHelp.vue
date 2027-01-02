@@ -9,7 +9,7 @@ const kbd = 'keycap'
 </script>
 
 <template>
-  <Dialog :open="isOpen" @open-change="(v: boolean) => (isOpen = v)">
+  <Dialog presentation="auto" :open="isOpen" @open-change="(v: boolean) => (isOpen = v)">
     <DialogBackdrop class="fixed inset-0 bg-bg/60" />
     <DialogContent class="dialog top-1/4 w-96 shadow-lg">
       <DialogTitle class="mb-3 text-section">

@@ -74,7 +74,7 @@ const button = `${ring} rounded-md border border-line-strong bg-panel px-2.5 py-
 </script>
 
 <template>
-  <Dialog :open="open" @open-change="(v: boolean) => (open = v)">
+  <Dialog presentation="auto" :open="open" @open-change="(v: boolean) => (open = v)">
     <DialogBackdrop class="fixed inset-0 bg-bg/60" />
     <DialogContent class="dialog top-[10%] w-lg shadow-lg">
       <form :key="generation" ref="formEl" class="flex flex-col gap-3" novalidate @submit.prevent="submit">

@@ -46,6 +46,10 @@
   white-space: nowrap;
 }
 
+/* Height of the phone tab bar, so fixed bars and toasts sit above it; 0 where the sidebar shows. */
+:root { --tab-bar-h: calc(61px + max(4px, env(safe-area-inset-bottom))); }
+@media (width >= 48rem) { :root { --tab-bar-h: 0px; } }
+
 /* Cards lift slightly in light; in dark the border alone separates them. */
 [data-theme=light] { --card-shadow: 0 1px 2px rgb(26 26 25 / 0.04), 0 2px 6px rgb(26 26 25 / 0.04); color-scheme: light; }
 [data-theme=dark] { --card-shadow: none; color-scheme: dark; }
@@ -103,6 +107,8 @@
   border-radius: 10px; border: 1px solid var(--line-strong); background: var(--panel); padding: 4px; color: var(--text); font-size: 14px; line-height: 20px;
   box-shadow: 0 12px 32px -8px rgb(0 0 0 / 0.2), 0 2px 6px rgb(0 0 0 / 0.06);
   max-height: min(20rem, var(--available-height, 20rem)); overflow-y: auto; overscroll-behavior: contain; scroll-padding-block: 4px;
+  /* As a bottom sheet (presentation="auto" on a phone): room for the grip and the home indicator. */
+  &[data-presentation=sheet] { max-height: 70dvh; border-width: 1px 0 0; border-radius: 16px 16px 0 0; padding: 24px 8px calc(8px + env(safe-area-inset-bottom)); }
 }
 @utility option {
   display: flex; align-items: center; gap: 8px; min-height: 32px; border-radius: 6px; padding: 4px 8px; cursor: default; outline: none;
@@ -117,8 +123,11 @@
 }
 /* A dialog panel, centred and kept inside the viewport on a phone: callers set `top-*` and the width (`w-md`, …). */
 @utility dialog {
-  position: fixed; left: 50%; translate: -50% 0; max-width: calc(100vw - 2rem); max-height: 84dvh; overflow-y: auto;
+  position: fixed; max-width: calc(100vw - 2rem); max-height: 84dvh; overflow-y: auto;
   border: 1px solid var(--line-strong); border-radius: 8px; background: var(--panel); padding: 1rem; color: var(--text); font-size: 14px; line-height: 20px;
+  /* presentation="auto" turns it into a bottom sheet on a phone: ui-sdk owns its position and drag, so no centring translate. */
+  &:not([data-presentation=sheet]) { left: 50%; translate: -50% 0; }
+  &[data-presentation=sheet] { width: 100% !important; max-width: none; max-height: 92dvh; border-width: 1px 0 0; border-radius: 16px 16px 0 0; padding-top: 1.5rem; padding-bottom: calc(1rem + env(safe-area-inset-bottom)); }
 }
 @utility card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--card-shadow); }
 
@@ -139,10 +148,12 @@
   :where([data-slot=dialog-content], [data-slot=alert-dialog-content], [data-slot=menu-content], [data-slot=select-content], [data-slot=combobox-content], [data-slot=popover-content])[data-starting-style] { opacity: 0; scale: 0.97; }
   :where([data-slot=dialog-content], [data-slot=alert-dialog-content], [data-slot=menu-content], [data-slot=select-content], [data-slot=combobox-content], [data-slot=popover-content])[data-ending-style] { opacity: 0; scale: 0.97; transition-duration: 120ms; transition-timing-function: ease-in; }
 
-  /* The phone menu slides in from the edge it sits on. */
-  .drawer-left { transition: translate 260ms var(--ease-out-expo); }
-  .drawer-left[data-starting-style], .drawer-left[data-ending-style] { opacity: 1; scale: 1; translate: -100% 0; }
-  .drawer-left[data-ending-style] { transition-duration: 180ms; }
+  /* Sheets and drawers animate themselves with a spring: keep the grow-from-anchor fade off them and their backdrops. */
+  :where([data-presentation=sheet], [data-slot=drawer-content])[data-starting-style], :where([data-presentation=sheet], [data-slot=drawer-content])[data-ending-style] { opacity: 1; scale: 1; }
+  :where([data-slot=drawer-backdrop], [data-slot=drawer-viewport]) { transition: none; }
+
+  /* The grip on top of every sheet says it can be dragged down. */
+  [data-presentation=sheet]::before { content: ""; position: absolute; top: 8px; left: 50%; width: 36px; height: 5px; margin-left: -18px; border-radius: 999px; background: var(--line-strong); }
 
   :where([data-slot=toast]) { transition: opacity 220ms var(--ease-out-expo), translate 220ms var(--ease-out-expo); }
   :where([data-slot=toast])[data-starting-style] { opacity: 0; translate: 0 8px; }
@@ -162,6 +173,20 @@
   body { font-feature-settings: "cv11", "ss01"; -webkit-font-smoothing: antialiased; }
   ::selection { background: var(--acc-soft); }
   * { scrollbar-color: var(--line-strong) transparent; scrollbar-width: thin; }
+  html { -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; }
+  body { overscroll-behavior: none; }
+  @media (pointer: coarse) {
+    /* iOS zooms into any field under 16px on focus. */
+    :where(input:not([type=checkbox], [type=radio]), textarea, select) { font-size: 16px !important; }
+    /* Fingers need bigger targets than a mouse. */
+    :where(.btn, .btn-primary, .field, .select-trigger) { min-height: 40px; }
+    :where(.icon-btn) { min-width: 36px; min-height: 36px; }
+    :where(.option) { min-height: 44px; }
+  }
+  /* No keyboard to press them on a touch-only device. */
+  @media (hover: none) and (pointer: coarse) {
+    kbd { display: none !important; }
+  }
   /* Chevrons, switches and fades only illustrate a change: with reduced motion they happen at once. */
   @media (prefers-reduced-motion: reduce) {
     *, ::before, ::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
