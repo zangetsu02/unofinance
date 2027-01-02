@@ -60,7 +60,7 @@ export async function loadAccounts(userId: string, db: Exec = useDB()): Promise<
 export async function loadTxns(userId: string, where?: SQL, db: Exec = useDB()): Promise<Txn[]> {
   const [rows, links] = await Promise.all([
     db.select().from(transactions).where(and(eq(transactions.userId, userId), where))
-      .orderBy(desc(transactions.bookedOn), desc(transactions.createdAt), desc(transactions.id)),
+      .orderBy(desc(transactions.bookedOn), desc(transactions.createdAt), desc(transactions.position), desc(transactions.id)),
     db.select().from(transfers).where(and(eq(transfers.userId, userId), inArray(transfers.status, ['pending', 'confirmed'])))
   ])
   const byTxn = new Map<string, NonNullable<Txn['transfer']>>()

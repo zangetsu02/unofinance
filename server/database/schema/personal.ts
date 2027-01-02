@@ -75,6 +75,8 @@ export const transactions = pgTable('transactions', {
   importId: uuid('import_id').references(() => imports.id, { onDelete: 'cascade' }),
   billId: uuid('bill_id').references(() => bills.id, { onDelete: 'set null' }),
   fingerprint: text('fingerprint').notNull(),
+  // Chronological rank inside its import, so same-day rows keep the file's order; 0 outside imports.
+  position: integer('position').notNull().default(0),
   createdAt: createdAt()
 }, t => [
   index('transactions_account_booked_idx').on(t.accountId, t.bookedOn),

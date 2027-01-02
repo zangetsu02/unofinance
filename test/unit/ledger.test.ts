@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { categoryLabels, fingerprint, isReported, markDuplicates, matchPaypal, matchRule, openingForAvailable, showsCategory, txnTitle, merchantKey, monthReport, norm, proposeTransfers, topExpenses, trend } from '../../shared/ledger'
+import { categoryLabels, chronoPositions, fingerprint, isReported, markDuplicates, matchPaypal, matchRule, openingForAvailable, showsCategory, txnTitle, merchantKey, monthReport, norm, proposeTransfers, topExpenses, trend } from '../../shared/ledger'
 import type { Category, ParsedRow, Rule, Txn } from '../../shared/personal-types'
 
 let seq = 0
@@ -178,5 +178,18 @@ describe('movement display', () => {
     expect(showsCategory({ categoryId: null, transfer: { status: 'pending' } })).toBe(false)
     expect(showsCategory({ categoryId: 'c', transfer: { status: 'pending' } })).toBe(true)
     expect(showsCategory({ categoryId: 'c', transfer: { status: 'confirmed' } })).toBe(false)
+  })
+})
+
+describe('chronoPositions', () => {
+  const rows = (...dates: string[]) => dates.map(bookedOn => ({ bookedOn }))
+  it('ranks a newest-first file from the bottom', () => {
+    expect(chronoPositions(rows('2026-03-02', '2026-03-01', '2026-03-01'))).toEqual([2, 1, 0])
+  })
+  it('keeps an oldest-first file in order', () => {
+    expect(chronoPositions(rows('2026-03-01', '2026-03-01', '2026-03-02'))).toEqual([0, 1, 2])
+  })
+  it('keeps file order when every row shares a date', () => {
+    expect(chronoPositions(rows('2026-03-01', '2026-03-01'))).toEqual([0, 1])
   })
 })
